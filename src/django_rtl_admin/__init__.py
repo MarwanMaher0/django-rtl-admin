@@ -5,6 +5,9 @@ Public API::
     from django_rtl_admin import (
         ArabicInitialListFilter,
         BidiSafeAdminMixin,
+        WrongLayoutSearchMixin,
+        detect_wrong_layout,
+        swap_layout,
         arabic_initial_filter,
         arabic_search_regex,
         arabic_slugify,
@@ -98,6 +101,7 @@ if TYPE_CHECKING:
     # checkers see the real objects rather than whatever ``__getattr__`` returns.
     from .actions import export_as_csv, make_csv_export_action
     from .filters import ArabicInitialListFilter, arabic_initial_filter
+    from .keyboard import WrongLayoutSearchMixin, detect_wrong_layout, swap_layout
     from .mixins import BidiSafeAdminMixin
 
 __version__ = "0.2.0"
@@ -105,6 +109,9 @@ __version__ = "0.2.0"
 _LAZY = {
     "ArabicInitialListFilter": ".filters",
     "BidiSafeAdminMixin": ".mixins",
+    "WrongLayoutSearchMixin": ".keyboard",
+    "detect_wrong_layout": ".keyboard",
+    "swap_layout": ".keyboard",
     "arabic_initial_filter": ".filters",
     "export_as_csv": ".actions",
     "make_csv_export_action": ".actions",
@@ -136,6 +143,7 @@ __all__ = [
     "BidiSafeAdminMixin",
     "HijriDate",
     "PhoneNumberField",
+    "WrongLayoutSearchMixin",
     "__version__",
     "amount_to_arabic_words",
     "arabic_initial_filter",
@@ -144,6 +152,7 @@ __all__ = [
     "arabic_sort_expression",
     "arabic_sort_key",
     "current_direction",
+    "detect_wrong_layout",
     "export_as_csv",
     "format_currency",
     "format_date",
@@ -173,6 +182,7 @@ __all__ = [
     "ordinal_words",
     "rtl_settings",
     "strip_isolates",
+    "swap_layout",
     "text_direction",
     "to_hijri",
     "transliterate_digits",

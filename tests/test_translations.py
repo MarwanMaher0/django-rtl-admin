@@ -40,6 +40,7 @@ EXPECTED_MSGIDS = {
     "Bilingual / RTL admin",
     "Select this object for an action - {}",
     "Export selected rows as CSV",
+    "Also searched for “%(term)s” using the other keyboard layout.",
     "%(delta)s ago",
     "%(delta)s from now",
     "duration\x04%(num)s second",

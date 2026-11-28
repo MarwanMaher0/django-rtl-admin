@@ -69,6 +69,90 @@ The [admin mixin](admin-mixin.md#arabic-search-folding) uses this helper in
 `get_search_results()` for terms containing an Arabic letter or an Arabic-Indic
 or Persian digit.
 
+## Recover text typed with the wrong keyboard layout { #keyboard-layouts }
+
+`swap_layout(text, *, source="auto", target="auto")` returns what the same
+physical keys would have typed on another layout. It does not translate words
+or transliterate their sounds.
+
+```python
+from django_rtl_admin import swap_layout
+
+assert swap_layout("lvpfh") == "مرحبا"
+assert swap_layout("سنع-42") == "sku-42"
+assert swap_layout("مرحبا lvpfh!", source="en") == "مرحبا مرحبا!"
+assert swap_layout("50%", target="ar-mac") == "٥٠٪"
+assert swap_layout("لا", target="en") == "b"
+```
+
+Both `source` and `target` accept `"auto"` (the default), `"en"` (US), `"ar"`
+(Windows Arabic 101), or `"ar-mac"` (macOS Arabic – PC). If you specify only
+one layout, the other is inferred: `en` pairs with `ar`, and either Arabic
+layout pairs with `en`. Identical layouts, or two explicit Arabic layouts,
+leave the text unchanged. An unsupported layout name raises `ValueError`.
+With both set to `auto`, the helper counts characters found only on the Arabic
+side of the table and those found only on the US side. Arabic is the source
+only if its count is higher; ties favour US, including ties on ASCII punctuation.
+One direction applies to the whole string. Unknown characters and letters
+already in the target layout pass through unchanged.
+
+The key table in `django_rtl_admin/keyboard.py` follows the
+[Windows Arabic 101 shift states](https://kbdlayout.info/kbda1/shiftstates).
+Each row pairs the US keys with their Arabic outputs in the same order,
+separated by spaces. The first four rows are unshifted; the next four use Shift.
+
+```text
+--8<-- "src/django_rtl_admin/keyboard.py:key-table"
+```
+
+The [macOS Arabic – PC number row](https://www.unicode.org/cldr/charts/43/keyboards/layouts/ar.html)
+produces Arabic-Indic digits, `٪` on Shift+5 and `ـ` on Shift+minus. When
+converting back to US, either Arabic layout accepts Arabic-Indic digits and `٪`;
+tatweel (`ـ`) maps to `J`. A round trip need not recover the original keys:
+`b` and `gh` both produce `لا`, but the reverse matches the two characters
+as one key (`b`). Likewise `لإ`, `لأ`, and `لآ` map to `T`, `G`, and `B`.
+
+### Opt in to wrong-layout admin search { #wrong-layout-search }
+
+Put `WrongLayoutSearchMixin` first, before `admin.ModelAdmin` and before
+`BidiSafeAdminMixin` if you use it. Both search terms go through
+`super().get_search_results()`, so the configured `search_fields` and any
+Arabic search folding apply to both.
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import BidiSafeAdminMixin, WrongLayoutSearchMixin
+
+
+class BookAdmin(WrongLayoutSearchMixin, BidiSafeAdminMixin, admin.ModelAdmin):
+    search_fields = ("title_ar", "title_en", "isbn")
+```
+
+The mixin searches the original term first. It adds matches for a **different**
+swapped term only if there are no original matches or `detect_wrong_layout(text)`
+returns `True`. This helper splits text on whitespace and looks for any token
+matching one of these patterns:
+
+- Five or more lowercase ASCII consonants and nothing else (e.g. `lvpfh`).
+  Here `y` does not count as a consonant.
+- Three or more of those consonants with internal punctuation on unshifted
+  keys that produce Arabic letters (e.g. the comma in `ghb,kd` produces `و`).
+- An Arabic token that swaps to a stock code: two or more ASCII letters,
+  a hyphen, then digits (e.g. `سنع-42` becomes `sku-42`).
+
+```python
+from django_rtl_admin import detect_wrong_layout
+
+assert detect_wrong_layout("غلاف سنع-42")
+assert detect_wrong_layout("ghb,kd")
+assert not detect_wrong_layout("hello")
+```
+
+These patterns do not detect every typing mistake. The search box keeps the
+original query; the translated info notice naming the alternative is for the
+changelist only, not autocomplete.
+
 ## `arabic_slugify` { #arabic-slugify }
 
 `arabic_slugify(value, *, allow_unicode=False, max_length=None)` makes a slug

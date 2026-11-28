@@ -200,6 +200,32 @@ keep Django's exact stock SQL. Use `arabic_search_regex` from `django_rtl_admin`
 in custom queries; see the
 [Python API](https://marwanmaher0.github.io/django-rtl-admin/api/#arabic-search-folding).
 
+### Search with the other keyboard layout
+
+If a reader types `lvpfh` while looking for `مرحبا`, the admin can search for
+both. Add `WrongLayoutSearchMixin` first on the admin that owns the search
+fields; `BidiSafeAdminMixin` is optional.
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import BidiSafeAdminMixin, WrongLayoutSearchMixin
+
+from .models import Book
+
+
+@admin.register(Book)
+class BookAdmin(WrongLayoutSearchMixin, BidiSafeAdminMixin, admin.ModelAdmin):
+    search_fields = ("title_ar", "title_en", "isbn")
+```
+
+The search box keeps what the reader typed. The mixin tries the other layout
+when the original search has no matches or the term looks mistyped. To convert
+text outside the admin, use `swap_layout("lvpfh")` for `مرحبا` or
+`swap_layout("سنع-42")` for `sku-42`. See the
+[keyboard layout API](https://marwanmaher0.github.io/django-rtl-admin/api/#keyboard-layouts)
+for layout choices and the fallback rules.
+
 ### Prepopulate slugs from Arabic-script titles
 
 On a mixin-enabled admin with `prepopulated_fields = {"slug": ("title_ar",)}`,
@@ -673,6 +699,9 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 from django_rtl_admin import (
     ArabicInitialListFilter,
     BidiSafeAdminMixin,
+    WrongLayoutSearchMixin,
+    detect_wrong_layout,
+    swap_layout,
     arabic_initial_filter,
     arabic_search_regex,
     arabic_slugify,

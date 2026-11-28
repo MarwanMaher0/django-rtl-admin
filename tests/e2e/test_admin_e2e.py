@@ -766,9 +766,9 @@ def test_readonly_embedded_path_keeps_visual_order_in_rtl(open_admin, e2e_data):
         _assert_archive_note_visual_order(page.locator(".field-archive_note .readonly"))
 
 
-def test_example_book_change_form_readonly_archive_note_in_rtl(browser, snapshot, tmp_path):
-    """Open the example project's Book change form in RTL and verify that its
-    read-only ``archive_note`` keeps the embedded path/date in LTR visual order."""
+@pytest.fixture
+def example_book_changelist(browser, tmp_path):
+    """Open the seeded example project's Book admin, not the tests.testapp admin."""
     example_dir = REPO_ROOT / "example"
     db_path = (tmp_path / "example.sqlite3").resolve()
     log_path = tmp_path / "runserver.log"
@@ -865,20 +865,7 @@ def test_example_book_change_form_readonly_archive_note_in_rtl(browser, snapshot
 
         page.goto("/admin/library/book/")
         page.wait_for_load_state("load")
-        with page.expect_navigation():
-            page.locator("#result_list tbody th a", has_text="مقدمة ابن خلدون").click()
-        page.wait_for_load_state("load")
-
-        assert page.locator("html").get_attribute("dir") == "rtl"
-        assert page.locator("html").get_attribute("lang") == "ar-eg"
-        body_class = page.locator("body").get_attribute("class") or ""
-        assert "rtl-admin--rtl" in body_class.split(), body_class
-        assert page.locator("#id_isbn").is_visible()
-        assert not page.js_errors, page.js_errors
-        assert_no_horizontal_overflow(page, "example book change form [ar-eg]")
-
-        _assert_archive_note_visual_order(page.locator(".field-archive_note .readonly"))
-        snapshot(page, "example-change-form-ar-eg")
+        yield page
     finally:
         if context is not None:
             context.close()
@@ -888,6 +875,37 @@ def test_example_book_change_form_readonly_archive_note_in_rtl(browser, snapshot
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait(timeout=5)
+
+
+def test_example_book_wrong_layout_search(example_book_changelist):
+    page = example_book_changelist
+    searchbar = page.locator("#searchbar")
+    # The physical keys for خلدون on Arabic 101, typed with the US layout.
+    searchbar.fill("og],k")
+    with page.expect_navigation():
+        searchbar.press("Enter")
+
+    titles = page.locator("#result_list tbody th a").all_inner_texts()
+    assert [title.strip(ISOLATES + " \n") for title in titles] == ["مقدمة ابن خلدون"]
+    assert searchbar.input_value() == "og],k"
+
+
+def test_example_book_change_form_readonly_archive_note_in_rtl(example_book_changelist, snapshot):
+    page = example_book_changelist
+    with page.expect_navigation():
+        page.locator("#result_list tbody th a", has_text="مقدمة ابن خلدون").click()
+    page.wait_for_load_state("load")
+
+    assert page.locator("html").get_attribute("dir") == "rtl"
+    assert page.locator("html").get_attribute("lang") == "ar-eg"
+    body_class = page.locator("body").get_attribute("class") or ""
+    assert "rtl-admin--rtl" in body_class.split(), body_class
+    assert page.locator("#id_isbn").is_visible()
+    assert not page.js_errors, page.js_errors
+    assert_no_horizontal_overflow(page, "example book change form [ar-eg]")
+
+    _assert_archive_note_visual_order(page.locator(".field-archive_note .readonly"))
+    snapshot(page, "example-change-form-ar-eg")
 
 
 # -- mirrored icons -----------------------------------------------------------------

@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from django_rtl_admin import (
     BidiSafeAdminMixin,
+    WrongLayoutSearchMixin,
     arabic_initial_filter,
     export_as_csv,
     format_currency,
@@ -65,8 +66,8 @@ class PublisherAdmin(BidiSafeAdminMixin, admin.ModelAdmin):
 
 
 @admin.register(Book)
-class BookAdmin(BidiSafeAdminMixin, admin.ModelAdmin):
-    """A stock ModelAdmin plus one mixin.
+class BookAdmin(WrongLayoutSearchMixin, BidiSafeAdminMixin, admin.ModelAdmin):
+    """Search Arabic book records even when typed with the English layout.
 
     ``BidiSafeAdminMixin`` isolates every changelist cell and embedded runs in
     read-only fields, so the ISBN, the edition string, the catalogue path, the

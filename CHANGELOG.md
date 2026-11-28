@@ -56,6 +56,12 @@ All notable changes to this project are documented here. The format follows
   or related lookup. The column keeps `admin_order_field`, `short_description`,
   and the `field-<name>` CSS class, and `export_as_csv` still exports the full
   value. No mixin is required.
+- Recover search terms typed on the wrong keyboard layout with `swap_layout()`
+  (`lvpfh` → `مرحبا`, `سنع-42` → `sku-42`). The helper supports US, Windows
+  Arabic 101 and macOS Arabic – PC layouts. Opt in on a `ModelAdmin` with
+  `WrongLayoutSearchMixin` to keep original matches and also try the other
+  layout when the original has no matches or `detect_wrong_layout()` flags it. Only
+  the changelist shows the translated search notice.
 - Filter the changelist by the initial of a text field with `arabic_initial_filter()`
   or by subclassing `ArabicInitialListFilter`. The sidebar groups equivalent
   Arabic initials, offers Latin letters and digits by default, and lists only

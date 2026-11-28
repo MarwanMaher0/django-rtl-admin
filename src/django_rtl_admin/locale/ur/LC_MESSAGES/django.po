@@ -164,3 +164,9 @@ msgstr "درست موبائل فون نمبر درج کریں۔"
 # improve this wording in a follow-up contribution.
 msgid "Phone numbers from this region are not allowed."
 msgstr "اس خطے کے فون نمبرز کی اجازت نہیں ہے۔"
+
+#: keyboard.py
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+msgid "Also searched for “%(term)s” using the other keyboard layout."
+msgstr "کی بورڈ کی دوسری ترتیب استعمال کرتے ہوئے ”%(term)s“ کو بھی تلاش کیا گیا۔"

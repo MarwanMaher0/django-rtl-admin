@@ -149,3 +149,9 @@ msgstr "יש להזין מספר טלפון נייד תקין."
 # improve this wording in a follow-up contribution.
 msgid "Phone numbers from this region are not allowed."
 msgstr "מספרי טלפון מאזור זה אינם מורשים."
+
+#: keyboard.py
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+msgid "Also searched for “%(term)s” using the other keyboard layout."
+msgstr "נערך חיפוש גם אחר “%(term)s” בפריסת המקלדת האחרת."

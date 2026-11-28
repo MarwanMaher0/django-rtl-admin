@@ -12,6 +12,31 @@ pip install django-rtl-admin
 أضف `django_rtl_admin` قبل `django.contrib.admin` في `INSTALLED_APPS`، ثم اتبع
 [دليل البدء السريع](https://marwanmaher0.github.io/django-rtl-admin/ar/quick-start/).
 
+## البحث بتخطيط لوحة المفاتيح الآخر
+
+إذا نسي القارئ تبديل لوحة المفاتيح وكتب `lvpfh` وهو يقصد `مرحبا`، يمكن البحث
+بالعبارتين معًا. أضف `WrongLayoutSearchMixin` أولًا في فئة الإدارة التي تحدّد
+حقول البحث. أما `BidiSafeAdminMixin` فاختياري.
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import BidiSafeAdminMixin, WrongLayoutSearchMixin
+
+from .models import Book
+
+
+@admin.register(Book)
+class BookAdmin(WrongLayoutSearchMixin, BidiSafeAdminMixin, admin.ModelAdmin):
+    search_fields = ("title_ar", "title_en", "isbn")
+```
+
+يبقى ما كتبه القارئ في مربع البحث. يجرّب المزيج التخطيط الآخر إذا لم يجد البحث
+الأصلي أي نتائج أو بدت العبارة مكتوبة بالتخطيط الخطأ. ولتحويل النص خارج لوحة
+الإدارة، تعيد `swap_layout("lvpfh")` كلمة `مرحبا`، وتعيد `swap_layout("سنع-42")`
+رمز الصنف `sku-42`. راجع [مرجع تخطيطات لوحة المفاتيح](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#keyboard-layouts)
+لخيارات التخطيط وقواعد البحث بالعبارة البديلة.
+
 ## توليد معرّف الرابط من عنوان عربي أو فارسي
 
 لإصلاح معرّفات الروابط الفارغة في نموذج الإضافة، استخدم `BidiSafeAdminMixin`

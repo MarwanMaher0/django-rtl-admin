@@ -407,3 +407,9 @@ msgstr "أدخل رقم هاتف جوال صحيحًا."
 #: phones.py
 msgid "Phone numbers from this region are not allowed."
 msgstr "أرقام الهاتف من هذه المنطقة غير مسموح بها."
+
+#: keyboard.py
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+msgid "Also searched for “%(term)s” using the other keyboard layout."
+msgstr "تم البحث أيضًا عن «%(term)s» باستخدام تخطيط لوحة المفاتيح الآخر."

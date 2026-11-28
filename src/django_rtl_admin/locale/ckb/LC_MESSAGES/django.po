@@ -156,3 +156,9 @@ msgstr "ژمارەیەکی مۆبایلی دروست بنووسە."
 # improve this wording in a follow-up contribution.
 msgid "Phone numbers from this region are not allowed."
 msgstr "ژمارە تەلەفۆنەکانی ئەم ناوچەیە ڕێگەپێدراو نین."
+
+#: keyboard.py
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+msgid "Also searched for “%(term)s” using the other keyboard layout."
+msgstr "بە ڕیزبەندییەکەی دیکەی تەختەکلیل، گەڕان بۆ «%(term)s»یش کرا."

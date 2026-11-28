@@ -169,3 +169,9 @@ msgstr "شماره تلفن همراه معتبری وارد کنید."
 # improve this wording in a follow-up contribution.
 msgid "Phone numbers from this region are not allowed."
 msgstr "شماره تلفن‌های این منطقه مجاز نیستند."
+
+#: keyboard.py
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+msgid "Also searched for “%(term)s” using the other keyboard layout."
+msgstr "«%(term)s» با چیدمان دیگر صفحه‌کلید نیز جست‌وجو شد."

@@ -156,3 +156,9 @@ msgstr "ئىناۋەتلىك يانفون نومۇرى كىرگۈزۈڭ."
 # improve this wording in a follow-up contribution.
 msgid "Phone numbers from this region are not allowed."
 msgstr "بۇ رايوندىكى تېلېفون نومۇرلىرىغا رۇخسەت قىلىنمايدۇ."
+
+#: keyboard.py
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+msgid "Also searched for “%(term)s” using the other keyboard layout."
+msgstr "يەنە باشقا كۇنۇپكا تاختىسى ئورۇنلاشتۇرۇشى بىلەن «%(term)s» ئىزدەلدى."
