@@ -36,6 +36,8 @@ Public API::
         ordinal_display,
         export_as_csv,
         make_csv_export_action,
+        truncate_text,
+        truncated_display,
     )
 
 The admin mixin, filters and CSV export actions are imported lazily: this package is
@@ -88,6 +90,7 @@ from .phones import (
     normalize_phone,
     validate_phone,
 )
+from .truncate import truncate_text, truncated_display
 from .words import amount_to_arabic_words, number_to_arabic_words
 
 if TYPE_CHECKING:
@@ -173,5 +176,7 @@ __all__ = [
     "text_direction",
     "to_hijri",
     "transliterate_digits",
+    "truncate_text",
+    "truncated_display",
     "validate_phone",
 ]

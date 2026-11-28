@@ -37,10 +37,12 @@ DJANGO_PYTHONS = {
     "6.1": ("3.12", "3.13", "3.14"),
 }
 
-# The one cell that also runs without Babel, to exercise the fallback path.
+# The one cell that also runs without Babel and regex, to exercise the
+# fallback paths.
 NO_BABEL_CELL = ("3.12", "5.2")
 
 RUFF = "ruff>=0.16,<0.18"
+REGEX = "regex>=2023.6.3"
 
 
 def _cells() -> list[nox.param]:
@@ -72,7 +74,10 @@ def tests(session: nox.Session, django: str, babel: bool) -> None:
         "PyYAML>=6",
     ]
     if babel:
-        requirements.append("Babel>=2.12")
+        # regex is the other optional dependency (grapheme clusters in
+        # truncate.py), so the cell without Babel also runs without it and
+        # proves that the whole suite passes on the built-in fallback.
+        requirements += ["Babel>=2.12", REGEX]
     session.install(*requirements)
 
     session.run(

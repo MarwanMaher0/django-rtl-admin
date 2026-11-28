@@ -35,6 +35,10 @@ uncovered locales), date and time formatting uses Django plus digit
 transliteration, and currency and percentage output is simpler. See the
 [Python API](api.md#locale-aware-formatting) for fallback differences.
 
+The `graphemes` extra installs the optional `regex` package, which
+[bidi-safe truncation](api.md#bidi-safe-truncation) uses to find grapheme
+clusters. Without it a built-in fallback is used.
+
 ## Register the app before the admin
 
 In your project's `settings.py`, insert `django_rtl_admin` **before**

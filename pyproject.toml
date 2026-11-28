@@ -53,6 +53,8 @@ dependencies = ["Django>=4.2"]
 
 [project.optional-dependencies]
 babel = ["Babel>=2.12"]
+# UAX #29 grapheme clusters for truncate_text(); a built-in fallback is used without it.
+graphemes = ["regex>=2023.6.3"]
 demo = [
     "Babel>=2.12",
     "dj-database-url>=2.1",
@@ -70,7 +72,7 @@ docs = [
     "mkdocstrings[python]>=0.29,<1",
     "pymdown-extensions>=10.14,<11",
 ]
-test = ["pytest>=8", "pytest-django>=4.8", "Babel>=2.12", "ruff>=0.16,<0.18", "PyYAML>=6"]
+test = ["pytest>=8", "pytest-django>=4.8", "Babel>=2.12", "ruff>=0.16,<0.18", "PyYAML>=6", "regex>=2023.6.3"]
 e2e = [
     "pytest>=8",
     "pytest-django>=4.8",

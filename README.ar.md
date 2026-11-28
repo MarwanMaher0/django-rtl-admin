@@ -55,6 +55,41 @@ assert arabic_slugify("پژوهش ۱۴۰۳") == "pzhwhsh-1403"
 الصحيحة والترتيبية. يشرح [مرجع الكتابة بالحروف](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#arabic-words)
 قواعد التقريب وتخصيص العملات وإدخال الأرقام العربية الهندية والفارسية.
 
+## اقتطاع العناوين العربية دون إتلافها
+
+قد يفصل `truncatechars` و`truncatewords` الحرف عن حركاته، أو يقطعان اللام ألف
+أو تسلسل الإيموجي من منتصفه، أو يُسقطان محرف `PDI` الذي يغلق العزل، أو يرسمان
+علامة الحذف عند بداية العنوان العربي لا عند نهايته. تعدّ `truncate_text()`
+العناقيد الكتابية أو الكلمات، وتُبقي محارف التحكم في الاتجاه متوازنة، وتحيط
+النص المقتطع بـ`FSI`…`PDI` لتتبع علامة الحذف اتجاه النص. ويُعاد النص الذي لا
+يتجاوز الطول المطلوب كما هو.
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import truncate_text, truncated_display
+from django_rtl_admin.bidi import FSI, PDI
+
+title = "مُقَدِّمَة ابن خلدون"
+assert truncate_text(title, 6) == FSI + "مُقَدِّمَة…" + PDI
+assert truncate_text(title, 2, unit="words") == FSI + "مُقَدِّمَة ابن…" + PDI
+assert truncate_text(title, 40) == title
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    list_display = (truncated_display("title_ar", 40), "isbn")
+```
+
+تعيد `truncated_display(field_name, length)` كائنًا قابلًا للاستدعاء يوضع في
+`list_display`، ويبقى العمود قابلًا للفرز (`admin_order_field`) ومعنونًا
+(`short_description`)؛ مرّر `description=` لاستخدام `verbose_name` مترجم.
+واستخدم في القوالب `{{ book.title_ar|bidi_truncatechars:30 }}`
+و`{{ book.summary_ar|bidi_truncatewords:12 }}`، وهما يهرّبان النص بعد قطعه.
+تُحدَّد العناقيد الكتابية بالحزمة الاختيارية `regex` إن كانت مثبتة
+(`pip install "django-rtl-admin[graphemes]"`)، وبآلية بديلة مدمجة إن لم تكن.
+راجع [مرجع الاقتطاع](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#bidi-safe-truncation).
+
 ## التواريخ الهجرية بتقويم أم القرى
 
 تحتاج مواقع الإدارة في السعودية والخليج إلى تقويم أم القرى، وهو تقويم لا توفّره

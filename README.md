@@ -99,6 +99,9 @@ pip install django-rtl-admin
 
 # optional, for CLDR-accurate numbers, dates and currency:
 pip install "django-rtl-admin[babel]"
+
+# optional, for full UAX #29 grapheme clusters when truncating text:
+pip install "django-rtl-admin[graphemes]"
 ```
 
 Then put the app **above** `django.contrib.admin`, so its template overrides win:
@@ -274,6 +277,42 @@ Selecting `ا` shows titles beginning with `أ`, `إ`, or `آ` together; no mixi
 is required. See [Filter by Arabic initial](https://marwanmaher0.github.io/django-rtl-admin/admin-mixin/#filter-by-arabic-initial)
 for sidebar choices and the [`ArabicInitialListFilter` API](https://marwanmaher0.github.io/django-rtl-admin/api/#arabic-initial-list-filter)
 for subclassing and options.
+
+### Truncate Arabic titles without breaking them
+
+`truncatechars` and `truncatewords` can separate a letter from its harakat,
+cut a lam-alef or an emoji sequence in half, drop the `PDI` that closes an
+isolate, and draw the ellipsis at the start of an Arabic title instead of its
+end. `truncate_text()` counts grapheme clusters or words, keeps the bidi
+controls balanced, and wraps the shortened text in `FSI`…`PDI` so the ellipsis
+follows the direction of the text. Text that already fits is returned
+unchanged.
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import truncate_text, truncated_display
+from django_rtl_admin.bidi import FSI, PDI
+
+title = "مُقَدِّمَة ابن خلدون"
+assert truncate_text(title, 6) == FSI + "مُقَدِّمَة…" + PDI
+assert truncate_text(title, 2, unit="words") == FSI + "مُقَدِّمَة ابن…" + PDI
+assert truncate_text(title, 40) == title
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    list_display = (truncated_display("title_ar", 40), "isbn")
+```
+
+`truncated_display(field_name, length)` returns a `list_display` callable that
+keeps the column sortable (`admin_order_field`) and labelled
+(`short_description`); pass `description=` to reuse a translated
+`verbose_name`. In templates, use `{{ book.title_ar|bidi_truncatechars:30 }}`
+and `{{ book.summary_ar|bidi_truncatewords:12 }}`, which escape after cutting.
+Grapheme clusters use the optional `regex` package when it is installed
+(`pip install "django-rtl-admin[graphemes]"`) and a built-in fallback
+otherwise. See the [truncation reference](https://marwanmaher0.github.io/django-rtl-admin/api/#bidi-safe-truncation).
 
 ### In your own templates
 
@@ -593,6 +632,8 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 | `bidi_runs` | `{{ note\|bidi_runs }}`, `{{ note\|bidi_runs:"rtl" }}` | Isolate only the embedded opposite-direction runs. |
 | `bidi_strip` | `{{ v\|bidi_strip }}` | Remove every Unicode `Bidi_Control` character (isolates, marks, embeddings and overrides). |
 | `bidi_dir` | `<td dir="{{ v\|bidi_dir }}">` | First-strong direction of the value: `"rtl"` or `"ltr"`. |
+| `bidi_truncatechars` | `{{ title\|bidi_truncatechars:30 }}` | Bidi-safe `truncatechars`: counts grapheme clusters, keeps bidi controls balanced, and isolates the result so the ellipsis follows the text direction. Escapes after cutting. |
+| `bidi_truncatewords` | `{{ summary\|bidi_truncatewords:12 }}` | Bidi-safe `truncatewords`: keeps whole words split on Unicode whitespace, with the same balancing, isolation, and escaping. |
 | `l10n_number` | `{{ n\|l10n_number }}`, `{{ n\|l10n_number:"2" }}` | Locale-aware number in the locale's numbering system. |
 | `l10n_currency` | `{{ p\|l10n_currency:"EGP" }}` | Locale-aware money; the argument is optional. |
 | `l10n_percent` | `{{ ratio\|l10n_percent }}` | A 0..1 ratio as a percentage. |
@@ -677,6 +718,8 @@ from django_rtl_admin import (
     ordinal_display,
     export_as_csv,
     make_csv_export_action,
+    truncate_text,
+    truncated_display,
     rtl_settings,
 )
 ```
@@ -773,14 +816,14 @@ ruff format --check .
 The suite covers the isolation helpers across many input shapes, autoescape
 correctness (HTML in a value must stay escaped, in Python and through the
 changelist), filter and tag registration, numbering-system formatting with and
-without Babel, the mixin applied to a real changelist, the language switcher,
+without Babel, bidi-safe truncation with and without `regex`, the mixin applied to a real changelist, the language switcher,
 the settings namespace, the system checks, and the fact that the template
 overrides resolve ahead of `django.contrib.admin`.
 
 `noxfile.py` defines one test cell for every Python/Django pair that Django
 itself supports — Python 3.10 to 3.14 against Django 4.2, 5.0, 5.1, 5.2, 6.0
-and 6.1, 21 cells — plus a Python 3.12 / Django 5.2 cell with Babel
-uninstalled, so the fallback path is covered too. CI reads that list from the
+and 6.1, 21 cells — plus a Python 3.12 / Django 5.2 cell with Babel and
+`regex` uninstalled, so the fallback paths are covered too. CI reads that list from the
 noxfile and runs every cell; each run prints its coverage table in the job
 summary, and one cell publishes to Coveralls (the badge at the top).
 

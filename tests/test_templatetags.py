@@ -23,6 +23,8 @@ EXPECTED_FILTERS = {
     "bidi_runs",
     "bidi_strip",
     "bidi_dir",
+    "bidi_truncatechars",
+    "bidi_truncatewords",
     "l10n_number",
     "l10n_currency",
     "l10n_percent",

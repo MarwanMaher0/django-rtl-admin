@@ -237,6 +237,109 @@ with translation.override("ar-eg"):
         - isolate_runs
         - mark_isolated_runs
 
+## اقتطاع النص الآمن للاتجاهين { #bidi-safe-truncation }
+
+يعدّ المرشحان `truncatechars` و`truncatewords` في Django نقاط الترميز ولا
+يراعيان الاتجاه. عند اقتطاع عنوان عربي أو فارسي أو عبري قد يفصلان الحرف عن
+حركاته، أو يقطعان اللام ألف أو تسلسل الإيموجي من منتصفه، أو يُسقطان محرف `PDI`
+الذي يغلق العزل، أو يرسمان علامة الحذف عند بداية النص لا عند نهايته.
+
+تعيد `truncate_text(value, length, *, unit="chars", ellipsis="…", isolate=True)`
+نصًا عاديًا وتتجنب هذه المشكلات الأربع:
+
+- يعدّ `unit="chars"` العناقيد الكتابية (grapheme clusters)، ويعدّ اللام مع
+  ألفها عنقودًا واحدًا، فلا يُقسم أي عنقود. تُحتسب علامة الحذف ضمن `length`
+  كما في `truncatechars`.
+- يُبقي `unit="words"` أول `length` كلمة، والكلمات تفصل بينها مسافات Unicode،
+  ثم يضيف علامة الحذف دون احتسابها. تبقى الكلمة الفارسية التي تحتوي على ZWNJ
+  كلمة واحدة، ولا تتغير المسافات بين الكلمات المُبقاة.
+- لا تُحتسب محارف التحكم المزدوجة (`LRI` و`RLI` و`FSI` و`PDI` و`LRE` و`RLE`
+  و`PDF` و`LRO` و`RLO`) ضمن `length`. تبقى الأزواج السليمة، ويُحذف كل `PDI` أو
+  `PDF` لا يغلق شيئًا، ويُغلق قبل علامة الحذف كل ما تركه القطع مفتوحًا، فتكون
+  النتيجة متوازنة دائمًا.
+- عند ضبط `isolate=True` يُحاط النص المقتطع بـ`FSI`…`PDI`. فتتبع علامة الحذف
+  اتجاه النص: إلى يسار العربية وإلى يمين الإنجليزية، أيًّا كان اتجاه الصفحة،
+  حتى لو وقع القطع داخل مقطع لاتيني. والقيمة المحاطة أصلًا بعزل واحد تحتفظ به،
+  وتوضع علامة الحذف داخله. يتجاوز `FSI` محتوى العزل المتداخل عند البحث عن أول
+  محرف قوي الاتجاه، لذا يُضاف `RLM` بعد `FSI` مباشرةً إذا لم يكن النص من اليمين
+  إلى اليسار إلا داخل عزل متداخل.
+- يُعاد النص الذي لا يتجاوز الطول المطلوب كما هو، دون علامة حذف ودون عزل.
+  الاستثناء الوحيد قيمة محارف التحكم فيها غير متوازنة، فتُعاد موازنتها.
+
+```python
+from django_rtl_admin import truncate_text
+from django_rtl_admin.bidi import FSI, LRI, PDI
+
+title = "مُقَدِّمَة ابن خلدون"
+assert truncate_text(title, 6) == FSI + "مُقَدِّمَة…" + PDI
+assert truncate_text(title, 2, unit="words") == FSI + "مُقَدِّمَة ابن…" + PDI
+assert truncate_text(title, 6, isolate=False) == "مُقَدِّمَة…"
+assert truncate_text(title, 40) == title
+assert truncate_text("سلامة", 3) == FSI + "سلا…" + PDI
+
+versioned = "كتاب " + LRI + "v1.2.3-beta" + PDI + " الجديد"
+assert truncate_text(versioned, 9) == FSI + "كتاب " + LRI + "v1." + PDI + "…" + PDI
+```
+
+يجب أن يكون `length` عددًا صحيحًا غير سالب؛ وترفع القيمة السالبة أو قيمة `unit`
+غير المعروفة `ValueError`. يعيد الطول `0` سلسلة فارغة للنص الذي يتجاوزه، ولا
+يتسع الطول `1` إلا لعلامة الحذف. وتصبح `None` سلسلة فارغة. النتيجة غير مهرَّبة:
+استخدم في القوالب
+[المرشحين `bidi_truncatechars` و`bidi_truncatewords`](template-tags.md#bidi_truncatechars).
+
+تُحدَّد العناقيد الكتابية بالنمط `\X` من الحزمة الاختيارية `regex` إن كانت
+مثبتة، مثلًا عبر `pip install "django-rtl-admin[graphemes]"`. وبدونها تُستخدم
+آلية بديلة مدمجة تُبقي العلامات المركّبة (الحركات العربية والنقاط العبرية
+ومحدِّدات التنويع) و`ZWNJ` و`ZWJ` ومعدِّلات الإيموجي وتسلسلات الإيموجي المربوطة
+بـ`ZWJ` وأزواج الأعلام ملتصقة بما قبلها. لا تطبّق الآلية البديلة قاعدة الحروف
+المركبة في الخطوط الهندية؛ ثبّت `regex` إن كنت تقتطع نصوصًا بتلك الخطوط.
+
+### الدالة `truncated_display` { #truncated-display }
+
+تعيد `truncated_display(field_name, length, *, unit="chars", ellipsis="…",
+isolate=True, description=None, ordering=None)` كائنًا قابلًا للاستدعاء يوضع في
+`ModelAdmin.list_display` ويعرض الحقل بعد تمريره على `truncate_text()`.
+`field_name` اسم حقل أو خاصية أو طريقة بلا وسائط، ويجوز أن يمرّ عبر العلاقات.
+يُعرض للحقل ذي `choices` نصُّ الخيار، وتُترك `None` لتعرض لوحة الإدارة مكانها
+`empty_value_display`.
+
+```python
+from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
+
+from django_rtl_admin import truncated_display
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    list_display = (
+        truncated_display("title_ar", 40, description=_("العنوان")),
+        truncated_display("publisher__name_ar", 3, unit="words"),
+        "isbn",
+    )
+```
+
+يتصرف العمود كالحقل الذي يعرضه:
+
+- قيمة `admin_order_field` هي `field_name`، فيبقى الفرز من ترويسة العمود
+  متاحًا. مرّر `ordering="other_field"` للفرز بحقل آخر، أو `ordering=False`
+  لخاصية أو طريقة لا تستطيع قاعدة البيانات الفرز بها.
+- قيمة `short_description` هي `description`. وعند حذفها يُستخدم الجزء الأخير
+  من `field_name` مع وضع مسافات مكان الشرطات السفلية، وهي التسمية التي
+  يشتقها Django لحقل بلا `verbose_name`. لا تعرف الدالة النموذج، فمرّر
+  `description` لعرض `verbose_name` مترجم.
+- قيمة `__name__` هي `field_name`. فتحتفظ الخلية بفئة CSS ‏`field-<name>`،
+  ويصدّر [`export_as_csv`](#csv-export) القيمة الكاملة لا المقتطعة.
+
+لا حاجة إلى مزيج. ويترك `BidiSafeAdminMixin` هذا الكائن كما هو.
+
+::: django_rtl_admin.truncate
+    options:
+      heading_level: 3
+      members:
+        - truncate_text
+        - truncated_display
+
 ## التنسيق بحسب الإعدادات المحلية { #locale-aware-formatting }
 
 ثبّت `django-rtl-admin[babel]` لاستخدام فواصل CLDR وأنماطها للعملات والتواريخ.

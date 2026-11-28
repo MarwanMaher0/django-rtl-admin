@@ -11,7 +11,7 @@ Load the library in each Django template that uses it:
 {% load rtl_admin %}
 ```
 
-The library contains 23 filters and 9 tags. Examples below assume it is loaded
+The library contains 25 filters and 9 tags. Examples below assume it is loaded
 and that variables come from the template context. Number examples use numeric
 values or numeric strings; date/time examples use Python date, datetime, or time
 objects. See [Configuration](configuration.md) for shared defaults and the
@@ -76,6 +76,53 @@ is `"ltr"` by default; numbers, punctuation, empty text, and `None` use it:
 
 The fallback is not validated; use `"ltr"` or `"rtl"`. This is content direction,
 not the active language's direction.
+
+### `bidi_truncatechars`
+
+Shorten the value to at most the given number of characters, ellipsis included.
+Use it where you would use Django's `truncatechars` on Arabic, Persian, or
+Hebrew text, such as a changelist cell, a breadcrumb, or a dashboard list:
+
+```django
+{{ book.title_ar|bidi_truncatechars:30 }}
+```
+
+Characters are grapheme clusters, so a letter keeps its harakat or points, and
+a lam-alef, an emoji sequence, or a flag is never cut in half. Bidi controls do
+not count; an isolate that the cut leaves open is closed, and a stray `PDI` or
+`PDF` is removed. The shortened text is wrapped in `FSI`…`PDI`, so the
+ellipsis is drawn at the end of the text in the text's own direction: on the
+left of an Arabic title and on the right of an English one, in either page
+direction. For `title_ar = "مُقَدِّمَة ابن خلدون"` and an argument of `6`, the
+output is `مُقَدِّمَة…` inside one isolate.
+
+A value that already fits is not changed. `None` renders empty, `0` or a
+negative argument renders empty for text that does not fit, and an argument
+that is not a number leaves the value as it is.
+
+The text is cut first and escaped afterwards, so an HTML entity is never cut
+in half, and only escaped output is marked safe. Inside `{% autoescape off %}`
+the shortened text is returned unescaped and unmarked. An already-safe value
+without tags, such as the output of `bidi_runs`, is cut between its entities
+and escaped again. An already-safe value that contains tags is returned
+untouched, because cutting markup by characters could split a tag; shorten the
+text before you build the HTML. See
+[`truncate_text`](api.md#bidi-safe-truncation) for the Python helper and the
+grapheme rules.
+
+### `bidi_truncatewords`
+
+Keep the given number of words, then add a space and an ellipsis, as Django's
+`truncatewords` does:
+
+```django
+{{ book.summary_ar|bidi_truncatewords:12 }}
+```
+
+Words are separated by Unicode whitespace, so a Persian word that contains a
+ZWNJ counts as one word. The spacing between the words that are kept is not
+changed. The ellipsis is not counted. Bidi controls, isolation, escaping,
+safe values, and invalid arguments are handled as in `bidi_truncatechars`.
 
 ## Locale-aware formatting filters
 

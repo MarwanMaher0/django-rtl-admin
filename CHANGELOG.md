@@ -31,6 +31,31 @@ All notable changes to this project are documented here. The format follows
   `ordinal_display(field_name, gender=...)` returns a `ModelAdmin.list_display`
   callable that shows an integer field as ordinal words and keeps the column
   sortable through `admin_order_field`.
+- **Bidi-safe truncation.** New `django_rtl_admin.truncate` module with
+  `truncate_text(value, length, *, unit="chars", ellipsis="…", isolate=True)`,
+  exported from the package root. `unit="chars"` counts grapheme clusters (a
+  letter with its harakat or Hebrew points, an emoji ZWJ or flag sequence, and
+  a lam with its alef each count as one) with the ellipsis included in
+  `length`; `unit="words"` keeps whole words split on Unicode whitespace, so a
+  Persian word containing a ZWNJ stays whole. Paired bidi controls (`LRI`,
+  `RLI`, `FSI`, `PDI`, `LRE`, `RLE`, `PDF`, `LRO`, `RLO`) are not counted and
+  the result is always balanced: stray closers are stripped and whatever the
+  cut leaves open is closed. With `isolate=True` the shortened text is wrapped
+  in `FSI`…`PDI` so the ellipsis follows the direction of the text, and input
+  already wrapped in one isolate keeps it. Text that already fits is returned
+  unchanged. Grapheme clusters come from the optional `regex` package (`\X`,
+  new `django-rtl-admin[graphemes]` extra) when it is installed and from a
+  documented built-in fallback otherwise.
+- `{{ value|bidi_truncatechars:30 }}` and `{{ value|bidi_truncatewords:12 }}`
+  template filters. They cut the text before escaping it and mark only escaped
+  output as safe, return unescaped, unmarked text inside
+  `{% autoescape off %}`, and leave already-safe markup untouched.
+- `truncated_display(field_name, length, *, unit="chars", ellipsis="…",
+  isolate=True, description=None, ordering=None)` returns a
+  `ModelAdmin.list_display` callable that truncates a field, property, method,
+  or related lookup. The column keeps `admin_order_field`, `short_description`,
+  and the `field-<name>` CSS class, and `export_as_csv` still exports the full
+  value. No mixin is required.
 - Filter the changelist by the initial of a text field with `arabic_initial_filter()`
   or by subclassing `ArabicInitialListFilter`. The sidebar groups equivalent
   Arabic initials, offers Latin letters and digits by default, and lists only

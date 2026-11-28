@@ -6,6 +6,7 @@ import datetime
 import logging
 import unicodedata
 from collections.abc import Sequence as SequenceABC
+from html import unescape
 from typing import TYPE_CHECKING, Any, Literal, TypedDict, cast
 
 import django
@@ -14,14 +15,15 @@ from django.conf import settings
 from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
-from django.utils.html import conditional_escape, format_html, format_html_join
-from django.utils.safestring import mark_safe
+from django.utils.html import conditional_escape, escape, format_html, format_html_join
+from django.utils.safestring import SafeData, mark_safe
 from django.utils.translation import get_language, get_language_info
 from django.utils.translation import gettext as _
 
 from .. import bidi as bidi_module
 from .. import formatting, ordinals, phones, words
 from ..conf import rtl_settings
+from ..truncate import truncate_text
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -29,6 +31,8 @@ if TYPE_CHECKING:
     from django.template.context import Context
     from django.utils.functional import Promise
     from django.utils.safestring import SafeString
+
+    from ..truncate import Unit
 
 register = template.Library()
 
@@ -74,6 +78,55 @@ def bidi_dir(value: Any, default: str = "ltr") -> str:
     Handy for ``dir`` attributes: ``<td dir="{{ value|bidi_dir }}">``.
     """
     return bidi_module.text_direction("" if value is None else str(value), default)
+
+
+def _truncate(value: Any, arg: Any, unit: Unit, ellipsis: str, autoescape: bool) -> Any:
+    """Shared body of ``bidi_truncatechars`` and ``bidi_truncatewords``.
+
+    The text is cut first and escaped afterwards, so a cut can never land
+    inside an HTML entity, and only escaped output is marked safe.
+    """
+    if value is None:
+        return ""
+    try:
+        length = max(int(arg), 0)
+    except (TypeError, ValueError):
+        return value  # Fail silently, like Django's own truncation filters.
+    if isinstance(value, SafeData) or hasattr(value, "__html__"):
+        markup = conditional_escape(value)
+        if "<" in markup:
+            # Real markup: cutting it by characters could split a tag.
+            return markup
+        # Already-escaped text, for example the output of ``bidi_runs``.
+        text = unescape(markup)
+        truncated = truncate_text(text, length, unit=unit, ellipsis=ellipsis)
+        return markup if truncated == text else mark_safe(escape(truncated))
+    truncated = truncate_text(str(value), length, unit=unit, ellipsis=ellipsis)
+    return mark_safe(escape(truncated)) if autoescape else truncated
+
+
+@register.filter(name="bidi_truncatechars", needs_autoescape=True)
+def bidi_truncatechars(value: Any, arg: Any, autoescape: bool = True) -> Any:
+    """Bidi-safe ``truncatechars``: ``{{ book.title_ar|bidi_truncatechars:30 }}``.
+
+    Counts grapheme clusters, so harakat, lam-alef and emoji sequences are
+    never split; closes any isolate the cut leaves open; and wraps the result
+    in ``FSI``...``PDI`` so the ellipsis follows the direction of the text.
+    The ellipsis counts towards the length.  Values that already fit are not
+    changed.
+    """
+    return _truncate(value, arg, "chars", "\u2026", autoescape)
+
+
+@register.filter(name="bidi_truncatewords", needs_autoescape=True)
+def bidi_truncatewords(value: Any, arg: Any, autoescape: bool = True) -> Any:
+    """Bidi-safe ``truncatewords``: ``{{ book.title_ar|bidi_truncatewords:5 }}``.
+
+    Keeps the first words, split on Unicode whitespace, then adds a space and
+    an ellipsis as Django's ``truncatewords`` does.  The result is balanced
+    and wrapped in ``FSI``...``PDI`` like ``bidi_truncatechars``.
+    """
+    return _truncate(value, arg, "words", " \u2026", autoescape)
 
 
 # ---------------------------------------------------------------------------

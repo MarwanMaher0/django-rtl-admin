@@ -247,6 +247,112 @@ not before saving business identifiers; the controls can survive copy/paste.
         - isolate_runs
         - mark_isolated_runs
 
+## Bidi-safe truncation { #bidi-safe-truncation }
+
+Django's `truncatechars` and `truncatewords` count code points and ignore
+direction. On an Arabic, Persian, or Hebrew title they can strand a letter
+without its harakat, cut a lam-alef or an emoji sequence in half, drop the
+`PDI` that closes an isolate, and draw the ellipsis at the start of the text
+instead of its end.
+
+`truncate_text(value, length, *, unit="chars", ellipsis="…", isolate=True)`
+returns plain text and avoids all four:
+
+- `unit="chars"` counts grapheme clusters, and a lam with its alef as one, so
+  a cluster is never split. The ellipsis counts towards `length`, as in
+  `truncatechars`.
+- `unit="words"` keeps the first `length` words, split on Unicode whitespace,
+  and appends the ellipsis without counting it. A Persian word containing a
+  ZWNJ stays one word, and the spacing between kept words is not changed.
+- The paired bidi controls (`LRI`, `RLI`, `FSI`, `PDI`, `LRE`, `RLE`, `PDF`,
+  `LRO`, and `RLO`) never count towards `length`. Well-formed pairs are kept, a
+  `PDI` or `PDF` with nothing to close is stripped, and whatever the cut
+  leaves open is closed before the ellipsis, so the result is always balanced.
+- With `isolate=True` the shortened text is wrapped in `FSI`…`PDI`. The
+  ellipsis then follows the direction of the text: left of Arabic, right of
+  English, in either page direction, even when the cut lands in a Latin run.
+  A value already wrapped in one isolate keeps it, with the ellipsis inside.
+  `FSI` skips nested isolates when it looks for the first strong character, so
+  text that is right-to-left only inside nested isolates gets an `RLM` right
+  after the `FSI`.
+- Text that already fits is returned unchanged, with no ellipsis and no
+  isolate. The only exception is a value with unbalanced bidi controls, which
+  is rebalanced.
+
+```python
+from django_rtl_admin import truncate_text
+from django_rtl_admin.bidi import FSI, LRI, PDI
+
+title = "مُقَدِّمَة ابن خلدون"
+assert truncate_text(title, 6) == FSI + "مُقَدِّمَة…" + PDI
+assert truncate_text(title, 2, unit="words") == FSI + "مُقَدِّمَة ابن…" + PDI
+assert truncate_text(title, 6, isolate=False) == "مُقَدِّمَة…"
+assert truncate_text(title, 40) == title
+assert truncate_text("سلامة", 3) == FSI + "سلا…" + PDI
+
+versioned = "كتاب " + LRI + "v1.2.3-beta" + PDI + " الجديد"
+assert truncate_text(versioned, 9) == FSI + "كتاب " + LRI + "v1." + PDI + "…" + PDI
+```
+
+`length` must be a non-negative integer; a negative value or an unknown `unit`
+raises `ValueError`. A `length` of `0` returns an empty string for text that
+does not fit, and `1` leaves room for the ellipsis alone. `None` becomes an
+empty string. The result is not escaped: in templates use the
+[`bidi_truncatechars` and `bidi_truncatewords` filters](template-tags.md#bidi_truncatechars).
+
+Grapheme clusters come from the optional `regex` package (`\X`) when it is
+installed, for example with `pip install "django-rtl-admin[graphemes]"`.
+Without it a built-in fallback keeps combining marks (harakat, Hebrew points,
+variation selectors), ZWNJ and ZWJ, emoji modifiers, emoji ZWJ sequences, and
+flag pairs attached. It does not implement the Indic conjunct rule; install
+`regex` if you truncate Indic scripts.
+
+### `truncated_display` { #truncated-display }
+
+`truncated_display(field_name, length, *, unit="chars", ellipsis="…",
+isolate=True, description=None, ordering=None)` returns a callable for
+`ModelAdmin.list_display` that shows the field through `truncate_text()`.
+`field_name` is a field, property, or method without arguments and may follow
+relations; a field with `choices` shows its label, and `None` is left for the
+admin's `empty_value_display`.
+
+```python
+from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
+
+from django_rtl_admin import truncated_display
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    list_display = (
+        truncated_display("title_ar", 40, description=_("العنوان")),
+        truncated_display("publisher__name_ar", 3, unit="words"),
+        "isbn",
+    )
+```
+
+The column behaves like the field it shows:
+
+- `admin_order_field` is `field_name`, so the header still sorts. Pass
+  `ordering="other_field"` to sort by another field, or `ordering=False` for a
+  property or method the database cannot sort by.
+- `short_description` is `description`. When omitted it is the last part of
+  `field_name` with underscores replaced by spaces, which is Django's label
+  for a field without a `verbose_name`. The helper does not know the model, so
+  pass `description` to show a translated `verbose_name`.
+- `__name__` is `field_name`. The cell keeps its `field-<name>` CSS class, and
+  [`export_as_csv`](#csv-export) exports the full value, not the truncated one.
+
+No mixin is required. `BidiSafeAdminMixin` leaves the callable as it is.
+
+::: django_rtl_admin.truncate
+    options:
+      heading_level: 3
+      members:
+        - truncate_text
+        - truncated_display
+
 ## Locale-aware formatting
 
 Install `django-rtl-admin[babel]` for CLDR separators and currency/date patterns.

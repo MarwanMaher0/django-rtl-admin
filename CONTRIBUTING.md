@@ -35,6 +35,8 @@ ruff format --check .            # "ruff format ." rewrites the files
 pip install -e ".[typecheck]" && mypy src
 # the fallback path, without Babel:
 pip uninstall -y Babel && pytest && pip install "Babel>=2.12"
+# the grapheme fallback in truncate.py, without regex (its tests also mock regex away):
+pip uninstall -y regex && pytest && pip install "regex>=2023.6.3"
 # packaging:
 pip install build twine && python -m build && python -m twine check dist/*
 ```
