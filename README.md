@@ -483,6 +483,34 @@ sortable through `admin_order_field`. In templates, use
 `{{ floor.number|ordinal_ar }}`, `{{ invoice.sequence|ordinal_ar:"f,indef" }}`,
 and `{{ ranking.position|ordinal_short }}`. See
 [Arabic ordinals](https://marwanmaher0.github.io/django-rtl-admin/api/#arabic-ordinals).
+### Locale-aware admin calendar week and weekends
+
+Django's admin date widget calendar omits `FIRST_DAY_OF_WEEK` from several RTL
+locales (`ar`, `he`, `ur`) and never marks weekend days. `django-rtl-admin`
+loads `django_rtl_admin/js/calendar-week.js` through
+`django_rtl_admin/calendar_week.html` (without modifying Django's
+`admin/js/calendar.js`) to set `CalendarNamespace.firstDayOfWeek` and shade
+weekend cells with `.rtl-admin-weekend` in both light and dark admin themes.
+
+Out of the box (`FIRST_DAY_OF_WEEK=None`, `WEEKEND_DAYS=None`), built-in CLDR
+46+ `supplementalData` (`weekData`) and official government defaults cover `ar`
+and `ar-eg` (Saturday start, Friday–Saturday weekend), `ar-sa` and `he` (Sunday
+start, Friday–Saturday weekend), `ar-ae` (Monday start, Saturday–Sunday
+weekend, per CLDR 46+ `weekData` and UAE FAHR Circular No. 18 of 2021), `fa`
+(Saturday start, Friday weekend), and `ur` (Sunday start, Saturday–Sunday
+weekend), while respecting active Django format modules (`FORMAT_MODULE_PATH`,
+`en`, `en_GB`). Override either key globally in `settings.py` (`0` = Sunday ..
+`6` = Saturday):
+
+```python
+RTL_ADMIN = {
+    "FIRST_DAY_OF_WEEK": 6,
+    "WEEKEND_DAYS": [5, 6],
+}
+```
+
+Pass `"WEEKEND_DAYS": []` to disable weekend shading. See
+[Calendar week and weekend defaults](https://marwanmaher0.github.io/django-rtl-admin/api/#calendar-week).
 
 ---
 
@@ -637,6 +665,8 @@ RTL_ADMIN = {
 | `NUMERALS` | `"auto"` | Numbering system for the formatting helpers: `"auto"` follows the locale, or force `"latn"`, `"arab"` or `"arabext"`. |
 | `USE_BABEL` | `True` | Use Babel when it is installed. `False` skips Babel and uses the built-in CLDR number tables plus Django date/time formatting. |
 | `CURRENCY` | `"USD"` | Default currency for `format_currency` / `l10n_currency`. |
+| `FIRST_DAY_OF_WEEK` | `None` | First weekday column in the admin date widget calendar (`0` = Sunday .. `6` = Saturday); `None` follows active locale formats and built-in RTL defaults. |
+| `WEEKEND_DAYS` | `None` | Weekday numbers (`0` = Sunday .. `6` = Saturday) shaded with `.rtl-admin-weekend` in the admin calendar; `None` uses the built-in locale table. |
 | `LANGUAGE_SWITCHER` | `True` | Render the switcher in the admin header. |
 | `LANGUAGE_SWITCHER_LANGUAGES` | `None` | `None` means `settings.LANGUAGES`; otherwise a sequence of codes or `(code, label)` pairs. |
 | `LANGUAGE_SWITCHER_LABELS` | `"native"` | `"native"` (العربيّة), `"translated"` (Arabic) or `"both"`. |
@@ -688,6 +718,7 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 | `{% rtl_admin_body_class %}` | The `rtl-admin …` class list the stylesheet keys off. |
 | `{% rtl_admin_styles %}` | The stylesheet `<link>` plus any `FONT_STACK` override. |
 | `{% rtl_admin_scripts %}` | The deferred `<script>` for the switcher. |
+| `{% rtl_admin_calendar_week %}` | The deferred `<script>` configuring the admin calendar's first day of the week and weekend days. |
 | `{% rtl_admin_language_switcher %}` | The switcher form. |
 | `{% rtl_admin_language_links %}` | The switcher's languages as plain data, for custom markup. |
 | `{% rtl_admin_isolated_join values ", " %}` | Join values, isolating each. |
@@ -777,7 +808,7 @@ from django_rtl_admin import (
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |
 | `rtl_admin.W004` | `LocaleMiddleware` is not installed, so a chosen language will not stick. |
-| `rtl_admin.W005` | `RTL_ADMIN` is not a mapping or `None`, or a checked setting has the wrong type (e.g. `"false"` instead of `False`, or a bare string for `EXTRA_RTL_LANGUAGES`). |
+| `rtl_admin.W005` | `RTL_ADMIN` is not a mapping or `None`, or a checked setting has an invalid type or value (e.g. `"false"` instead of `False`, a bare string for `EXTRA_RTL_LANGUAGES`, or an out-of-range weekday in `FIRST_DAY_OF_WEEK` / `WEEKEND_DAYS`). |
 | `rtl_admin.W006` | `RTL_ADMIN["EXTRA_RTL_LANGUAGES"]` lists language codes missing from `settings.LANGUAGES_BIDI`. |
 | `rtl_admin.W007` | The switcher is on and `LocaleMiddleware` is before `SessionMiddleware` or after `CommonMiddleware`. |
 | `rtl_admin.W008` | The switcher is on and `RTL_ADMIN["LANGUAGE_SWITCHER_LANGUAGES"]` lists codes missing from `settings.LANGUAGES`. |

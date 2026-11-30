@@ -10,6 +10,7 @@ from django.conf import settings
 from django.core.checks import Error, Warning, register
 from django.utils.functional import Promise
 
+from .calendar import is_valid_first_day_of_week, is_valid_weekend_days
 from .conf import CHOICES, SETTINGS_KEY, rtl_settings
 
 if TYPE_CHECKING:
@@ -156,6 +157,10 @@ def check_settings_types(
             isinstance(value, str) and len(value) == 3 and value.isascii() and value.isalpha()
         ):
             expected = "a three-letter ASCII string"
+        elif name == "FIRST_DAY_OF_WEEK" and not is_valid_first_day_of_week(value):
+            expected = "None or an integer from 0 (Sunday) to 6 (Saturday)"
+        elif name == "WEEKEND_DAYS" and not is_valid_weekend_days(value):
+            expected = "None or a collection of integers from 0 (Sunday) to 6 (Saturday)"
         elif isinstance(rtl_settings.defaults.get(name), bool) and not isinstance(value, bool):
             expected = "a bool"
         if expected is not None:

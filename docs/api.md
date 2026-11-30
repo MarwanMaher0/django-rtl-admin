@@ -843,3 +843,101 @@ definiteness:
         - ordinal_words
         - ordinal_short
         - ordinal_display
+## Calendar week and weekend defaults { #calendar-week }
+
+Django's admin date widget (`CalendarNamespace` in `admin/js/calendar.js`) uses
+`0` = Sunday through `6` = Saturday (`Date.prototype.getDay()`), omits
+`FIRST_DAY_OF_WEEK` from several RTL locale format modules (including `ar`,
+`he`, and `ur`), and does not distinguish weekend columns.
+
+`django_rtl_admin.calendar` resolves both settings for the active locale without
+modifying Django's `calendar.js`:
+
+- `get_first_day_of_week(language=None)` returns `RTL_ADMIN["FIRST_DAY_OF_WEEK"]`
+  when set to an integer `0`–`6`. When `None`, it inspects Django's active
+  locale format modules first (honouring `FORMAT_MODULE_PATH` and stock modules
+  such as `en`, `en_GB`, and `fa`), honours an explicitly overridden
+  `settings.FIRST_DAY_OF_WEEK`, supplements locales where Django omits
+  `FIRST_DAY_OF_WEEK` from `LOCALE_WEEK_DEFAULTS`, and falls back to `0`
+  (Sunday).
+- `get_weekend_days(language=None)` returns `RTL_ADMIN["WEEKEND_DAYS"]` as a
+  deduplicated tuple of weekday integers `0`–`6` when configured (pass `[]` to
+  disable shading). When `None`, it looks up the active locale in
+  `LOCALE_WEEK_DEFAULTS` and falls back to `DEFAULT_WEEKEND_DAYS` (`(6, 0)`,
+  Saturday–Sunday).
+- `locale_week_defaults(language=None)` normalizes case and underscores,
+  matching exact regional tags first (`ar-sa`, `ar-eg`, `ar-ae`), then
+  `<language>-<region>` across script subtags (`ar-Arab-EG`), and finally the
+  base language tag (`ar`, `fa`, `he`, `ur`).
+
+Every row of `LOCALE_WEEK_DEFAULTS` follows Unicode CLDR 46+
+`common/supplemental/supplementalData.xml` (`<weekData>`, resolved through
+`likelySubtags.xml` for regionless language tags) together with the governing
+national decree, constitution, or notification:
+
+| Locale | `first_day_of_week` | `weekend_days` | Week start and weekend | Source |
+| --- | --- | --- | --- | --- |
+| `ar` | `6` | `(5, 6)` | Saturday start, Friday–Saturday weekend | CLDR `likelySubtags` (`ar` → `ar-Arab-EG`) + `supplementalData` `weekData` (`EG` and `BH`, `DZ`, `IQ`, `JO`, `KW`, `LY`, `OM`, `QA`, `SD`, `SY`: `firstDay="sat"`, `weekendStart="fri"`, `weekendEnd="sat"`); Egyptian Council of Ministers Circular No. 1 of 2006 |
+| `ar-sa` | `0` | `(5, 6)` | Sunday start, Friday–Saturday weekend (Saudi Arabia) | CLDR `supplementalData` `weekData` (`SA`: `firstDay="sun"`, `weekendStart="fri"`, `weekendEnd="sat"`); Saudi Royal Decree No. A/185 of 14/8/1434 AH (23 June 2013, effective 29 June 2013) |
+| `ar-eg` | `6` | `(5, 6)` | Saturday start, Friday–Saturday weekend (Egypt) | CLDR `supplementalData` `weekData` (`EG`: `firstDay="sat"`, `weekendStart="fri"`, `weekendEnd="sat"`); Egyptian Council of Ministers Circular No. 1 of 2006 unifying the state weekly holiday on Friday and Saturday |
+| `ar-ae` | `1` | `(6, 0)` | Monday start, Saturday–Sunday weekend (UAE) | CLDR 46+ `supplementalData` `weekData` (`AE`: `firstDay="mon"`, updated from `sat` in CLDR 46, inheriting territory `001` `weekendStart="sat"` / `weekendEnd="sun"`); UAE Federal Authority for Government Human Resources (FAHR) Circular No. 18 of 2021 (effective 1 January 2022) |
+| `fa` | `6` | `(5,)` | Saturday start, Friday weekend | CLDR `likelySubtags` (`fa` → `fa-Arab-IR`) + `supplementalData` `weekData` (`IR`: `firstDay="sat"`, `weekendStart="fri"`, `weekendEnd="fri"`); Constitution of the Islamic Republic of Iran, Article 17 |
+| `he` | `0` | `(5, 6)` | Sunday start, Friday–Saturday weekend | CLDR `likelySubtags` (`he` → `he-Hebr-IL`) + `supplementalData` `weekData` (`IL`: `firstDay="sun"`, `weekendStart="fri"`, `weekendEnd="sat"`); Israel Hours of Work and Rest Law, 5711-1951 (Section 7) and five-day Sunday–Thursday civil-service week |
+| `ur` | `0` | `(6, 0)` | Sunday start, Saturday–Sunday weekend | CLDR `likelySubtags` (`ur` → `ur-Arab-PK`) + `supplementalData` `weekData` (`PK`: `firstDay="sun"`, inheriting territory `001` `weekendStart="sat"` / `weekendEnd="sun"`); Government of Pakistan Cabinet Secretariat (Establishment Division) Notification No. 6/1/2007-D-2 |
+
+Unlisted locales (such as `en` or `fr`) keep their Django format module's
+`FIRST_DAY_OF_WEEK` and fall back to `(6, 0)` (Saturday–Sunday, CLDR territory
+`001`) for `weekend_days`.
+
+```python
+from django_rtl_admin.calendar import (
+    LOCALE_WEEK_DEFAULTS,
+    calendar_week_config,
+    get_first_day_of_week,
+    get_weekend_days,
+)
+
+assert get_first_day_of_week("ar-sa") == 0
+assert get_first_day_of_week("ar-eg") == 6
+assert get_first_day_of_week("ar-ae") == 1
+assert get_weekend_days("ar-sa") == (5, 6)
+assert get_weekend_days("fa") == (5,)
+assert get_weekend_days("ur") == (6, 0)
+assert calendar_week_config("he").weekend_days == (5, 6)
+assert LOCALE_WEEK_DEFAULTS["ar"].first_day_of_week == 6
+```
+
+Override either value globally in `settings.py`:
+
+```python
+RTL_ADMIN = {
+    "FIRST_DAY_OF_WEEK": 6,
+    "WEEKEND_DAYS": [5, 6],
+}
+```
+
+`django_rtl_admin/base_site.html` includes
+`django_rtl_admin/calendar_week.html`, which emits the deferred
+`django_rtl_admin/js/calendar-week.js` script with `data-first-day-of-week` and
+`data-weekend-days` attributes:
+
+```django
+{% include "django_rtl_admin/calendar_week.html" %}
+```
+
+In the browser, `calendar-week.js` sets `CalendarNamespace.firstDayOfWeek` and
+wraps `CalendarNamespace.draw` so weekend date cells receive the
+`rtl-admin-weekend` class (`rtl-admin.css` provides WCAG AA light and dark theme
+styles).
+
+::: django_rtl_admin.calendar
+    options:
+      heading_level: 3
+      members:
+        - LOCALE_WEEK_DEFAULTS
+        - LocaleWeekDefaults
+        - CalendarWeekConfig
+        - locale_week_defaults
+        - get_first_day_of_week
+        - get_weekend_days
+        - calendar_week_config

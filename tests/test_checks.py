@@ -430,3 +430,65 @@ def test_invalid_currency(value):
         warnings = checks.check_settings_types(None)
         assert ids(warnings) == ["rtl_admin.W005"]
         assert "CURRENCY" in warnings[0].msg
+
+
+@pytest.mark.parametrize("value", [None, 0, 1, 2, 3, 4, 5, 6])
+def test_valid_first_day_of_week_passes(value):
+    with override_settings(RTL_ADMIN={"FIRST_DAY_OF_WEEK": value}):
+        assert checks.check_settings_types(None) == []
+
+
+@pytest.mark.parametrize("value", [True, False, -1, 7, 42, "0", "6", "monday", 1.5, [0], (6,)])
+def test_invalid_first_day_of_week_emits_warning(value):
+    with override_settings(RTL_ADMIN={"FIRST_DAY_OF_WEEK": value}):
+        warnings = checks.check_settings_types(None)
+    assert ids(warnings) == ["rtl_admin.W005"]
+    assert "FIRST_DAY_OF_WEEK" in warnings[0].msg
+
+
+@pytest.mark.parametrize(
+    "value",
+    [None, [], (), [5, 6], (6, 0), [0], {5, 6}, frozenset({4, 5})],
+)
+def test_valid_weekend_days_pass(value):
+    with override_settings(RTL_ADMIN={"WEEKEND_DAYS": value}):
+        assert checks.check_settings_types(None) == []
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "5,6",
+        "56",
+        b"\x05\x06",
+        5,
+        0,
+        True,
+        False,
+        {5: "Fri"},
+        {},
+        [-1],
+        [7],
+        [5, 7],
+        [True],
+        [False],
+        ["5", "6"],
+        [5.0],
+        [None],
+    ],
+)
+def test_invalid_weekend_days_emit_warning(value):
+    with override_settings(RTL_ADMIN={"WEEKEND_DAYS": value}):
+        warnings = checks.check_settings_types(None)
+    assert ids(warnings) == ["rtl_admin.W005"]
+    assert isinstance(warnings[0], Warning)
+    assert "WEEKEND_DAYS" in warnings[0].msg
+
+
+@override_settings(RTL_ADMIN={"FIRST_DAY_OF_WEEK": 7, "WEEKEND_DAYS": [5, 9]})
+def test_registered_checks_report_both_invalid_calendar_settings():
+    found = [issue for issue in run_checks() if issue.id == "rtl_admin.W005"]
+    assert len(found) == 2
+    assert all(isinstance(issue, Warning) for issue in found)
+    assert any("FIRST_DAY_OF_WEEK" in issue.msg for issue in found)
+    assert any("WEEKEND_DAYS" in issue.msg for issue in found)

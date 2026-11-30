@@ -162,6 +162,8 @@ does not hide the switcher form; it is a separate runtime requirement. Follow
 | `FONT_STACK` | `None`, a string, or a sequence of strings such as a list or tuple. |
 | `LANGUAGE_SWITCHER_LANGUAGES` | `None` or a sequence of language codes or `(code, label)` pairs. |
 | `CURRENCY` | A three-letter ASCII string. |
+| `FIRST_DAY_OF_WEEK` | `None` or an integer from `0` (Sunday) to `6` (Saturday), not a boolean. |
+| `WEEKEND_DAYS` | `None` or a collection of integers from `0` (Sunday) to `6` (Saturday), not a string, mapping, or boolean entry. |
 | `ENABLE_CSS`, `ISOLATE_CHANGELIST`, `ISOLATE_READONLY_FIELDS`, `ISOLATE_TABLE_CELLS`, `PLAINTEXT_FORM_FIELDS`, `NORMALIZE_INPUT_DIGITS`, `USE_BABEL`, `LANGUAGE_SWITCHER` | A real `bool` (`True` or `False`), not a truthy or falsy substitute. |
 
 For example, use `False`, not `"false"` or `0`, for a switch. Omitting

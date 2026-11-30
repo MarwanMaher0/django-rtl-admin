@@ -11,7 +11,7 @@ Load the library in each Django template that uses it:
 {% load rtl_admin %}
 ```
 
-The library contains 25 filters and 9 tags. Examples below assume it is loaded
+The library contains 25 filters and 10 tags. Examples below assume it is loaded
 and that variables come from the template context. Number examples use numeric
 values or numeric strings; date/time examples use Python date, datetime, or time
 objects. See [Configuration](configuration.md) for shared defaults and the
@@ -485,6 +485,22 @@ Emit the deferred language-switcher script:
 Output is empty with `LANGUAGE_SWITCHER=False`; otherwise it can appear even
 when the form is hidden because of its language count or missing URL. It also
 uses the context's `csp_nonce` when available. The package does not create nonces.
+
+### `rtl_admin_calendar_week`
+
+Emit the deferred admin-calendar script (`django_rtl_admin/js/calendar-week.js`)
+with the resolved `data-first-day-of-week` and `data-weekend-days` attributes
+for the active locale:
+
+```django
+{% rtl_admin_calendar_week %}
+```
+
+`django_rtl_admin/calendar_week.html` wraps this tag and is included from
+`django_rtl_admin/base_site.html`. A `csp_nonce` supplied in context is attached
+to the `<script>` tag. See
+[Calendar week and weekend defaults](api.md#calendar-week) for locale resolution
+and overrides.
 
 The shipped admin base already invokes the body-class, style, script, and
 branding tags. Use these individually for custom templates rather than loading

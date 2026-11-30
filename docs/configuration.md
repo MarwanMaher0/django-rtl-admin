@@ -40,6 +40,8 @@ The supported keys are defined in `django_rtl_admin.conf.DEFAULTS`.
 | `NUMERALS` | `"auto"` | Follow the locale's numbering system, or force `"latn"`, `"arab"`, or `"arabext"` in the formatting helpers. |
 | `USE_BABEL` | `True` | Use Babel when installed; otherwise render numbers from built-in CLDR tables, with Django as a last resort. |
 | `CURRENCY` | `"USD"` | Default currency for `format_currency` and `l10n_currency` when no truthy currency argument is supplied. |
+| `FIRST_DAY_OF_WEEK` | `None` | First weekday column (`0` = Sunday .. `6` = Saturday) in the admin date widget calendar; `None` follows the active locale's format module or built-in CLDR defaults. |
+| `WEEKEND_DAYS` | `None` | Collection of weekday numbers (`0` = Sunday .. `6` = Saturday) shaded with `.rtl-admin-weekend` in the admin calendar; `None` uses the built-in locale table. |
 | `LANGUAGE_SWITCHER` | `True` | Enable the switcher form, its progressive-enhancement script, and checks W003/W004. |
 | `LANGUAGE_SWITCHER_LANGUAGES` | `None` | Use `settings.LANGUAGES`, or provide a sequence of codes or `(code, label)` pairs. |
 | `LANGUAGE_SWITCHER_LABELS` | `"native"` | Choose native labels, configured/English labels with `"translated"`, or both with `"both"`. |
@@ -267,6 +269,39 @@ not every admin field. Even with `LOCALIZE_CHANGELIST_DIGITS` enabled, the mixin
 keeps Django's normal field-display separators and patterns and only rewrites
 digits according to `NUMERALS` / the active locale.
 
+## Calendar week and weekends
+
+`FIRST_DAY_OF_WEEK` and `WEEKEND_DAYS` both default to `None` and use Django and
+JavaScript's weekday numbering (`0` = Sunday through `6` = Saturday):
+
+```python
+RTL_ADMIN = {
+    "FIRST_DAY_OF_WEEK": 6,
+    "WEEKEND_DAYS": [5, 6],
+}
+```
+
+- When `FIRST_DAY_OF_WEEK` is `None`, the package inspects the active locale's
+  Django format modules first (including `FORMAT_MODULE_PATH`), honours an
+  explicitly overridden `settings.FIRST_DAY_OF_WEEK`, supplements missing RTL
+  locale formats from `LOCALE_WEEK_DEFAULTS` (`6` for `ar`, `ar-eg`, and `fa`;
+  `0` for `ar-sa`, `he`, and `ur`; `1` for `ar-ae`), and falls back to `0`
+  (Sunday).
+- When `WEEKEND_DAYS` is `None`, the package uses `LOCALE_WEEK_DEFAULTS`
+  (sourced from Unicode CLDR 46+ `supplementalData` `weekData` and official
+  government decrees) — `(5, 6)` (Friday–Saturday) for `ar`, `ar-sa`, `ar-eg`,
+  and `he`, `(5,)` (Friday) for `fa`, and `(6, 0)` (Saturday–Sunday) for
+  `ar-ae`, `ur`, and unlisted locales. Pass an empty list `[]` to disable
+  weekend shading.
+
+`django_rtl_admin/base_site.html` includes `django_rtl_admin/calendar_week.html`,
+loading `django_rtl_admin/js/calendar-week.js` to patch
+`CalendarNamespace.firstDayOfWeek` and add `.rtl-admin-weekend` to weekend date
+cells without modifying Django's `calendar.js`. Invalid values are reported by
+`rtl_admin.W005` during `manage.py check`, and fall back to the locale defaults
+at runtime after logging a warning. See the
+[Python API](api.md#calendar-week) for the full locale table and helpers.
+
 ## Language switcher
 
 Configure the available Django languages first; the switcher's custom list only
@@ -306,7 +341,8 @@ Only `ISOLATION_DIRECTION`, `NUMERALS`, and `LANGUAGE_SWITCHER_LABELS` have stri
 choice validation; invalid values are reported by `rtl_admin.E001` during
 `manage.py check` and raise `ImproperlyConfigured` when accessed. Use real
 booleans for switches — the string `"False"` is truthy — and the documented
-types for `RTL_ADMIN`, `EXTRA_RTL_LANGUAGES`, and `FONT_STACK` (`rtl_admin.W005`).
+types for `RTL_ADMIN`, `EXTRA_RTL_LANGUAGES`, `FONT_STACK`, `FIRST_DAY_OF_WEEK`,
+and `WEEKEND_DAYS` (`rtl_admin.W005`).
 Unknown keys are ignored and reported by `rtl_admin.W002`; see
 [System checks](system-checks.md).
 

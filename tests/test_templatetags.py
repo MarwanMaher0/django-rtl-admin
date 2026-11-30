@@ -52,6 +52,7 @@ EXPECTED_TAGS = {
     "rtl_admin_styles",
     "rtl_admin_print_styles",
     "rtl_admin_scripts",
+    "rtl_admin_calendar_week",
     "rtl_admin_language_switcher",
     "rtl_admin_language_links",
     "rtl_admin_isolated_join",
@@ -668,6 +669,23 @@ def test_scripts_tag():
 @override_settings(RTL_ADMIN={"LANGUAGE_SWITCHER": False})
 def test_scripts_tag_is_silent_when_the_switcher_is_off():
     assert render("{% rtl_admin_scripts %}") == ""
+
+
+def test_calendar_week_tag_renders_locale_defaults_and_csp_nonce():
+    with override_language("en"):
+        en_html = render("{% rtl_admin_calendar_week %}")
+    assert en_html == (
+        '<script id="rtl-admin-calendar-week"'
+        ' src="/static/django_rtl_admin/js/calendar-week.js"'
+        ' data-first-day-of-week="0" data-weekend-days="6,0" defer></script>'
+    )
+    with override_language("ar"):
+        ar_html = render("{% rtl_admin_calendar_week %}", csp_nonce="nonce-42")
+    assert ar_html == (
+        '<script id="rtl-admin-calendar-week"'
+        ' src="/static/django_rtl_admin/js/calendar-week.js"'
+        ' data-first-day-of-week="6" data-weekend-days="5,6" defer nonce="nonce-42"></script>'
+    )
 
 
 def test_site_name_tag_matches_the_running_django():

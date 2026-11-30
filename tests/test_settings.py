@@ -148,3 +148,15 @@ def test_item_access_matches_attribute_access():
 def test_a_standalone_instance_uses_its_own_defaults():
     custom = RTLAdminSettings({"ENABLE_CSS": False})
     assert custom.ENABLE_CSS is False
+
+
+def test_calendar_week_settings_default_to_none_and_can_be_overridden():
+    assert DEFAULTS["FIRST_DAY_OF_WEEK"] is None
+    assert DEFAULTS["WEEKEND_DAYS"] is None
+    assert rtl_settings.FIRST_DAY_OF_WEEK is None
+    assert rtl_settings.WEEKEND_DAYS is None
+    with override_settings(RTL_ADMIN={"FIRST_DAY_OF_WEEK": 6, "WEEKEND_DAYS": [5, 6]}):
+        assert rtl_settings.FIRST_DAY_OF_WEEK == 6
+        assert rtl_settings.WEEKEND_DAYS == [5, 6]
+    assert rtl_settings.FIRST_DAY_OF_WEEK is None
+    assert rtl_settings.WEEKEND_DAYS is None

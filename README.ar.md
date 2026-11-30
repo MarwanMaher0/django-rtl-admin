@@ -152,6 +152,8 @@ assert format_hijri_date(date(2024, 3, 11), language="en", suffix=False) == "1 R
 | `ENABLE_CSS` | `True` | ربط ورقة الأنماط الداعمة للاتجاهين داخل وسم `<head>` في لوحة الإدارة. |
 | `PRINT_STYLES` | `True` | ربط ورقة أنماط الطباعة (`django_rtl_admin/css/print.css`) بالسمة `media="print"` بعد ورقة الأنماط الرئيسة لطباعة نظيفة بالاتجاهين RTL وLTR. يجب أن تكون القيمة منطقية. |
 | `TRANSLITERATE_SLUGS` | `True` | ملء معرّفات الروابط الفارغة تلقائيًا من النص العربي أو الفارسي في نماذج الإضافة والصفوف المضمّنة الجديدة. يجب أن تكون القيمة منطقية. |
+| `FIRST_DAY_OF_WEEK` | `None` | أول عمود لأيام الأسبوع في تقويم أداة التاريخ بلوحة الإدارة (`0` = الأحد .. `6` = السبت)؛ وتتبع `None` تنسيقات اللغة النشطة والقيم المضمّنة. |
+| `WEEKEND_DAYS` | `None` | قائمة أرقام أيام الأسبوع (`0` = الأحد .. `6` = السبت) المظلّلة كعطلة نهاية أسبوع بالفئة `.rtl-admin-weekend`؛ وتستخدم `None` جدول اللغات المضمّن. |
 | `LANGUAGE_SWITCHER` | `True` | عرض مبدّل اللغة في ترويسة لوحة الإدارة وصفحة تسجيل الدخول. |
 
 ## تصدير قائمة السجلات إلى CSV يفتحه Excel بشكل صحيح
@@ -257,3 +259,31 @@ class FloorAdmin(admin.ModelAdmin):
 `{{ floor.number|ordinal_ar }}` و`{{ invoice.sequence|ordinal_ar:"f,indef" }}`
 و`{{ ranking.position|ordinal_short }}`. راجع
 [الأعداد الترتيبية العربية](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#arabic-ordinals).
+## بداية الأسبوع وعطلة نهاية الأسبوع في تقويم لوحة الإدارة
+
+يغفل تقويم أداة التاريخ في لوحة إدارة Django تعريف `FIRST_DAY_OF_WEEK` لعدد من
+اللغات المكتوبة من اليمين إلى اليسار (`ar` و`he` و`ur`)، كما لا يميّز أعمدة عطلة
+نهاية الأسبوع. تحمّل الحزمة الملف `django_rtl_admin/js/calendar-week.js` عبر
+القالب `django_rtl_admin/calendar_week.html` (دون تعديل ملف `admin/js/calendar.js`
+في Django) لضبط `CalendarNamespace.firstDayOfWeek` وتظليل خلايا العطلة بالفئة
+`.rtl-admin-weekend` بتباين يحقق معيار WCAG AA في الوضعين الفاتح والداكن.
+
+افتراضيًا (`FIRST_DAY_OF_WEEK=None` و`WEEKEND_DAYS=None`)، يغطي الجدول المضمّن
+(المستند إلى بيانات Unicode CLDR 46+ ‏`supplementalData` ‏`weekData` والقرارات
+الحكومية الرسمية) اللغتين `ar` و`ar-eg` (بداية بالسبت وعطلة الجمعة والسبت)،
+و`ar-sa` و`he` (بداية بالأحد وعطلة الجمعة والسبت)، و`ar-ae` (بداية بالاثنين
+وعطلة السبت والأحد وفق CLDR 46+ وتعميم الهيئة الاتحادية للموارد البشرية الحكومية
+الإماراتية رقم 18 لسنة 2021)، و`fa` (بداية بالسبت وعطلة الجمعة)، و`ur` (بداية
+بالأحد وعطلة السبت والأحد)، مع احترام وحدات تنسيق Django النشطة
+(`FORMAT_MODULE_PATH`). ويمكن تخصيص أيٍّ منهما على مستوى المشروع (`0` = الأحد ..
+`6` = السبت):
+
+```python
+RTL_ADMIN = {
+    "FIRST_DAY_OF_WEEK": 6,
+    "WEEKEND_DAYS": [5, 6],
+}
+```
+
+مرّر `"WEEKEND_DAYS": []` لإلغاء تظليل أيام العطلة. راجع
+[بداية الأسبوع وعطلة نهاية الأسبوع في التقويم](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#calendar-week).

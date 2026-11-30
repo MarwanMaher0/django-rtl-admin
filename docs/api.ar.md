@@ -825,3 +825,103 @@ class FloorAdmin(admin.ModelAdmin):
         - ordinal_words
         - ordinal_short
         - ordinal_display
+## بداية الأسبوع وعطلة نهاية الأسبوع في التقويم { #calendar-week }
+
+تعتمد أداة التاريخ في لوحة إدارة Django (`CalendarNamespace` في الملف
+`admin/js/calendar.js`) ترقيم أيام الأسبوع من `0` = الأحد إلى `6` = السبت
+(`Date.prototype.getDay()`)، وتغفل تعريف `FIRST_DAY_OF_WEEK` في عدد من وحدات
+تنسيق اللغات المكتوبة من اليمين إلى اليسار (ومنها `ar` و`he` و`ur`)، كما لا
+تميّز أعمدة عطلة نهاية الأسبوع.
+
+تحسم الوحدة `django_rtl_admin.calendar` هذين الإعدادين للغة النشطة دون تعديل ملف
+`calendar.js` في Django:
+
+- تعيد الدالة `get_first_day_of_week(language=None)` قيمة
+  `RTL_ADMIN["FIRST_DAY_OF_WEEK"]` عند ضبطها على عدد صحيح بين `0` و`6`. وعندما
+  تكون `None`، تفحص أولًا وحدات تنسيق اللغة النشطة في Django (بما يشمل
+  `FORMAT_MODULE_PATH` والوحدات القياسية مثل `en` و`en_GB` و`fa`)، وتحترم
+  تخصيص `settings.FIRST_DAY_OF_WEEK` الصريح، ثم تكمّل اللغات التي يغفلها Django
+  من الجدول المضمّن `LOCALE_WEEK_DEFAULTS`، وترجع أخيرًا إلى `0` (الأحد).
+- تعيد الدالة `get_weekend_days(language=None)` قيمة `RTL_ADMIN["WEEKEND_DAYS"]`
+  في صورة صف خالٍ من التكرار لأرقام أيام الأسبوع من `0` إلى `6` عند ضبطها
+  (مرّر `[]` لإلغاء تظليل العطلة). وعندما تكون `None`، تبحث عن اللغة النشطة في
+  `LOCALE_WEEK_DEFAULTS` وترجع عند غيابها إلى `DEFAULT_WEEKEND_DAYS` ‏(`(6, 0)`،
+  أي السبت والأحد).
+- تطبّع الدالة `locale_week_defaults(language=None)` حالة الأحرف والشرطات
+  السفلية، فتطابق أولًا الرمز الإقليمي الدقيق (`ar-sa` و`ar-eg` و`ar-ae`)، ثم
+  `<language>-<region>` عند وجود رمز نظام كتابة فرعي (`ar-Arab-EG`)، وأخيرًا رمز
+  اللغة الأساسي (`ar` و`fa` و`he` و`ur`).
+
+يستند كل صف في `LOCALE_WEEK_DEFAULTS` إلى بيانات Unicode CLDR (الإصدار 46 فما
+فوق) في `common/supplemental/supplementalData.xml` (`<weekData>`، مع حسم رموز
+اللغات غير المقترنة بإقليم عبر `likelySubtags.xml`) إلى جانب التشريع أو القرار
+الحكومي الرسمي المعتمد في كل دولة:
+
+| اللغة | `first_day_of_week` | `weekend_days` | بداية الأسبوع وعطلة نهاية الأسبوع | المصدر |
+| --- | --- | --- | --- | --- |
+| `ar` | `6` | `(5, 6)` | يبدأ بالسبت، والعطلة الجمعة والسبت | بيانات CLDR ‏`likelySubtags` ‏(`ar` ← `ar-Arab-EG`) و`supplementalData` ‏`weekData` للإقليم `EG` ومعظم الأقاليم العربية (`BH` و`DZ` و`IQ` و`JO` و`KW` و`LY` و`OM` و`QA` و`SD` و`SY`: ‏`firstDay="sat"` و`weekendStart="fri"` و`weekendEnd="sat"`)؛ ومنشور رئاسة مجلس الوزراء المصري رقم 1 لسنة 2006 |
+| `ar-sa` | `0` | `(5, 6)` | يبدأ بالأحد، والعطلة الجمعة والسبت (السعودية) | بيانات CLDR ‏`supplementalData` ‏`weekData` للإقليم `SA` ‏(`firstDay="sun"` و`weekendStart="fri"` و`weekendEnd="sat"`)؛ والأمر الملكي السعودي رقم أ/185 بتاريخ 14/8/1434هـ الموافق 23 يونيو 2013م (النافذ في 29 يونيو 2013م) |
+| `ar-eg` | `6` | `(5, 6)` | يبدأ بالسبت، والعطلة الجمعة والسبت (مصر) | بيانات CLDR ‏`supplementalData` ‏`weekData` للإقليم `EG` ‏(`firstDay="sat"` و`weekendStart="fri"` و`weekendEnd="sat"`)؛ ومنشور رئاسة مجلس الوزراء المصري رقم 1 لسنة 2006 بتوحيد العطلة الأسبوعية الرسمية يومَي الجمعة والسبت |
+| `ar-ae` | `1` | `(6, 0)` | يبدأ بالاثنين، والعطلة السبت والأحد (الإمارات) | بيانات CLDR 46+ ‏`supplementalData` ‏`weekData` للإقليم `AE` ‏(`firstDay="mon"` بعد تحديثها من `sat` في CLDR 46، مع وراثة عطلة الإقليم العالمي `001` ‏`weekendStart="sat"` و`weekendEnd="sun"`)؛ وتعميم الهيئة الاتحادية للموارد البشرية الحكومية الإماراتية (FAHR) رقم 18 لسنة 2021 (النافذ في 1 يناير 2022م) |
+| `fa` | `6` | `(5,)` | يبدأ بالسبت، والعطلة يوم الجمعة | بيانات CLDR ‏`likelySubtags` ‏(`fa` ← `fa-Arab-IR`) و`supplementalData` ‏`weekData` للإقليم `IR` ‏(`firstDay="sat"` و`weekendStart="fri"` و`weekendEnd="fri"`)؛ والمادة 17 من دستور الجمهورية الإسلامية الإيرانية |
+| `he` | `0` | `(5, 6)` | يبدأ بالأحد، والعطلة الجمعة والسبت | بيانات CLDR ‏`likelySubtags` ‏(`he` ← `he-Hebr-IL`) و`supplementalData` ‏`weekData` للإقليم `IL` ‏(`firstDay="sun"` و`weekendStart="fri"` و`weekendEnd="sat"`)؛ وقانون ساعات العمل والراحة الإسرائيلي لعام 1951 (المادة 7) وأسبوع عمل الخدمة المدنية من الأحد إلى الخميس |
+| `ur` | `0` | `(6, 0)` | يبدأ بالأحد، والعطلة السبت والأحد | بيانات CLDR ‏`likelySubtags` ‏(`ur` ← `ur-Arab-PK`) و`supplementalData` ‏`weekData` للإقليم `PK` ‏(`firstDay="sun"` مع وراثة عطلة الإقليم العالمي `001` ‏`weekendStart="sat"` و`weekendEnd="sun"`)؛ وإشعار شعبة شؤون الموظفين بالأمانة العامة لمجلس الوزراء الباكستاني رقم `6/1/2007-D-2` |
+
+تحتفظ اللغات غير المدرجة في هذا الجدول (مثل `en` و`fr`) بقيمة
+`FIRST_DAY_OF_WEEK` من وحدة التنسيق الخاصة بها في Django، وتستخدم القيمة
+الافتراضية `(6, 0)` (السبت والأحد، إقليم CLDR العالمي `001`) لأيام عطلة نهاية
+الأسبوع.
+
+```python
+from django_rtl_admin.calendar import (
+    LOCALE_WEEK_DEFAULTS,
+    calendar_week_config,
+    get_first_day_of_week,
+    get_weekend_days,
+)
+
+assert get_first_day_of_week("ar-sa") == 0
+assert get_first_day_of_week("ar-eg") == 6
+assert get_first_day_of_week("ar-ae") == 1
+assert get_weekend_days("ar-sa") == (5, 6)
+assert get_weekend_days("fa") == (5,)
+assert get_weekend_days("ur") == (6, 0)
+assert calendar_week_config("he").weekend_days == (5, 6)
+assert LOCALE_WEEK_DEFAULTS["ar"].first_day_of_week == 6
+```
+
+ويمكن تجاوز أيٍّ من القيمتين على مستوى المشروع في `settings.py`:
+
+```python
+RTL_ADMIN = {
+    "FIRST_DAY_OF_WEEK": 6,
+    "WEEKEND_DAYS": [5, 6],
+}
+```
+
+يُدرج القالب `django_rtl_admin/base_site.html` القالب الفرعي
+`django_rtl_admin/calendar_week.html`، الذي يُخرج السكربت المؤجَّل
+`django_rtl_admin/js/calendar-week.js` مرفقًا بالسمتين `data-first-day-of-week`
+و`data-weekend-days`:
+
+```django
+{% include "django_rtl_admin/calendar_week.html" %}
+```
+
+وفي المتصفح، يضبط الملف `calendar-week.js` الخاصية
+`CalendarNamespace.firstDayOfWeek` ويغلّف الدالة `CalendarNamespace.draw` لتأخذ
+خلايا أيام عطلة نهاية الأسبوع الفئة `rtl-admin-weekend` (وتوفّر ورقة الأنماط
+`rtl-admin.css` تظليلًا متوافقًا مع معيار التباين WCAG AA في الوضعين الفاتح
+والداكن).
+
+::: django_rtl_admin.calendar
+    options:
+      heading_level: 3
+      members:
+        - LOCALE_WEEK_DEFAULTS
+        - LocaleWeekDefaults
+        - CalendarWeekConfig
+        - locale_week_defaults
+        - get_first_day_of_week
+        - get_weekend_days
+        - calendar_week_config

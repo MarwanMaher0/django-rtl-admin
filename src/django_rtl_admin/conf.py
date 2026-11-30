@@ -74,6 +74,13 @@ DEFAULTS: dict[str, Any] = {
     "USE_BABEL": True,
     # Default currency for ``{{ value|l10n_currency }}``.
     "CURRENCY": "USD",
+    # -- calendar -------------------------------------------------------
+    # First weekday column in the admin date widget calendar (0=Sun .. 6=Sat).
+    # ``None`` follows the active locale's format/CLDR default.
+    "FIRST_DAY_OF_WEEK": None,
+    # Weekday numbers (0=Sun .. 6=Sat) shaded as weekends in the admin calendar.
+    # ``None`` uses the built-in locale weekend table.
+    "WEEKEND_DAYS": None,
     # -- language switcher ----------------------------------------------
     "LANGUAGE_SWITCHER": True,
     # ``None`` means "use settings.LANGUAGES".  Otherwise a sequence of

@@ -160,6 +160,8 @@ MIDDLEWARE = [
 | `FONT_STACK` | `None`، أو سلسلة نصية، أو تسلسل من السلاسل النصية مثل قائمة أو صف. |
 | `LANGUAGE_SWITCHER_LANGUAGES` | `None` أو تسلسل من رموز اللغات أو أزواج `(code, label)`. |
 | `CURRENCY` | سلسلة من ثلاثة أحرف ASCII. |
+| `FIRST_DAY_OF_WEEK` | `None` أو عدد صحيح من `0` (الأحد) إلى `6` (السبت)، لا قيمة منطقية. |
+| `WEEKEND_DAYS` | `None` أو مجموعة من الأعداد الصحيحة من `0` (الأحد) إلى `6` (السبت)، لا سلسلة نصية أو قاموسًا أو عناصر منطقية. |
 | `ENABLE_CSS`, `ISOLATE_CHANGELIST`, `ISOLATE_READONLY_FIELDS`, `ISOLATE_TABLE_CELLS`, `PLAINTEXT_FORM_FIELDS`, `NORMALIZE_INPUT_DIGITS`, `USE_BABEL`, `LANGUAGE_SWITCHER` | قيمة `bool` حقيقية (`True` أو `False`)، لا بديلًا يُقيَّم منطقيًا إلى صحيح أو خطأ. |
 
 على سبيل المثال، استخدم `False`، لا `"false"` أو `0`، لمفتاح تفعيل.

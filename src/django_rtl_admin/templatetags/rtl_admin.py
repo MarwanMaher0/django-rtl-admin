@@ -21,6 +21,7 @@ from django.utils.translation import get_language, get_language_info
 from django.utils.translation import gettext as _
 
 from .. import bidi as bidi_module
+from .. import calendar as calendar_module
 from .. import formatting, ordinals, phones, words
 from ..conf import rtl_settings
 from ..truncate import truncate_text
@@ -677,6 +678,21 @@ def rtl_admin_scripts(context: Context | None = None) -> str:
     return format_html(
         '<script src="{}" defer{}></script>',
         static("django_rtl_admin/js/language_switcher.js"),
+        _nonce_attr(context),
+    )
+
+
+@register.simple_tag(takes_context=True, name="rtl_admin_calendar_week")
+def rtl_admin_calendar_week(context: Context | None = None) -> str:
+    """Deferred script configuring the admin calendar's week start and weekends."""
+    config = calendar_module.calendar_week_config()
+    weekend_csv = ",".join(str(day) for day in config.weekend_days)
+    return format_html(
+        '<script id="rtl-admin-calendar-week" src="{}"'
+        ' data-first-day-of-week="{}" data-weekend-days="{}" defer{}></script>',
+        static("django_rtl_admin/js/calendar-week.js"),
+        config.first_day_of_week,
+        weekend_csv,
         _nonce_attr(context),
     )
 

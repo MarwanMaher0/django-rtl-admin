@@ -59,9 +59,14 @@ def test_the_slug_script_is_part_of_the_package():
     assert (ROOT / "static" / "django_rtl_admin" / "js" / "slug.js").is_file()
 
 
+def test_the_calendar_week_script_is_part_of_the_package():
+    assert (ROOT / "static" / "django_rtl_admin" / "js" / "calendar-week.js").is_file()
+
+
 def test_the_templates_are_part_of_the_package():
     assert (ROOT / "templates" / "admin" / "base_site.html").is_file()
     assert (ROOT / "templates" / "django_rtl_admin" / "base_site.html").is_file()
+    assert (ROOT / "templates" / "django_rtl_admin" / "calendar_week.html").is_file()
     assert (ROOT / "templates" / "django_rtl_admin" / "language_switcher.html").is_file()
 
 

@@ -31,6 +31,9 @@
     "Amiri", "Noto Sans Hebrew", Tahoma, Arial, sans-serif;
   --rtl-admin-rtl-line-height: 1.5;
   --rtl-admin-switcher-gap: 6px;
+  --rtl-admin-weekend-bg: #eaeff4;
+  --rtl-admin-weekend-fg: #263238;
+  --rtl-admin-weekend-active-bg: #205067;
 }
 
 /* ==========================================================================
@@ -54,18 +57,42 @@ body.rtl-admin {
   --breadcrumbs-bg: #264b5d;
   --button-bg: var(--secondary);
   --link-selected-fg: var(--secondary);
+  --rtl-admin-weekend-bg: #eaeff4;
+  --rtl-admin-weekend-fg: #263238;
+  --rtl-admin-weekend-active-bg: #205067;
 }
 
 @media (prefers-color-scheme: dark) {
+  :root,
+  body.rtl-admin {
+    --rtl-admin-weekend-bg: #1c2b33;
+    --rtl-admin-weekend-fg: #e6eef2;
+    --rtl-admin-weekend-active-bg: var(--primary, #264b5d);
+  }
+
   body.rtl-admin {
     --breadcrumbs-bg: var(--primary);
     --link-selected-fg: #6f94c6;
   }
 }
 
+html[data-theme="dark"],
+html[data-theme="dark"] body.rtl-admin {
+  --rtl-admin-weekend-bg: #1c2b33;
+  --rtl-admin-weekend-fg: #e6eef2;
+  --rtl-admin-weekend-active-bg: var(--primary, #264b5d);
+}
+
 html[data-theme="dark"] body.rtl-admin {
   --breadcrumbs-bg: var(--primary);
   --link-selected-fg: #6f94c6;
+}
+
+html[data-theme="light"],
+html[data-theme="light"] body.rtl-admin {
+  --rtl-admin-weekend-bg: #eaeff4;
+  --rtl-admin-weekend-fg: #263238;
+  --rtl-admin-weekend-active-bg: #205067;
 }
 
 html[data-theme="light"] body.rtl-admin {
@@ -982,6 +1009,40 @@ body.rtl-admin--rtl {
    sits on the leading edge rather than stranded on the far side. */
 .rtl-admin--rtl .calendar table {
   direction: rtl;
+}
+
+/* Locale-aware weekend cells marked by calendar-week.js.  Opaque light/dark
+   slate tints stand apart from both --body-bg (odd rows) and --darkened-bg
+   (even rows and .nonday cells) while exceeding WCAG AA 4.5:1 contrast. */
+.calendar td.rtl-admin-weekend,
+.rtl-admin .calendar td.rtl-admin-weekend {
+  background-color: var(--rtl-admin-weekend-bg);
+  color: var(--rtl-admin-weekend-fg);
+}
+
+.calendar td.rtl-admin-weekend > a,
+.rtl-admin .calendar td.rtl-admin-weekend > a {
+  color: var(--rtl-admin-weekend-fg);
+}
+
+.calendar td.rtl-admin-weekend.selected > a,
+.rtl-admin .calendar td.rtl-admin-weekend.selected > a {
+  background-color: var(--secondary, #417690);
+  color: var(--button-fg, #fff);
+}
+
+.calendar td.rtl-admin-weekend > a:focus,
+.calendar td.rtl-admin-weekend > a:hover,
+.rtl-admin .calendar td.rtl-admin-weekend > a:focus,
+.rtl-admin .calendar td.rtl-admin-weekend > a:hover {
+  background-color: var(--rtl-admin-weekend-active-bg);
+  color: var(--button-fg, #fff);
+}
+
+.calendar td.rtl-admin-weekend > a:active,
+.rtl-admin .calendar td.rtl-admin-weekend > a:active {
+  background-color: var(--header-bg, #417690);
+  color: var(--button-fg, #fff);
 }
 
 .rtl-admin .timezonewarning {

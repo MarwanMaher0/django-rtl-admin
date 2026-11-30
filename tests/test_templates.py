@@ -122,6 +122,59 @@ def test_the_print_stylesheet_still_loads_when_screen_css_is_off(admin_client):
     )
 
 
+@pytest.mark.parametrize(
+    ("language", "first_day", "weekend_csv"),
+    [
+        ("en", "0", "6,0"),
+        ("ar", "6", "5,6"),
+    ],
+)
+def test_calendar_week_include_renders_in_ar_and_en(language, first_day, weekend_csv):
+    from django.template.loader import render_to_string
+    from django.utils.translation import override as override_language
+
+    with override_language(language):
+        html = render_to_string("django_rtl_admin/calendar_week.html").strip()
+    assert html == (
+        '<script id="rtl-admin-calendar-week"'
+        ' src="/static/django_rtl_admin/js/calendar-week.js"'
+        f' data-first-day-of-week="{first_day}" data-weekend-days="{weekend_csv}" defer></script>'
+    )
+
+
+@pytest.mark.parametrize(
+    ("language", "first_day", "weekend_csv"),
+    [
+        ("en", "0", "6,0"),
+        ("ar", "6", "5,6"),
+    ],
+)
+def test_admin_change_form_includes_calendar_week_script_in_ar_and_en(
+    admin_client, language, first_day, weekend_csv
+):
+    from tests.testapp.models import Book
+
+    book = Book.objects.create(title="Test", isbn="978-0-00-000000-0")
+    html = admin_client.get(
+        f"/admin/testapp/book/{book.pk}/change/",
+        headers={"accept-language": language},
+    ).content.decode()
+    assert "django_rtl_admin/js/calendar-week.js" in html
+    assert f'data-first-day-of-week="{first_day}"' in html
+    assert f'data-weekend-days="{weekend_csv}"' in html
+    assert html.index("django_rtl_admin/js/calendar-week.js") > html.index("admin/js/calendar.js")
+
+
+@override_settings(RTL_ADMIN={"FIRST_DAY_OF_WEEK": 1, "WEEKEND_DAYS": [4, 5]})
+def test_calendar_week_include_respects_rtl_admin_overrides(admin_client):
+    html = admin_client.get(INDEX_URL, headers={"accept-language": "en"}).content.decode()
+    assert (
+        '<script id="rtl-admin-calendar-week"'
+        ' src="/static/django_rtl_admin/js/calendar-week.js"'
+        ' data-first-day-of-week="1" data-weekend-days="4,5" defer>'
+    ) in html
+
+
 def test_body_carries_the_direction_class(admin_client):
     html = admin_client.get(INDEX_URL).content.decode()
     assert "rtl-admin rtl-admin--ltr" in html

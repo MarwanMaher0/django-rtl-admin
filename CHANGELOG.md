@@ -62,6 +62,25 @@ All notable changes to this project are documented here. The format follows
   `WrongLayoutSearchMixin` to keep original matches and also try the other
   layout when the original has no matches or `detect_wrong_layout()` flags it. Only
   the changelist shows the translated search notice.
+- **Locale-aware first-day-of-week and weekend shading for the admin date widget
+  calendar.** New `RTL_ADMIN["FIRST_DAY_OF_WEEK"]` (`None` follows active Django
+  locale format modules and built-in CLDR `supplementalData` `weekData` defaults,
+  or an integer `0`–`6` for Sunday–Saturday) and `RTL_ADMIN["WEEKEND_DAYS"]`
+  (`None` uses the built-in locale table, or a collection of weekday integers
+  `0`–`6`) settings in `django_rtl_admin.conf`, backed by
+  `django_rtl_admin.calendar` (`LOCALE_WEEK_DEFAULTS`, `locale_week_defaults()`,
+  `get_first_day_of_week()`, `get_weekend_days()`, and `calendar_week_config()`)
+  covering `ar`, `ar-sa`, `ar-eg`, `ar-ae`, `fa`, `he`, and `ur`.
+  `django_rtl_admin/base_site.html` includes
+  `django_rtl_admin/calendar_week.html` (`{% rtl_admin_calendar_week %}`),
+  loading `django_rtl_admin/js/calendar-week.js` to patch
+  `CalendarNamespace.firstDayOfWeek` and mark weekend date cells with
+  `.rtl-admin-weekend` without modifying Django's `admin/js/calendar.js`.
+  `rtl-admin.css` styles `.rtl-admin-weekend` for both light and dark admin
+  themes with WCAG AA contrast, and the settings-type system check
+  `rtl_admin.W005` (`check_settings_types`) warns when `FIRST_DAY_OF_WEEK` or
+  `WEEKEND_DAYS` has an invalid value.
+
 - Filter the changelist by the initial of a text field with `arabic_initial_filter()`
   or by subclassing `ArabicInitialListFilter`. The sidebar groups equivalent
   Arabic initials, offers Latin letters and digits by default, and lists only

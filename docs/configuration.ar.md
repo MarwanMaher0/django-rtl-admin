@@ -40,6 +40,8 @@ RTL_ADMIN = {
 | `NUMERALS` | `"auto"` | اتباع نظام الترقيم في الإعدادات المحلية، أو فرض `"latn"` أو `"arab"` أو `"arabext"` في دوال التنسيق المساعدة. |
 | `USE_BABEL` | `True` | استخدام Babel عند تثبيته؛ وإلا تُعرض الأعداد من جداول CLDR المضمّنة، مع اللجوء إلى Django كحل أخير. |
 | `CURRENCY` | `"USD"` | العملة الافتراضية لـ `format_currency` و`l10n_currency` عند عدم تمرير وسيطة عملة تُقيّم على أنها صحيحة منطقيًا. |
+| `FIRST_DAY_OF_WEEK` | `None` | أول عمود في تقويم أداة التاريخ بلوحة الإدارة (`0` = الأحد .. `6` = السبت)؛ وتتبع `None` وحدة تنسيق اللغة النشطة أو قيم CLDR المضمّنة. |
+| `WEEKEND_DAYS` | `None` | مجموعة أرقام أيام الأسبوع (`0` = الأحد .. `6` = السبت) التي تُظلَّل بالفئة `.rtl-admin-weekend` في تقويم لوحة الإدارة؛ وتستخدم `None` جدول اللغات المضمّن. |
 | `LANGUAGE_SWITCHER` | `True` | تفعيل نموذج المبدّل، وبرنامجه النصي للتحسين التدريجي، والفحصين W003/W004. |
 | `LANGUAGE_SWITCHER_LANGUAGES` | `None` | استخدام `settings.LANGUAGES`، أو تقديم تسلسل من الرموز أو أزواج `(code, label)`. |
 | `LANGUAGE_SWITCHER_LABELS` | `"native"` | اختيار التسميات باللغة الأم، أو التسميات المضبوطة/الإنجليزية باستخدام `"translated"`، أو كلتيهما باستخدام `"both"`. |
@@ -257,6 +259,39 @@ Unicode مستقلان، لذا لا يؤدي تعطيل أحدهما إلى ت�
 بفواصل عرض الحقول وأنماطها المعتادة في Django ولا يعيد كتابة سوى محارف الأرقام تبعًا
 لـ`NUMERALS` أو الإعداد المحلي النشط.
 
+## بداية الأسبوع وعطلة نهاية الأسبوع في التقويم { #calendar-week-and-weekends }
+
+تكون القيمة الافتراضية لكلٍّ من `FIRST_DAY_OF_WEEK` و`WEEKEND_DAYS` هي `None`،
+ويعتمدان ترقيم أيام الأسبوع في Django وJavaScript (`0` = الأحد إلى `6` = السبت):
+
+```python
+RTL_ADMIN = {
+    "FIRST_DAY_OF_WEEK": 6,
+    "WEEKEND_DAYS": [5, 6],
+}
+```
+
+- عندما تكون `FIRST_DAY_OF_WEEK` مساويةً لـ`None`، تفحص الحزمة أولًا وحدات تنسيق
+  اللغة النشطة في Django (بما فيها `FORMAT_MODULE_PATH`)، وتحترم تخصيص
+  `settings.FIRST_DAY_OF_WEEK` الصريح، ثم تكمّل اللغات التي يغفلها Django من
+  الجدول المضمّن `LOCALE_WEEK_DEFAULTS` (`6` للغات `ar` و`ar-eg` و`fa`؛ و`0`
+  للغات `ar-sa` و`he` و`ur`؛ و`1` للغة `ar-ae`)، وترجع أخيرًا إلى `0` (الأحد).
+- عندما تكون `WEEKEND_DAYS` مساويةً لـ`None`، تستخدم الحزمة الجدول المضمّن
+  `LOCALE_WEEK_DEFAULTS` (المستند إلى بيانات Unicode CLDR 46+ ‏`supplementalData`
+  ‏`weekData` والقرارات الحكومية الرسمية) — أي `(5, 6)` (الجمعة والسبت) للغات
+  `ar` و`ar-sa` و`ar-eg` و`he`، و`(5,)` (الجمعة) للغة `fa`، و`(6, 0)` (السبت
+  والأحد) للغتين `ar-ae` و`ur` وسائر اللغات غير المدرجة. مرّر قائمةً فارغة `[]`
+  لإلغاء تظليل أيام العطلة.
+
+يُدرج القالب `django_rtl_admin/base_site.html` القالب الفرعي
+`django_rtl_admin/calendar_week.html` لتحميل `django_rtl_admin/js/calendar-week.js`،
+الذي يضبط `CalendarNamespace.firstDayOfWeek` ويضيف الفئة `.rtl-admin-weekend`
+إلى خلايا أيام العطلة دون تعديل ملف `calendar.js` في Django. يُبلّغ الفحص
+`rtl_admin.W005` عن القيم غير الصالحة أثناء تشغيل `manage.py check`، وتعود
+الحزمة عند التشغيل إلى القيم الافتراضية للغة بعد تسجيل تحذير. راجع
+[واجهة Python البرمجية](api.md#calendar-week) للاطلاع على جدول اللغات الكامل
+ودوال المساعدة.
+
 ## مبدّل اللغة { #language-switcher }
 
 اضبط لغات Django المتاحة أولًا؛ إذ تتحكم القائمة المخصصة للمبدّل فقط
@@ -295,7 +330,7 @@ RTL_ADMIN = {
 لا تُطبّق قواعد تحقق صارمة من الخيارات إلا على `ISOLATION_DIRECTION` و`NUMERALS` و`LANGUAGE_SWITCHER_LABELS`؛
 وتُبلّغ فحوصات `manage.py check` عن القيم غير الصالحة عبر `rtl_admin.E001` وترفع تلك القيم `ImproperlyConfigured` عند الوصول إليها.
 استخدم قيمًا منطقية فعلية للخيارات — فالسلسلة النصية `"False"` تُقيّم على أنها صحيحة منطقيًا — والأنواع الموثّقة
-لـ `RTL_ADMIN` و`EXTRA_RTL_LANGUAGES` و`FONT_STACK` (`rtl_admin.W005`). وتُتجاهل المفاتيح غير المعروفة
+لـ `RTL_ADMIN` و`EXTRA_RTL_LANGUAGES` و`FONT_STACK` و`FIRST_DAY_OF_WEEK` و`WEEKEND_DAYS` (`rtl_admin.W005`). وتُتجاهل المفاتيح غير المعروفة
 ويبلّغ عنها `rtl_admin.W002`؛ راجع [فحوصات النظام](system-checks.md).
 
 يمكن لمستدعي الواجهة من Python قراءة `rtl_settings.CURRENCY` أو `rtl_settings["CURRENCY"]`
