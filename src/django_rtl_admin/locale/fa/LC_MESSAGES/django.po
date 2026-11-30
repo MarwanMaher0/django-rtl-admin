@@ -175,3 +175,51 @@ msgstr "شماره تلفن‌های این منطقه مجاز نیستند."
 # improve this wording in a follow-up contribution.
 msgid "Also searched for “%(term)s” using the other keyboard layout."
 msgstr "«%(term)s» با چیدمان دیگر صفحه‌کلید نیز جست‌وجو شد."
+
+# TRANSLATORS: National ID validation messages below were translated without
+# a native reviewer; please verify the wording.
+msgid "Use only digits, spaces or dashes in a national ID."
+msgstr "در شمارهٔ شناسایی ملی فقط از رقم، فاصله یا خط تیره استفاده کنید."
+
+msgctxt "national ID country"
+msgid "SA"
+msgstr "عربستان سعودی"
+
+msgctxt "national ID country"
+msgid "EG"
+msgstr "مصر"
+
+msgctxt "national ID country"
+msgid "AE"
+msgstr "امارات متحدهٔ عربی"
+
+#, python-format
+msgid "A national ID for %(country)s must contain %(length)s digits."
+msgstr "شمارهٔ شناسایی ملی %(country)s باید %(length)s رقم داشته باشد."
+
+msgid "A Saudi ID must start with 1 (citizen) or 2 (resident)."
+msgstr "شمارهٔ شناسایی عربستان سعودی باید با ۱ (شهروند) یا ۲ (مقیم) شروع شود."
+
+msgid "An Egyptian ID must start with century digit 2 or 3."
+msgstr "شمارهٔ شناسایی مصر باید با رقم ۲ یا ۳ شروع شود که نشان‌دهندهٔ قرن تولد است."
+
+msgid "The birth date in the Egyptian ID is not a valid calendar date."
+msgstr "تاریخ تولد در شمارهٔ شناسایی مصر در تقویم معتبر نیست."
+
+msgid "The birth date in the Egyptian ID cannot be in the future."
+msgstr "تاریخ تولد در شمارهٔ شناسایی مصر نمی‌تواند در آینده باشد."
+
+msgid "The Egyptian ID contains an unknown governorate code."
+msgstr "کد استان در شمارهٔ شناسایی مصر ناشناخته است."
+
+msgid "An Emirates ID must start with 784."
+msgstr "شمارهٔ شناسایی امارات باید با ۷۸۴ شروع شود."
+
+msgid "The Emirates ID contains an invalid birth year."
+msgstr "سال تولد در شمارهٔ شناسایی امارات معتبر نیست."
+
+msgid "The national ID check digit is incorrect."
+msgstr "رقم کنترل شمارهٔ شناسایی ملی نادرست است."
+
+msgid "This kind of national ID is not allowed."
+msgstr "استفاده از این نوع شمارهٔ شناسایی ملی مجاز نیست."

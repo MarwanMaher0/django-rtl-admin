@@ -718,6 +718,151 @@ render E.164 numbers grouped by country and wrapped in LTR isolation:
         - PhoneNumberField
 
 
+## National IDs { #national-ids }
+
+These helpers check the structure of Saudi (`SA`), Egyptian (`EG`), and
+Emirates (`AE`) IDs. They do not consult a population register or establish
+that a number was issued to the person entering it. Treat an ID as text, not
+as an integer.
+
+| Operation | Result | When to use it |
+| --- | --- | --- |
+| `normalize_national_id()` | A string of ASCII digits without display separators or bidi controls. | Convert Arabic-Indic or Persian digits before storage or comparison. This checks the characters, **not** the length, embedded date, or check digit. |
+| `validate_national_id()` | `None` on success, as for other Django validators. | Reject an invalid ID without extracting its details. A validator does not replace a field's value with normalized text. |
+| `parse_national_id()` | A `NationalIDInfo` dataclass. | Validate and read the metadata encoded by the issuing country. |
+
+Pass `country` by keyword to all three helpers; the code is case-insensitive.
+Input must be a string. Normalization strips Unicode `Bidi_Control` characters,
+whitespace, dashes (category `Pd`), and the minus sign `−` (U+2212). After
+transliteration at least one ASCII digit must remain; letters, dots, slashes,
+and other characters are rejected. For example, the deliberately incomplete
+fragment below can be normalized but cannot pass Saudi validation:
+
+```python
+from django_rtl_admin import normalize_national_id
+
+assert normalize_national_id("\u2066٠١-۲۳\u2069", country="SA") == "0123"
+```
+
+An unsupported country is a configuration error (`ValueError`). For bad input,
+normalization raises `ValueError`; parsing and validation raise
+`django.core.exceptions.ValidationError` instead. `validate_national_id(value,
+country="SA", kinds=("resident",))` also rejects a citizen's ID.
+
+`parse_national_id(value, country=...)` returns a frozen `NationalIDInfo` with
+`country`, `kind`, `birth_date`, `gender`, `governorate`, and `birth_year`.
+Only Egyptian IDs (`EG`) provide `birth_date`, `gender`, and `governorate`;
+these fields are `None` otherwise. `birth_year` is an `int` or `None`:
+
+- `SA`: `birth_year` is `None`; the ID does not encode a birth year.
+- `AE`: `birth_year` is the four-digit year encoded in the ID. `birth_date` is
+  `None` because the ID does not encode a month or day.
+- `EG`: `birth_year` equals `birth_date.year`.
+
+| Country | Structure and metadata |
+| --- | --- |
+| `SA` | Ten digits with a Luhn check digit. A leading `1` identifies a citizen's national ID (`kind="citizen"`); a leading `2` identifies a resident's Iqama (`kind="resident"`). |
+| `EG` | Fourteen digits. The century and six date digits encode a Gregorian date of birth, which must exist and must not be in the future. Positions 8–9 give the governorate code as a **two-digit string**, preserving the leading zero. An odd digit at position 13 means `"male"`, an even one `"female"`. The kind is `"national"`. |
+| `AE` | Fifteen digits starting with `784`, with a four-digit year and a Luhn check digit. A zero year or a future year is invalid. The kind is `"national"`: it describes the ID scheme, not the holder's citizenship. |
+
+### Egyptian birth registration codes and check digit { #egyptian-id-rules }
+
+The [Egyptian Civil Status Organization's field guide (archived)](https://web.archive.org/web/20060720173826id_/http://www.cso.gov.eg:80/index.aspx?lid=15)
+assigns `2` to births in 1900–1999 and `3` to births in 2000–2099. Positions
+2–7 hold `YYMMDD`; positions 10–13 are a registration serial. `birth_date` is
+a `datetime.date`. The governorate is where the birth was registered, not
+the holder's current address.
+
+The [CAPMAS governorate data dictionary](https://metadata.capmas.gov.eg/en/index.php/catalog/747/variable/F34/V5875?name=Gov)
+lists the 27 domestic codes. The [VLens national ID developer reference](https://vlenseg.com/en/egypt-national-id-api/)
+also documents `88` for a birth registered abroad. Only these two-digit codes
+are accepted; the gaps in the sequence are not valid governorates.
+
+| Code | Place of registration | Code | Place of registration |
+| --- | --- | --- | --- |
+| `01` | Cairo | `22` | Beni Suef |
+| `02` | Alexandria | `23` | Faiyum |
+| `03` | Port Said | `24` | Minya |
+| `04` | Suez | `25` | Asyut |
+| `11` | Damietta | `26` | Sohag |
+| `12` | Dakahlia | `27` | Qena |
+| `13` | Sharqia | `28` | Aswan |
+| `14` | Qalyubia | `29` | Luxor |
+| `15` | Kafr El Sheikh | `31` | Red Sea |
+| `16` | Gharbia | `32` | New Valley |
+| `17` | Monufia | `33` | Matrouh |
+| `18` | Beheira | `34` | North Sinai |
+| `19` | Ismailia | `35` | South Sinai |
+| `21` | Giza | `88` | Birth registered abroad |
+
+**The Egyptian checksum is not verified.** The issuer's guide identifies digit
+14 as a check digit but gives no formula; VLens explicitly notes that the
+algorithm is unpublished. The validator therefore requires a final decimal
+digit (`0`–`9`, including `0`) but does not recompute it with Luhn, modulus 11,
+or any other guessed rule. Passing these structural checks is not confirmation
+of a matching Civil Status record.
+
+### Model and form validation { #national-id-fields }
+
+Use `NationalIDValidator` in a model field's `validators` list. Django can
+serialize it in migrations. To normalize what a user submits, declare
+`NationalIDField` on the form as well. It is a **form** field, not a model
+field. Here the model and the form both accept Iqamas only:
+
+```python
+from django import forms
+from django.db import models
+
+from django_rtl_admin import NationalIDField, NationalIDValidator
+
+
+class Resident(models.Model):
+    iqama = models.CharField(
+        max_length=10, validators=[NationalIDValidator(country="SA", kinds=("resident",))]
+    )
+
+
+class ResidentForm(forms.ModelForm):
+    iqama = NationalIDField(country="SA", kinds=("resident",))
+
+    class Meta:
+        model = Resident
+        fields = ("iqama",)
+```
+
+Use `form = ResidentForm` on a `ModelAdmin` to get the same input in the admin.
+Its text widget defaults to `dir="ltr"` and `inputmode="numeric"`; the cleaned
+value contains only ASCII digits. Outside a form, `Model.full_clean()` runs
+model validators but does not replace the value with their return value;
+`Model.save()` does not call `full_clean()` automatically. When assigning raw
+input directly, normalize it **before** calling `full_clean()`: the model's
+`max_length` counts any spaces and dashes still present on the object.
+
+### Display without reordering { #national-id-display }
+
+In Python use `national_id_display(value, country="AE")`; in a template pass
+the country to the [`national_id_display` filter](template-tags.md#national_id_display):
+
+```django
+{% load rtl_admin %}
+{{ value|national_id_display:"AE" }}
+```
+
+Keep the LRI/PDI controls and grouping in the rendered text only. The filter
+shows the full number; avoid putting it in logs or public pages.
+
+::: django_rtl_admin.nationalid
+    options:
+      heading_level: 3
+      members:
+        - NationalIDInfo
+        - normalize_national_id
+        - validate_national_id
+        - parse_national_id
+        - NationalIDValidator
+        - NationalIDField
+        - national_id_display
+
 ## Arabic ordinals { #arabic-ordinals }
 
 Python and Django have no Arabic ordinal words, so invoice, ranking, step, and

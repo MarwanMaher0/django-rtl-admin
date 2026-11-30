@@ -217,6 +217,30 @@ class CustomerForm(forms.Form):
 الدولة ويحيطها بعزل LTR لتظهر صحيحةً داخل النص العربي. راجع
 [أرقام الهاتف](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#phone-numbers).
 
+## إدخال أرقام الهوية بالأرقام المحلية
+
+استخدم `NationalIDField` في نموذج إدخال أو في `ModelForm` للوحة الإدارة لقبول
+الهوية السعودية (`SA`) أو الرقم القومي المصري (`EG`) أو الهوية الإماراتية
+(`AE`). يتحقق الحقل من الرقم وفق قواعد الدولة المحددة، ويعيد في `cleaned_data`
+سلسلة من أرقام ASCII بلا فواصل. مثلًا، لقبول رقم الإقامة دون رقم هوية المواطن:
+
+```python
+from django import forms
+
+from django_rtl_admin import NationalIDField
+
+
+class ResidencyForm(forms.Form):
+    iqama = NationalIDField(country="SA", kinds=("resident",))
+```
+
+أضف `NationalIDValidator` إلى حقل `CharField` في نموذج البيانات لفحص الرقم عند
+التحقق من النموذج؛ لا تغيّر أداة التحقق وحدها النص المخزّن. وفي القالب، يحافظ
+`{{ value|national_id_display:"AE" }}` على ترتيب مجموعات الرقم من اليسار إلى
+اليمين. للرقم المصري، يُفحص تاريخ الميلاد ورمز المحافظة ووجود خانة التحقق
+الأخيرة فقط، لأن طريقة حسابها غير منشورة. راجع [مرجع أرقام الهوية](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#national-ids)
+للبيانات المستخرجة وجدول المحافظات ومصادره.
+
 ## الأعداد الترتيبية العربية
 
 لا توفّر Python ولا Django ألفاظًا للأعداد الترتيبية العربية، فتظهر أرقام

@@ -162,3 +162,51 @@ msgstr "بۇ رايوندىكى تېلېفون نومۇرلىرىغا رۇخسە
 # improve this wording in a follow-up contribution.
 msgid "Also searched for “%(term)s” using the other keyboard layout."
 msgstr "يەنە باشقا كۇنۇپكا تاختىسى ئورۇنلاشتۇرۇشى بىلەن «%(term)s» ئىزدەلدى."
+
+# TRANSLATORS: National ID validation messages below were translated without
+# a native reviewer; please verify the wording.
+msgid "Use only digits, spaces or dashes in a national ID."
+msgstr "كىملىك نومۇرىدا پەقەت رەقەم، بوشلۇق ياكى سىزىقچە ئىشلىتىڭ."
+
+msgctxt "national ID country"
+msgid "SA"
+msgstr "سەئۇدىي ئەرەبىستان"
+
+msgctxt "national ID country"
+msgid "EG"
+msgstr "مىسىر"
+
+msgctxt "national ID country"
+msgid "AE"
+msgstr "ئەرەب بىرلەشمە خەلىپىلىكى"
+
+#, python-format
+msgid "A national ID for %(country)s must contain %(length)s digits."
+msgstr "%(country)s كىملىك نومۇرى %(length)s خانىلىق بولۇشى كېرەك."
+
+msgid "A Saudi ID must start with 1 (citizen) or 2 (resident)."
+msgstr "سەئۇدى ئەرەبىستاننىڭ كىملىك نومۇرى 1 (پۇقرا) ياكى 2 (ئاھالە) بىلەن باشلىنىشى كېرەك."
+
+msgid "An Egyptian ID must start with century digit 2 or 3."
+msgstr "مىسىرنىڭ كىملىك نومۇرى تۇغۇلغان ئەسىرنى بىلدۈرىدىغان 2 ياكى 3 رەقىمى بىلەن باشلىنىشى كېرەك."
+
+msgid "The birth date in the Egyptian ID is not a valid calendar date."
+msgstr "مىسىرنىڭ كىملىك نومۇرىدىكى تۇغۇلغان چېسلا كالېنداردا مەۋجۇت ئەمەس."
+
+msgid "The birth date in the Egyptian ID cannot be in the future."
+msgstr "مىسىرنىڭ كىملىك نومۇرىدىكى تۇغۇلغان چېسلا بۈگۈندىن كېيىن بولماسلىقى كېرەك."
+
+msgid "The Egyptian ID contains an unknown governorate code."
+msgstr "مىسىرنىڭ كىملىك نومۇرىدىكى ۋىلايەت كودى نامەلۇم."
+
+msgid "An Emirates ID must start with 784."
+msgstr "ئەرەب بىرلەشمە خەلىپىلىكىنىڭ كىملىك نومۇرى 784 بىلەن باشلىنىشى كېرەك."
+
+msgid "The Emirates ID contains an invalid birth year."
+msgstr "ئەرەب بىرلەشمە خەلىپىلىكىنىڭ كىملىك نومۇرىدىكى تۇغۇلغان يىل ئىناۋەتسىز."
+
+msgid "The national ID check digit is incorrect."
+msgstr "كىملىك نومۇرىدىكى تەكشۈرۈش رەقىمى خاتا."
+
+msgid "This kind of national ID is not allowed."
+msgstr "بۇ خىل كىملىك نومۇرىنى ئىشلىتىشكە رۇخسەت قىلىنمايدۇ."

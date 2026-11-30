@@ -413,3 +413,51 @@ msgstr "أرقام الهاتف من هذه المنطقة غير مسموح ب�
 # improve this wording in a follow-up contribution.
 msgid "Also searched for “%(term)s” using the other keyboard layout."
 msgstr "تم البحث أيضًا عن «%(term)s» باستخدام تخطيط لوحة المفاتيح الآخر."
+
+# TRANSLATORS: National ID validation messages below were translated without
+# a native reviewer; please verify the wording.
+msgid "Use only digits, spaces or dashes in a national ID."
+msgstr "استخدم الأرقام والمسافات والشرطات فقط في رقم الهوية الوطنية."
+
+msgctxt "national ID country"
+msgid "SA"
+msgstr "المملكة العربية السعودية"
+
+msgctxt "national ID country"
+msgid "EG"
+msgstr "مصر"
+
+msgctxt "national ID country"
+msgid "AE"
+msgstr "الإمارات العربية المتحدة"
+
+#, python-format
+msgid "A national ID for %(country)s must contain %(length)s digits."
+msgstr "يجب أن يكون عدد خانات رقم الهوية الوطنية في %(country)s هو %(length)s."
+
+msgid "A Saudi ID must start with 1 (citizen) or 2 (resident)."
+msgstr "يجب أن يبدأ رقم الهوية السعودية بالرقم 1 للمواطن أو 2 للمقيم."
+
+msgid "An Egyptian ID must start with century digit 2 or 3."
+msgstr "يجب أن يبدأ الرقم القومي المصري بالرقم 2 أو 3 للدلالة على قرن الميلاد."
+
+msgid "The birth date in the Egyptian ID is not a valid calendar date."
+msgstr "تاريخ الميلاد الوارد في الرقم القومي المصري ليس تاريخًا ميلاديًا صالحًا."
+
+msgid "The birth date in the Egyptian ID cannot be in the future."
+msgstr "لا يمكن أن يكون تاريخ الميلاد الوارد في الرقم القومي المصري في المستقبل."
+
+msgid "The Egyptian ID contains an unknown governorate code."
+msgstr "رمز المحافظة في الرقم القومي المصري غير معروف."
+
+msgid "An Emirates ID must start with 784."
+msgstr "يجب أن يبدأ رقم الهوية الإماراتية بالأرقام 784."
+
+msgid "The Emirates ID contains an invalid birth year."
+msgstr "سنة الميلاد الواردة في رقم الهوية الإماراتية غير صالحة."
+
+msgid "The national ID check digit is incorrect."
+msgstr "رقم التحقق في رقم الهوية الوطنية غير صحيح."
+
+msgid "This kind of national ID is not allowed."
+msgstr "هذا النوع من الهوية الوطنية غير مسموح به."

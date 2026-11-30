@@ -24,6 +24,7 @@ from .. import bidi as bidi_module
 from .. import calendar as calendar_module
 from .. import formatting, ordinals, phones, words
 from ..conf import rtl_settings
+from ..nationalid import national_id_display
 from ..truncate import truncate_text
 
 if TYPE_CHECKING:
@@ -307,6 +308,9 @@ def local_digits(value: Any) -> Any:
         return formatting.transliterate_digits(str(value), formatting.numbering_system())
     except (TypeError, ValueError):
         return value
+
+
+register.filter("national_id_display", national_id_display)
 
 
 @register.filter(name="phone_display", is_safe=True, needs_autoescape=True)

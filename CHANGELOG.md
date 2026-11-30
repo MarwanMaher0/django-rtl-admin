@@ -8,6 +8,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **National IDs for Saudi Arabia (`SA`), Egypt (`EG`), and the UAE (`AE`).**
+  `normalize_national_id()` converts input to ASCII digits without checking
+  validity. `validate_national_id()` returns `None` on success and raises
+  Django's `ValidationError` for an invalid ID; `parse_national_id()` returns a `NationalIDInfo`
+  dataclass. `NationalIDField` cleans form input to ASCII; the migration-safe
+  `NationalIDValidator` checks a model `CharField` without rewriting it. Both
+  accept a `kinds` restriction. The `national_id_display` helper and template
+  filter group the digits and isolate them from surrounding text. Saudi and
+  Emirates IDs are checked with Luhn. Egyptian validation checks the encoded
+  date, governorate code, and presence of digit 14, not an issuer checksum:
+  the calculation is unpublished.
 - **Arabic ordinal words and short ordinals.** New `django_rtl_admin.ordinals`
   module exporting `ordinal_words()`, `ordinal_short()`, and `ordinal_display()`
   from the package root, plus the `{{ value|ordinal_ar }}` and

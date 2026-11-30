@@ -442,6 +442,30 @@ class CustomerForm(forms.Form):
 them in Unicode LTR isolation so they read cleanly inside Arabic prose. See
 [Phone numbers](https://marwanmaher0.github.io/django-rtl-admin/api/#phone-numbers).
 
+### Accept national IDs in local digits
+
+Use `NationalIDField` on a form or admin `ModelForm` to accept Saudi (`SA`),
+Egyptian (`EG`), or Emirates (`AE`) IDs. The field checks the ID for the
+specified country and returns ungrouped ASCII digits in `cleaned_data`:
+
+```python
+from django import forms
+
+from django_rtl_admin import NationalIDField
+
+
+class ResidencyForm(forms.Form):
+    iqama = NationalIDField(country="SA", kinds=("resident",))
+```
+
+Use `NationalIDValidator` on a model `CharField` to enforce the same checks
+during model validation; the validator alone does not rewrite the stored text.
+For display, `{{ value|national_id_display:"AE" }}` keeps the digit groups in
+left-to-right order. For Egypt, validation checks the birth date, governorate,
+and presence of the final check digit, not its unpublished calculation. See
+[National IDs](https://marwanmaher0.github.io/django-rtl-admin/api/#national-ids)
+for parsed metadata, the governorate table, and sources.
+
 ### Spell Arabic ordinals
 
 Python and Django have no Arabic ordinal words, so invoices, rankings, steps,
@@ -702,6 +726,7 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 | `l10n_time` | `{{ t\|l10n_time }}` | |
 | `local_digits` | `{{ "REF-2024"\|local_digits }}` | Rewrite digits in a ready-made string. |
 | `phone_display` | `{{ customer.phone\|phone_display }}` | Group an E.164 phone number by country and wrap it in Unicode LTR isolation. |
+| `national_id_display` | `{{ value\|national_id_display:"AE" }}` | Display a national ID for `SA`, `EG`, or `AE` in left-to-right isolation. |
 | `ordinal_ar` | `{{ n\|ordinal_ar }}`, `{{ n\|ordinal_ar:"f,indef" }}` | Arabic ordinal words (`الثالث`, `ثالثة`); the argument sets the gender (`m`, `f`) and definiteness (`def`, `indef`). |
 | `ordinal_short` | `{{ n\|ordinal_short }}` | Short ordinal of the active language: `3rd`, `الـ3`. |
 | `arabic_words` | `{{ count\|arabic_words:"feminine" }}` | Spell an integer in Arabic; the gender argument is optional. |
@@ -773,6 +798,13 @@ from django_rtl_admin import (
     validate_phone,
     format_phone_display,
     PhoneNumberField,
+    NationalIDField,
+    NationalIDInfo,
+    NationalIDValidator,
+    national_id_display,
+    normalize_national_id,
+    parse_national_id,
+    validate_national_id,
     ordinal_words,
     ordinal_short,
     ordinal_display,

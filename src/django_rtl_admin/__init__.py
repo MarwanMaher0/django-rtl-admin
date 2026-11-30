@@ -34,6 +34,13 @@ Public API::
         validate_phone,
         format_phone_display,
         PhoneNumberField,
+        NationalIDField,
+        NationalIDInfo,
+        NationalIDValidator,
+        national_id_display,
+        normalize_national_id,
+        parse_national_id,
+        validate_national_id,
         ordinal_words,
         ordinal_short,
         ordinal_display,
@@ -86,6 +93,15 @@ from .formatting import (
     transliterate_digits,
 )
 from .hijri import HijriDate, from_hijri, to_hijri
+from .nationalid import (
+    NationalIDField,
+    NationalIDInfo,
+    NationalIDValidator,
+    national_id_display,
+    normalize_national_id,
+    parse_national_id,
+    validate_national_id,
+)
 from .ordinals import ordinal_display, ordinal_short, ordinal_words
 from .phones import (
     PhoneNumberField,
@@ -142,6 +158,9 @@ __all__ = [
     "ArabicInitialListFilter",
     "BidiSafeAdminMixin",
     "HijriDate",
+    "NationalIDField",
+    "NationalIDInfo",
+    "NationalIDValidator",
     "PhoneNumberField",
     "WrongLayoutSearchMixin",
     "__version__",
@@ -173,6 +192,8 @@ __all__ = [
     "make_csv_export_action",
     "mark_isolated",
     "mark_isolated_runs",
+    "national_id_display",
+    "normalize_national_id",
     "normalize_numeric_input",
     "normalize_phone",
     "number_to_arabic_words",
@@ -180,6 +201,7 @@ __all__ = [
     "ordinal_display",
     "ordinal_short",
     "ordinal_words",
+    "parse_national_id",
     "rtl_settings",
     "strip_isolates",
     "swap_layout",
@@ -188,5 +210,6 @@ __all__ = [
     "transliterate_digits",
     "truncate_text",
     "truncated_display",
+    "validate_national_id",
     "validate_phone",
 ]

@@ -14,6 +14,8 @@ import shutil
 import subprocess
 
 import pytest
+from django.core.exceptions import ValidationError
+from django.utils.translation import override
 
 import django_rtl_admin
 
@@ -52,6 +54,20 @@ EXPECTED_MSGIDS = {
     "Enter a valid phone number.",
     "Enter a valid mobile phone number.",
     "Phone numbers from this region are not allowed.",
+    "national ID country\x04SA",
+    "national ID country\x04EG",
+    "national ID country\x04AE",
+    "Use only digits, spaces or dashes in a national ID.",
+    "A national ID for %(country)s must contain %(length)s digits.",
+    "A Saudi ID must start with 1 (citizen) or 2 (resident).",
+    "An Egyptian ID must start with century digit 2 or 3.",
+    "The birth date in the Egyptian ID is not a valid calendar date.",
+    "The birth date in the Egyptian ID cannot be in the future.",
+    "The Egyptian ID contains an unknown governorate code.",
+    "An Emirates ID must start with 784.",
+    "The Emirates ID contains an invalid birth year.",
+    "The national ID check digit is incorrect.",
+    "This kind of national ID is not allowed.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings
@@ -94,6 +110,7 @@ GETTEXT_FUNCS = {
     "gettext_lazy": (1, False),
     "ngettext": (2, False),
     "pgettext": (1, True),
+    "pgettext_lazy": (1, True),
     "npgettext": (2, True),
 }
 
@@ -339,6 +356,26 @@ def test_the_shipped_mo_translates_every_message(code):
             translated = translations.gettext(msgid)
         assert translated != msgid, f"{code}: {msgid!r} missing from django.mo"
         assert translated.strip(), f"{code}: {msgid!r} compiles to an empty string"
+
+
+@pytest.mark.parametrize(
+    ("country", "length", "arabic_name"),
+    [
+        ("SA", 10, "المملكة العربية السعودية"),
+        ("EG", 14, "مصر"),
+        ("AE", 15, "الإمارات العربية المتحدة"),
+    ],
+)
+def test_national_id_length_error_in_english_and_arabic(country, length, arabic_name):
+    for language, expected in (
+        ("en", f"A national ID for {country} must contain {length} digits."),
+        ("ar", f"يجب أن يكون عدد خانات رقم الهوية الوطنية في {arabic_name} هو {length}."),
+    ):
+        with override(language):
+            with pytest.raises(ValidationError) as exc:
+                django_rtl_admin.validate_national_id("1", country=country)
+            assert exc.value.code == "invalid_length"
+            assert exc.value.messages == [expected]
 
 
 # -- recompilation ----------------------------------------------------------

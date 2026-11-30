@@ -1,9 +1,25 @@
 from django import forms
 from django.contrib import admin, messages
 
-from django_rtl_admin import BidiSafeAdminMixin, PhoneNumberField, export_as_csv, ordinal_display
+from django_rtl_admin import (
+    BidiSafeAdminMixin,
+    NationalIDField,
+    PhoneNumberField,
+    export_as_csv,
+    ordinal_display,
+)
 
-from .models import Article, ArticleSection, Book, Category, Chapter, Contact, Review, Thing
+from .models import (
+    Applicant,
+    Article,
+    ArticleSection,
+    Book,
+    Category,
+    Chapter,
+    Contact,
+    Review,
+    Thing,
+)
 
 
 class BidiThingAdmin(BidiSafeAdminMixin, admin.ModelAdmin):
@@ -134,3 +150,16 @@ class ContactAdminForm(forms.ModelForm):
 class ContactAdmin(BidiSafeAdminMixin, admin.ModelAdmin):
     form = ContactAdminForm
     list_display = ("name", "phone")
+
+
+class ApplicantAdminForm(forms.ModelForm):
+    national_id = NationalIDField(country="EG", required=False)
+
+    class Meta:
+        model = Applicant
+        fields = ("name", "national_id")
+
+
+@admin.register(Applicant)
+class ApplicantAdmin(BidiSafeAdminMixin, admin.ModelAdmin):
+    form = ApplicantAdminForm

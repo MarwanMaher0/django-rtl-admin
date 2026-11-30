@@ -11,7 +11,7 @@ Load the library in each Django template that uses it:
 {% load rtl_admin %}
 ```
 
-The library contains 25 filters and 10 tags. Examples below assume it is loaded
+The library contains 26 filters and 10 tags. Examples below assume it is loaded
 and that variables come from the template context. Number examples use numeric
 values or numeric strings; date/time examples use Python date, datetime, or time
 objects. See [Configuration](configuration.md) for shared defaults and the
@@ -311,6 +311,24 @@ normalize a local number before grouping. `None` and empty input render empty;
 unrecognized text is escaped under autoescape and returned wrapped in LTR
 isolation. See [Phone numbers](api.md#phone-numbers) for `normalize_phone()`,
 `validate_phone()`, `format_phone_display()`, and `PhoneNumberField`.
+
+### `national_id_display`
+
+Pass the issuing country, not the page language. The filter groups the digits
+and wraps the whole ID in LRI (U+2066) and PDI (U+2069) so its groups stay in
+left-to-right order inside Arabic prose:
+
+```django
+{{ value|national_id_display:"AE" }}
+```
+
+For `AE`, the layout is `XXX-XXXX-XXXXXXX-X`; for `SA` it is `X XXXX XXXX X`,
+and for `EG` it is `X XXXXXX XX XXXX X`. Each `X` represents one visible digit:
+the filter **does not mask** the ID. `None` and blank strings render empty.
+Unrecognized input is not regrouped: its existing bidi controls are stripped,
+and the remaining text is isolated and escaped under autoescape. Store the
+ungrouped ASCII string, not this display text. See [National IDs](api.md#national-ids)
+for input validation.
 
 ### `ordinal_ar`
 
