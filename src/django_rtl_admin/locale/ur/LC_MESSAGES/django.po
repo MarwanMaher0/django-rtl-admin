@@ -218,3 +218,26 @@ msgstr "قومی شناختی نمبر کا تصدیقی ہندسہ غلط ہے�
 
 msgid "This kind of national ID is not allowed."
 msgstr "اس قسم کا قومی شناختی نمبر استعمال کرنے کی اجازت نہیں ہے۔"
+
+#: ibans.py
+# TRANSLATORS: IBAN validation messages below were translated without a native
+# reviewer; please verify the wording.
+msgid "Use only Latin letters, digits, spaces, dashes or dots in an IBAN."
+msgstr "آئی بین (IBAN) میں صرف لاطینی حروف، ہندسے، خالی جگہیں، ڈیش یا نقطے استعمال کریں۔"
+
+#: ibans.py
+msgid "The IBAN does not start with a supported two-letter country code."
+msgstr "آئی بین (IBAN) کسی معاون دو حرفی ملکی کوڈ سے شروع نہیں ہوتا۔"
+
+#: ibans.py
+msgid "IBANs from this country are not allowed."
+msgstr "اس ملک کے آئی بین (IBAN) نمبرز کی اجازت نہیں ہے۔"
+
+#: ibans.py
+#, python-format
+msgid "The IBAN length is incorrect; expected %(length)s characters."
+msgstr "آئی بین (IBAN) کی لمبائی غلط ہے؛ %(length)s حروف متوقع ہیں۔"
+
+#: ibans.py
+msgid "The IBAN check digits are incorrect."
+msgstr "آئی بین (IBAN) کے تصدیقی ہندسے غلط ہیں۔"

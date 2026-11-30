@@ -203,3 +203,26 @@ msgstr "ספרת הביקורת במספר הזהות שגויה."
 
 msgid "This kind of national ID is not allowed."
 msgstr "לא ניתן להשתמש במספר זהות מסוג זה."
+
+#: ibans.py
+# TRANSLATORS: IBAN validation messages below were translated without a native
+# reviewer; please verify the wording.
+msgid "Use only Latin letters, digits, spaces, dashes or dots in an IBAN."
+msgstr "במספר ה־IBAN יש להזין אותיות לטיניות, ספרות, רווחים, מקפים או נקודות בלבד."
+
+#: ibans.py
+msgid "The IBAN does not start with a supported two-letter country code."
+msgstr "מספר ה־IBAN אינו מתחיל בקוד מדינה נתמך בן שתי אותיות."
+
+#: ibans.py
+msgid "IBANs from this country are not allowed."
+msgstr "מספרי IBAN ממדינה זו אינם מורשים."
+
+#: ibans.py
+#, python-format
+msgid "The IBAN length is incorrect; expected %(length)s characters."
+msgstr "אורך מספר ה־IBAN שגוי; נדרשים %(length)s תווים."
+
+#: ibans.py
+msgid "The IBAN check digits are incorrect."
+msgstr "ספרות הביקורת במספר ה־IBAN שגויות."

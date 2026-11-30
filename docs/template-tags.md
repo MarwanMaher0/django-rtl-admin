@@ -11,7 +11,7 @@ Load the library in each Django template that uses it:
 {% load rtl_admin %}
 ```
 
-The library contains 26 filters and 10 tags. Examples below assume it is loaded
+The library contains 27 filters and 10 tags. Examples below assume it is loaded
 and that variables come from the template context. Number examples use numeric
 values or numeric strings; date/time examples use Python date, datetime, or time
 objects. See [Configuration](configuration.md) for shared defaults and the
@@ -329,6 +329,27 @@ Unrecognized input is not regrouped: its existing bidi controls are stripped,
 and the remaining text is isolated and escaped under autoescape. Store the
 ungrouped ASCII string, not this display text. See [National IDs](api.md#national-ids)
 for input validation.
+
+### `iban_display`
+
+Format a valid IBAN in four-character space-separated blocks wrapped in Unicode
+LTR isolation (`U+2066` ... `U+2069`) so the two-letter country prefix and
+character groups stay in left-to-right order inside Arabic prose:
+
+```django
+{{ account.iban|iban_display }}
+```
+
+For `"SA6900000000000000000102"` (synthetic), this renders
+`⁦SA69 0000 0000 0000 0000 0102⁩`. Arabic-Indic and Persian digits, lowercase
+letters, spaces, dashes, dots, and existing bidi controls are normalized before
+validation and grouping; **no characters are masked**. `None` and blank strings
+render empty. Unrecognized or invalid input is not regrouped: its existing bidi
+controls are stripped, and the remaining text is escaped under autoescape and
+wrapped in LTR isolation. Store the compact uppercase ASCII string, not this
+display text. See [IBANs](api.md#ibans) for `normalize_iban()`,
+`validate_iban()`, `parse_iban()`, `format_iban_display()`, `IBANValidator`, and
+`IBANField`.
 
 ### `ordinal_ar`
 

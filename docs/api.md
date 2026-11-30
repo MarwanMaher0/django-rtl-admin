@@ -863,6 +863,130 @@ shows the full number; avoid putting it in logs or public pages.
         - NationalIDField
         - national_id_display
 
+## IBANs { #ibans }
+
+These helpers normalize, validate, parse, and display Arab-region International
+Bank Account Numbers (IBANs) according to ISO 13616 and ISO/IEC 7064 (MOD 97-10).
+They perform local structural checks only and do not verify that an account
+exists at a financial institution or belongs to its presenter. All examples
+below are synthetic.
+
+| Operation | Result | When to use it |
+| --- | --- | --- |
+| `normalize_iban()` | Compact uppercase ASCII letters and digits with separators and bidi controls removed. | Normalize localized or punctuated input before storage or comparison. Checks characters only, **not** country, length, or check digits. |
+| `validate_iban()` | `None` on success, raising `ValidationError` when invalid. | Reject invalid or disallowed IBANs without mutating the stored value. |
+| `parse_iban()` | A frozen `IBANInfo` dataclass (`country`, `check_digits`, `bban`, `compact`, `display`). | Validate an IBAN and read its components and canonical four-character grouped string. |
+| `format_iban_display()` | Four-character space-separated blocks wrapped in Unicode LTR isolation (`U+2066`..`U+2069`). | Render an IBAN inside RTL or bilingual prose without visual reordering. |
+
+Normalization converts Arabic-Indic (`٠١٢٣٤٥٦٧٨٩`) and Persian (`۰۱۲۳۴۵۶۷۸۹`)
+digits via `transliterate_digits()`, strips Unicode `Bidi_Control` characters,
+whitespace, dashes (category `Pd` and `−` U+2212), and ASCII dots (`.`),
+uppercases ASCII Latin letters, and raises `ValueError` if any other character
+is present or nothing remains.
+
+Validation checks the two-letter country prefix, optional `countries`
+restriction, exact country length from the public SWIFT ISO 13616 IBAN Registry,
+two numeric check digits (`02`–`98`), and the ISO 13616 MOD 97-10 remainder
+(moving the first four characters to the end, mapping `A`..`Z` to `10`..`35`,
+and requiring remainder `1`). Validation errors are translated, name the failed
+rule, and never echo the submitted IBAN.
+
+Country coverage includes the 14 Arab-region countries verified in the public
+SWIFT ISO 13616 IBAN Registry:
+
+| Country | Code | Length | Country | Code | Length |
+| --- | --- | --- | --- | --- | --- |
+| Saudi Arabia | `SA` | 24 | Lebanon | `LB` | 28 |
+| United Arab Emirates | `AE` | 23 | Iraq | `IQ` | 23 |
+| Egypt | `EG` | 29 | Tunisia | `TN` | 24 |
+| Jordan | `JO` | 30 | Libya | `LY` | 25 |
+| Kuwait | `KW` | 30 | Mauritania | `MR` | 27 |
+| Bahrain | `BH` | 22 | Sudan | `SD` | 18 |
+| Qatar | `QA` | 29 | Palestine | `PS` | 29 |
+
+Morocco (`MA`) and Algeria (`DZ`) are intentionally omitted because neither
+country has registered an ISO 13616 IBAN format in the public SWIFT IBAN
+Registry (domestic accounts use national RIB formats instead). Passing an
+unsupported country code in `countries` raises `ValueError`.
+
+```python
+from django_rtl_admin import (
+    format_iban_display,
+    normalize_iban,
+    parse_iban,
+    validate_iban,
+)
+
+assert normalize_iban("sa٦٩ ٠٠٠٠-٠٠٠٠.٠٠٠٠ ٠٠٠٠ ٠١٠٢") == "SA6900000000000000000102"
+validate_iban("ae۲۵-۰۰۰۰-۰۰۰۰-۰۰۰۰-۰۰۰۰-۱۰۲", countries=("SA", "AE"))
+info = parse_iban("SA69 0000 0000 0000 0000 0102")
+assert (info.country, info.check_digits, info.display) == (
+    "SA",
+    "69",
+    "SA69 0000 0000 0000 0000 0102",
+)
+display = format_iban_display(info.compact)
+```
+
+### Model and form validation { #iban-fields }
+
+Use the migration-serializable `IBANValidator` on a model `CharField` and
+`IBANField` on a Django form or admin `ModelForm`. `IBANField` cleans valid
+input to the compact uppercase ASCII representation, renders its text input with
+`dir="ltr"` and `autocomplete="off"`, and omits the HTML `maxlength` attribute
+so users can paste spaced, dashed, or bidi-wrapped IBANs freely:
+
+```python
+from django import forms
+from django.db import models
+
+from django_rtl_admin import IBANField, IBANValidator
+
+
+class Beneficiary(models.Model):
+    iban = models.CharField(max_length=34, validators=[IBANValidator(countries=("SA", "AE"))])
+
+
+class BeneficiaryForm(forms.ModelForm):
+    iban = IBANField(countries=("SA", "AE"))
+
+    class Meta:
+        model = Beneficiary
+        fields = ("iban",)
+```
+
+Outside a form, `Model.full_clean()` runs `IBANValidator` without rewriting the
+stored field value; normalize raw input with `normalize_iban()` before calling
+`full_clean()` if the model field's `max_length` matches the compact length.
+
+### Display without reordering { #iban-display }
+
+In Python call `format_iban_display(value)`; in a template use the
+[`iban_display` filter](template-tags.md#iban_display) from
+`{% load rtl_admin %}`:
+
+```django
+{% load rtl_admin %}
+{{ beneficiary.iban|iban_display }}
+```
+
+Store the compact uppercase string (`info.compact`), keeping the spaces and
+`U+2066`..`U+2069` LTR isolate controls in rendered output only.
+
+::: django_rtl_admin.ibans
+    options:
+      heading_level: 3
+      members:
+        - IBAN_LENGTHS
+        - SUPPORTED_COUNTRIES
+        - IBANInfo
+        - normalize_iban
+        - validate_iban
+        - parse_iban
+        - format_iban_display
+        - IBANValidator
+        - IBANField
+
 ## Arabic ordinals { #arabic-ordinals }
 
 Python and Django have no Arabic ordinal words, so invoice, ranking, step, and

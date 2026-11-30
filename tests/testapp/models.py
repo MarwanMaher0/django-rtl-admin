@@ -135,3 +135,14 @@ class Applicant(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Payee(models.Model):
+    name = models.CharField(max_length=100)
+    iban = models.CharField(max_length=34, blank=True)
+
+    class Meta:
+        app_label = "testapp"
+
+    def __str__(self):
+        return self.name

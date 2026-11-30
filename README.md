@@ -466,6 +466,42 @@ and presence of the final check digit, not its unpublished calculation. See
 [National IDs](https://marwanmaher0.github.io/django-rtl-admin/api/#national-ids)
 for parsed metadata, the governorate table, and sources.
 
+### Accept Arab-region IBANs in local digits
+
+Use `IBANField` on a form or admin `ModelForm` and `IBANValidator` on a model
+`CharField` to validate IBANs across the 14 Arab-region countries registered in
+the public SWIFT ISO 13616 IBAN Registry (`SA`, `AE`, `EG`, `JO`, `KW`, `BH`,
+`QA`, `LB`, `IQ`, `TN`, `LY`, `MR`, `SD`, `PS`; `MA` and `DZ` are omitted
+because neither is ISO 13616-registered):
+
+```python
+from django import forms
+
+from django_rtl_admin import (
+    IBANField,
+    format_iban_display,
+    normalize_iban,
+    parse_iban,
+    validate_iban,
+)
+
+assert normalize_iban("sa٦٩ ٠٠٠٠-٠٠٠٠.٠٠٠٠ ٠٠٠٠ ٠١٠٢") == "SA6900000000000000000102"
+validate_iban("ae۲۵-۰۰۰۰-۰۰۰۰-۰۰۰۰-۰۰۰۰-۱۰۲", countries=("SA", "AE"))
+info = parse_iban("SA69 0000 0000 0000 0000 0102")
+display = format_iban_display(info.compact)
+
+
+class BeneficiaryForm(forms.Form):
+    iban = IBANField(countries=("SA", "AE"))
+```
+
+`IBANField` cleans valid input to the compact uppercase ASCII representation,
+renders its input with `dir="ltr"` and `autocomplete="off"`, and omits HTML
+`maxlength` so spaced or bidi-wrapped pastes are never truncated. In templates,
+`{{ beneficiary.iban|iban_display }}` groups four characters per block inside
+Unicode LTR isolation (`U+2066`..`U+2069`). See
+[IBANs](https://marwanmaher0.github.io/django-rtl-admin/api/#ibans).
+
 ### Spell Arabic ordinals
 
 Python and Django have no Arabic ordinal words, so invoices, rankings, steps,
@@ -727,6 +763,7 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 | `local_digits` | `{{ "REF-2024"\|local_digits }}` | Rewrite digits in a ready-made string. |
 | `phone_display` | `{{ customer.phone\|phone_display }}` | Group an E.164 phone number by country and wrap it in Unicode LTR isolation. |
 | `national_id_display` | `{{ value\|national_id_display:"AE" }}` | Display a national ID for `SA`, `EG`, or `AE` in left-to-right isolation. |
+| `iban_display` | `{{ beneficiary.iban\|iban_display }}` | Group a valid IBAN into four-character blocks inside Unicode LTR isolation (`U+2066`..`U+2069`). |
 | `ordinal_ar` | `{{ n\|ordinal_ar }}`, `{{ n\|ordinal_ar:"f,indef" }}` | Arabic ordinal words (`الثالث`, `ثالثة`); the argument sets the gender (`m`, `f`) and definiteness (`def`, `indef`). |
 | `ordinal_short` | `{{ n\|ordinal_short }}` | Short ordinal of the active language: `3rd`, `الـ3`. |
 | `arabic_words` | `{{ count\|arabic_words:"feminine" }}` | Spell an integer in Arabic; the gender argument is optional. |
@@ -805,6 +842,13 @@ from django_rtl_admin import (
     normalize_national_id,
     parse_national_id,
     validate_national_id,
+    IBANField,
+    IBANInfo,
+    IBANValidator,
+    format_iban_display,
+    normalize_iban,
+    parse_iban,
+    validate_iban,
     ordinal_words,
     ordinal_short,
     ordinal_display,

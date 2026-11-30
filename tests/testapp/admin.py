@@ -3,6 +3,7 @@ from django.contrib import admin, messages
 
 from django_rtl_admin import (
     BidiSafeAdminMixin,
+    IBANField,
     NationalIDField,
     PhoneNumberField,
     export_as_csv,
@@ -17,6 +18,7 @@ from .models import (
     Category,
     Chapter,
     Contact,
+    Payee,
     Review,
     Thing,
 )
@@ -163,3 +165,17 @@ class ApplicantAdminForm(forms.ModelForm):
 @admin.register(Applicant)
 class ApplicantAdmin(BidiSafeAdminMixin, admin.ModelAdmin):
     form = ApplicantAdminForm
+
+
+class PayeeAdminForm(forms.ModelForm):
+    iban = IBANField(required=False)
+
+    class Meta:
+        model = Payee
+        fields = ("name", "iban")
+
+
+@admin.register(Payee)
+class PayeeAdmin(BidiSafeAdminMixin, admin.ModelAdmin):
+    form = PayeeAdminForm
+    list_display = ("name", "iban")

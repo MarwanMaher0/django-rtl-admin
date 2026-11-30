@@ -210,3 +210,26 @@ msgstr "ڕەقەمی پشکنین لە ژمارەی ناسنامەی نیشتم�
 
 msgid "This kind of national ID is not allowed."
 msgstr "بەکارهێنانی ئەم جۆرە ناسنامە نیشتمانییە ڕێگەپێدراو نییە."
+
+#: ibans.py
+# TRANSLATORS: IBAN validation messages below were translated without a native
+# reviewer; please verify the wording.
+msgid "Use only Latin letters, digits, spaces, dashes or dots in an IBAN."
+msgstr "لە ژمارەی IBANدا تەنها پیتی لاتینی، ڕەقەم، بۆشایی، هێڵی بەستەر یان خاڵ بەکاربهێنە."
+
+#: ibans.py
+msgid "The IBAN does not start with a supported two-letter country code."
+msgstr "ژمارەی IBAN بە کۆدی دووپیتیی وڵاتێکی پشتگیریکراو دەست پێ ناکات."
+
+#: ibans.py
+msgid "IBANs from this country are not allowed."
+msgstr "ژمارەکانی IBANی ئەم وڵاتە ڕێگەپێدراو نین."
+
+#: ibans.py
+#, python-format
+msgid "The IBAN length is incorrect; expected %(length)s characters."
+msgstr "درێژیی ژمارەی IBAN هەڵەیە؛ پێویستە %(length)s نووسە بێت."
+
+#: ibans.py
+msgid "The IBAN check digits are incorrect."
+msgstr "ڕەقەمەکانی پشکنین لە ژمارەی IBANدا هەڵەن."

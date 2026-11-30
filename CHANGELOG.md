@@ -8,6 +8,27 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Arab-region IBAN normalization, validation, parsing, form field, model
+  validator, and display filter.** New `django_rtl_admin.ibans` module exporting
+  `normalize_iban()`, `validate_iban()`, `parse_iban()`,
+  `format_iban_display()`, `IBANInfo`, `IBANField`, and `IBANValidator` from the
+  package root, plus the `{{ value|iban_display }}` template filter in
+  `{% load rtl_admin %}`. Normalization maps Arabic-Indic and Persian digits via
+  `transliterate_digits()`, strips Unicode `Bidi_Control` characters,
+  whitespace, dashes, and dots, uppercases ASCII Latin letters, and rejects
+  other characters. Validation checks the two-letter country prefix, optional
+  `countries` allowlist, exact country length from the public SWIFT ISO 13616
+  IBAN Registry (`SA`, `AE`, `EG`, `JO`, `KW`, `BH`, `QA`, `LB`, `IQ`, `TN`,
+  `LY`, `MR`, `SD`, and `PS`; `MA` and `DZ` are omitted because neither is
+  registered in the SWIFT ISO 13616 registry), two numeric check digits, and the
+  ISO 13616 / ISO 7064 MOD 97-10 remainder (`1`). `ValidationError` messages are
+  translated across all six shipped locales (`ar`, `ckb`, `fa`, `he`, `ug`,
+  `ur`) and English, name the failed rule, and never echo the submitted IBAN.
+  `IBANField` subclasses `forms.CharField`, cleans to compact uppercase ASCII,
+  renders `dir="ltr"` and `autocomplete="off"`, and omits HTML `maxlength`;
+  `IBANValidator` is `@deconstructible` with value equality and hashing.
+  `format_iban_display()` and `|iban_display` group valid IBANs into
+  four-character blocks inside Unicode LTR isolation (`U+2066`..`U+2069`).
 - **National IDs for Saudi Arabia (`SA`), Egypt (`EG`), and the UAE (`AE`).**
   `normalize_national_id()` converts input to ASCII digits without checking
   validity. `validate_national_id()` returns `None` on success and raises

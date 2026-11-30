@@ -210,3 +210,26 @@ msgstr "كىملىك نومۇرىدىكى تەكشۈرۈش رەقىمى خاتا
 
 msgid "This kind of national ID is not allowed."
 msgstr "بۇ خىل كىملىك نومۇرىنى ئىشلىتىشكە رۇخسەت قىلىنمايدۇ."
+
+#: ibans.py
+# TRANSLATORS: IBAN validation messages below were translated without a native
+# reviewer; please verify the wording.
+msgid "Use only Latin letters, digits, spaces, dashes or dots in an IBAN."
+msgstr "IBAN نومۇرىدا پەقەت لاتىن ھەرپلىرى، رەقەم، بوشلۇق، سىزىقچە ياكى چېكىت ئىشلىتىڭ."
+
+#: ibans.py
+msgid "The IBAN does not start with a supported two-letter country code."
+msgstr "IBAN نومۇرى قوللايدىغان ئىككى ھەرپلىك دۆلەت كودى بىلەن باشلانمىغان."
+
+#: ibans.py
+msgid "IBANs from this country are not allowed."
+msgstr "بۇ دۆلەتنىڭ IBAN نومۇرلىرىغا رۇخسەت قىلىنمايدۇ."
+
+#: ibans.py
+#, python-format
+msgid "The IBAN length is incorrect; expected %(length)s characters."
+msgstr "IBAN نومۇرىنىڭ ئۇزۇنلۇقى خاتا؛ %(length)s ھەرپ-بەلگە بولۇشى كېرەك."
+
+#: ibans.py
+msgid "The IBAN check digits are incorrect."
+msgstr "IBAN نومۇرىدىكى تەكشۈرۈش رەقەملىرى خاتا."

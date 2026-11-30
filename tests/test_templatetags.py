@@ -35,6 +35,7 @@ EXPECTED_FILTERS = {
     "l10n_datetime",
     "l10n_time",
     "local_digits",
+    "iban_display",
     "phone_display",
     "ordinal_ar",
     "ordinal_short",
@@ -411,6 +412,16 @@ def test_local_digits_filter():
     with override_language("ar-eg"):
         assert render("{{ v|local_digits }}", v="REF-2024") == "REF-٢٠٢٤"
     assert render("{{ v|local_digits }}", v=None) == ""
+
+
+def test_iban_display_filter():
+    from tests.iban_samples import synthetic_iban
+
+    compact = synthetic_iban("SA")
+    grouped = " ".join(compact[i : i + 4] for i in range(0, len(compact), 4))
+    assert render("{{ v|iban_display }}", v=compact.lower()) == f"{LRI}{grouped}{PDI}"
+    assert render("{{ v|iban_display }}", v=None) == ""
+    assert render("{{ v|iban_display }}", v="") == ""
 
 
 def test_accessible_viewport_filter_allows_zoom_without_changing_other_markup():

@@ -22,7 +22,7 @@ from django.utils.translation import gettext as _
 
 from .. import bidi as bidi_module
 from .. import calendar as calendar_module
-from .. import formatting, ordinals, phones, words
+from .. import formatting, ibans, ordinals, phones, words
 from ..conf import rtl_settings
 from ..nationalid import national_id_display
 from ..truncate import truncate_text
@@ -311,6 +311,22 @@ def local_digits(value: Any) -> Any:
 
 
 register.filter("national_id_display", national_id_display)
+
+
+@register.filter(name="iban_display", is_safe=True, needs_autoescape=True)
+def iban_display(value: Any, autoescape: bool = True) -> SafeString:
+    """Format an IBAN in 4-character blocks wrapped in LTR isolation.
+
+    ``{{ account.iban|iban_display }}`` formats a valid IBAN as four-character
+    space-separated blocks wrapped in ``\\u2066`` (LRI) ... ``\\u2069`` (PDI) so
+    the country prefix and blocks stay in left-to-right order inside Arabic text.
+    """
+    if value is None or value == "":
+        return mark_safe("")
+    formatted = ibans._format_iban_text(value)
+    if not formatted:
+        return mark_safe("")
+    return bidi_module.mark_isolated(formatted, direction="ltr", autoescape=autoescape)
 
 
 @register.filter(name="phone_display", is_safe=True, needs_autoescape=True)

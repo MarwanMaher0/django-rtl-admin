@@ -461,3 +461,24 @@ msgstr "رقم التحقق في رقم الهوية الوطنية غير صح�
 
 msgid "This kind of national ID is not allowed."
 msgstr "هذا النوع من الهوية الوطنية غير مسموح به."
+
+#: ibans.py
+msgid "Use only Latin letters, digits, spaces, dashes or dots in an IBAN."
+msgstr "استخدم الحروف اللاتينية والأرقام والمسافات والشرطات والنقاط فقط في رقم الآيبان."
+
+#: ibans.py
+msgid "The IBAN does not start with a supported two-letter country code."
+msgstr "لا يبدأ رقم الآيبان برمز دولة مدعوم مكوّن من حرفين."
+
+#: ibans.py
+msgid "IBANs from this country are not allowed."
+msgstr "أرقام الآيبان من هذه الدولة غير مسموح بها."
+
+#: ibans.py
+#, python-format
+msgid "The IBAN length is incorrect; expected %(length)s characters."
+msgstr "طول رقم الآيبان غير صحيح؛ الطول المتوقّع %(length)s خانة."
+
+#: ibans.py
+msgid "The IBAN check digits are incorrect."
+msgstr "رقما التحقق في رقم الآيبان غير صحيحين."

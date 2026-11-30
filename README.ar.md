@@ -241,6 +241,42 @@ class ResidencyForm(forms.Form):
 الأخيرة فقط، لأن طريقة حسابها غير منشورة. راجع [مرجع أرقام الهوية](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#national-ids)
 للبيانات المستخرجة وجدول المحافظات ومصادره.
 
+## إدخال أرقام الآيبان (IBAN) بالأرقام المحلية
+
+استخدم `IBANField` في نماذج الإدخال أو نماذج `ModelForm` بلوحة الإدارة،
+و`IBANValidator` في حقول `CharField` بنموذج البيانات، للتحقق من أرقام الآيبان
+عبر الدول العربية الأربع عشرة المسجّلة في سجل SWIFT العام للمعيار ISO 13616
+(`SA` و`AE` و`EG` و`JO` و`KW` و`BH` و`QA` و`LB` و`IQ` و`TN` و`LY` و`MR` و`SD`
+و`PS`؛ مع استبعاد المغرب `MA` والجزائر `DZ` لعدم تسجيلهما في سجل ISO 13616):
+
+```python
+from django import forms
+
+from django_rtl_admin import (
+    IBANField,
+    format_iban_display,
+    normalize_iban,
+    parse_iban,
+    validate_iban,
+)
+
+assert normalize_iban("sa٦٩ ٠٠٠٠-٠٠٠٠.٠٠٠٠ ٠٠٠٠ ٠١٠٢") == "SA6900000000000000000102"
+validate_iban("ae۲۵-۰۰۰۰-۰۰۰۰-۰۰۰۰-۰۰۰۰-۱۰۲", countries=("SA", "AE"))
+info = parse_iban("SA69 0000 0000 0000 0000 0102")
+display = format_iban_display(info.compact)
+
+
+class BeneficiaryForm(forms.Form):
+    iban = IBANField(countries=("SA", "AE"))
+```
+
+ينظّف الحقل `IBANField` المدخل الصالح إلى الصيغة المتراصّة بالحروف الكبيرة من
+ASCII، ويعرض حقل الإدخال بالسمتين `dir="ltr"` و`autocomplete="off"` دون سمة
+`maxlength` حتى لا يُقتطع الرقم عند لصقه بالمسافات أو الفواصل أو محارف العزل.
+وفي القوالب، يقسّم المرشح `{{ beneficiary.iban|iban_display }}` الرقم إلى
+مجموعات من أربع خانات داخل عزل Unicode من اليسار إلى اليمين (`U+2066`..`U+2069`).
+راجع [أرقام الآيبان (IBAN)](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#ibans).
+
 ## الأعداد الترتيبية العربية
 
 لا توفّر Python ولا Django ألفاظًا للأعداد الترتيبية العربية، فتظهر أرقام

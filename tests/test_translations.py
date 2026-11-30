@@ -68,6 +68,11 @@ EXPECTED_MSGIDS = {
     "The Emirates ID contains an invalid birth year.",
     "The national ID check digit is incorrect.",
     "This kind of national ID is not allowed.",
+    "Use only Latin letters, digits, spaces, dashes or dots in an IBAN.",
+    "The IBAN does not start with a supported two-letter country code.",
+    "IBANs from this country are not allowed.",
+    "The IBAN length is incorrect; expected %(length)s characters.",
+    "The IBAN check digits are incorrect.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings
