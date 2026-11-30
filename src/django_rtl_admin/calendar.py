@@ -20,50 +20,36 @@ the active locale in :data:`LOCALE_WEEK_DEFAULTS` and falls back to
 
 Sources for every row of :data:`LOCALE_WEEK_DEFAULTS` (Unicode CLDR 46+
 ``common/supplemental/supplementalData.xml`` ``<weekData>``, resolved via
-``likelySubtags.xml`` for regionless language tags, together with each country's
-official government instrument):
+``likelySubtags.xml`` for regionless language tags):
 
 * ``ar`` (``first_day_of_week=6``, ``weekend_days=(5, 6)``): CLDR
   ``likelySubtags.xml`` expands bare ``ar`` to ``ar-Arab-EG`` (territory ``EG``),
   and ``supplementalData.xml`` ``<weekData>`` assigns ``firstDay="sat"``,
   ``weekendStart="fri"``, and ``weekendEnd="sat"`` across ``EG`` and most Arab
   territories (``BH``, ``DZ``, ``EG``, ``IQ``, ``JO``, ``KW``, ``LY``, ``OM``,
-  ``QA``, ``SD``, ``SY``); Egyptian Council of Ministers Circular No. 1 of 2006
-  unifying the official weekly holiday on Friday and Saturday.
+  ``QA``, ``SD``, ``SY``).
 * ``ar-sa`` (``first_day_of_week=0``, ``weekend_days=(5, 6)``): CLDR
   ``supplementalData.xml`` ``<weekData>`` territory ``SA`` (``firstDay="sun"``,
-  ``weekendStart="fri"``, ``weekendEnd="sat"``); Saudi Royal Decree No. A/185
-  dated 14/8/1434 AH (23 June 2013, effective 29 June 2013), setting the
-  official workweek to Sunday--Thursday and the weekend to Friday--Saturday.
+  ``weekendStart="fri"``, ``weekendEnd="sat"``).
 * ``ar-eg`` (``first_day_of_week=6``, ``weekend_days=(5, 6)``): CLDR
   ``supplementalData.xml`` ``<weekData>`` territory ``EG`` (``firstDay="sat"``,
-  ``weekendStart="fri"``, ``weekendEnd="sat"``); Egyptian Council of Ministers
-  Circular No. 1 of 2006 unifying the state weekly holiday on Friday and
-  Saturday.
+  ``weekendStart="fri"``, ``weekendEnd="sat"``).
 * ``ar-ae`` (``first_day_of_week=1``, ``weekend_days=(6, 0)``): CLDR 46+
   ``supplementalData.xml`` ``<weekData>`` territory ``AE`` (``firstDay="mon"``,
   updated from ``sat`` in CLDR 46, and inheriting territory ``001``
-  ``weekendStart="sat"`` / ``weekendEnd="sun"``); UAE Federal Authority for
-  Government Human Resources (FAHR) Circular No. 18 of 2021 (effective
-  1 January 2022), establishing the Monday--Friday federal workweek and
-  Saturday--Sunday official weekend.
+  ``weekendStart="sat"`` / ``weekendEnd="sun"``).
 * ``fa`` (``first_day_of_week=6``, ``weekend_days=(5,)``): CLDR
   ``likelySubtags.xml`` (``fa`` -> ``fa-Arab-IR``) and ``supplementalData.xml``
   ``<weekData>`` territory ``IR`` (``firstDay="sat"``, ``weekendStart="fri"``,
-  ``weekendEnd="fri"``); Constitution of the Islamic Republic of Iran, Article
-  17, adopting the Solar Hijri calendar (week starting on Saturday) and naming
-  Friday as the official weekly holiday.
+  ``weekendEnd="fri"``).
 * ``he`` (``first_day_of_week=0``, ``weekend_days=(5, 6)``): CLDR
   ``likelySubtags.xml`` (``he`` -> ``he-Hebr-IL``) and ``supplementalData.xml``
   ``<weekData>`` territory ``IL`` (``firstDay="sun"``, ``weekendStart="fri"``,
-  ``weekendEnd="sat"``); Israel Hours of Work and Rest Law, 5711-1951 (Section
-  7) and the five-day Sunday--Thursday civil-service week.
+  ``weekendEnd="sat"``).
 * ``ur`` (``first_day_of_week=0``, ``weekend_days=(6, 0)``): CLDR
   ``likelySubtags.xml`` (``ur`` -> ``ur-Arab-PK``) and ``supplementalData.xml``
   ``<weekData>`` territory ``PK`` (``firstDay="sun"``, inheriting territory
-  ``001`` ``weekendStart="sat"`` / ``weekendEnd="sun"``); Government of Pakistan
-  Cabinet Secretariat (Establishment Division) Notification No. 6/1/2007-D-2
-  setting the five-day federal workweek with Saturday and Sunday closed.
+  ``001`` ``weekendStart="sat"`` / ``weekendEnd="sun"``).
 """
 
 from __future__ import annotations
@@ -111,31 +97,25 @@ class CalendarWeekConfig:
 
 #: Built-in week defaults keyed by lowercase hyphenated locale tag, sourced from
 #: Unicode CLDR 46+ ``supplementalData.xml`` (``weekData``, via ``likelySubtags``
-#: for regionless language tags) and official government instruments:
+#: for regionless language tags) only:
 #:
 #: * ``ar`` -- Saturday start (``6``), Friday--Saturday weekend ``(5, 6)``
-#:   (CLDR ``likelySubtags`` ``ar`` -> ``ar-Arab-EG``, ``weekData`` ``EG``;
-#:   Egyptian Council of Ministers Circular No. 1 of 2006).
+#:   (CLDR ``likelySubtags`` ``ar`` -> ``ar-Arab-EG``, ``weekData`` ``EG``).
 #: * ``ar-sa`` -- Saudi Arabia: Sunday start (``0``), Friday--Saturday weekend
-#:   ``(5, 6)`` (CLDR ``weekData`` ``SA``; Saudi Royal Decree No. A/185 of
-#:   14/8/1434 AH / 23 June 2013).
+#:   ``(5, 6)`` (CLDR ``weekData`` ``SA``).
 #: * ``ar-eg`` -- Egypt: Saturday start (``6``), Friday--Saturday weekend
-#:   ``(5, 6)`` (CLDR ``weekData`` ``EG``; Egyptian Council of Ministers
-#:   Circular No. 1 of 2006).
+#:   ``(5, 6)`` (CLDR ``weekData`` ``EG``).
 #: * ``ar-ae`` -- United Arab Emirates: Monday start (``1``), Saturday--Sunday
 #:   weekend ``(6, 0)`` (CLDR 46+ ``weekData`` ``AE`` ``firstDay="mon"`` and
-#:   territory ``001`` weekend; UAE FAHR Circular No. 18 of 2021, effective
-#:   1 January 2022).
+#:   territory ``001`` weekend).
 #: * ``fa`` -- Persian (Iran): Saturday start (``6``), Friday weekend ``(5,)``
-#:   (CLDR ``likelySubtags`` ``fa`` -> ``fa-Arab-IR``, ``weekData`` ``IR``;
-#:   Constitution of the Islamic Republic of Iran, Article 17).
+#:   (CLDR ``likelySubtags`` ``fa`` -> ``fa-Arab-IR``, ``weekData`` ``IR``).
 #: * ``he`` -- Hebrew (Israel): Sunday start (``0``), Friday--Saturday weekend
 #:   ``(5, 6)`` (CLDR ``likelySubtags`` ``he`` -> ``he-Hebr-IL``, ``weekData``
-#:   ``IL``; Israel Hours of Work and Rest Law, 5711-1951, Section 7).
+#:   ``IL``).
 #: * ``ur`` -- Urdu (Pakistan): Sunday start (``0``), Saturday--Sunday weekend
 #:   ``(6, 0)`` (CLDR ``likelySubtags`` ``ur`` -> ``ur-Arab-PK``, ``weekData``
-#:   ``PK`` and territory ``001`` weekend; Pakistan Cabinet Secretariat,
-#:   Establishment Division Notification No. 6/1/2007-D-2).
+#:   ``PK`` and territory ``001`` weekend).
 LOCALE_WEEK_DEFAULTS: dict[str, LocaleWeekDefaults] = {
     "ar": LocaleWeekDefaults("ar", first_day_of_week=6, weekend_days=(5, 6)),
     "ar-sa": LocaleWeekDefaults("ar-sa", first_day_of_week=0, weekend_days=(5, 6)),

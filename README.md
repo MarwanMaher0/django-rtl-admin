@@ -493,10 +493,10 @@ loads `django_rtl_admin/js/calendar-week.js` through
 weekend cells with `.rtl-admin-weekend` in both light and dark admin themes.
 
 Out of the box (`FIRST_DAY_OF_WEEK=None`, `WEEKEND_DAYS=None`), built-in CLDR
-46+ `supplementalData` (`weekData`) and official government defaults cover `ar`
+46+ `supplementalData` (`weekData`) defaults cover `ar`
 and `ar-eg` (Saturday start, Friday–Saturday weekend), `ar-sa` and `he` (Sunday
 start, Friday–Saturday weekend), `ar-ae` (Monday start, Saturday–Sunday
-weekend, per CLDR 46+ `weekData` and UAE FAHR Circular No. 18 of 2021), `fa`
+weekend, per CLDR 46+ `weekData`), `fa`
 (Saturday start, Friday weekend), and `ur` (Sunday start, Saturday–Sunday
 weekend), while respecting active Django format modules (`FORMAT_MODULE_PATH`,
 `en`, `en_GB`). Override either key globally in `settings.py` (`0` = Sunday ..

@@ -854,18 +854,17 @@ class FloorAdmin(admin.ModelAdmin):
 
 يستند كل صف في `LOCALE_WEEK_DEFAULTS` إلى بيانات Unicode CLDR (الإصدار 46 فما
 فوق) في `common/supplemental/supplementalData.xml` (`<weekData>`، مع حسم رموز
-اللغات غير المقترنة بإقليم عبر `likelySubtags.xml`) إلى جانب التشريع أو القرار
-الحكومي الرسمي المعتمد في كل دولة:
+اللغات غير المقترنة بإقليم عبر `likelySubtags.xml`):
 
 | اللغة | `first_day_of_week` | `weekend_days` | بداية الأسبوع وعطلة نهاية الأسبوع | المصدر |
 | --- | --- | --- | --- | --- |
-| `ar` | `6` | `(5, 6)` | يبدأ بالسبت، والعطلة الجمعة والسبت | بيانات CLDR ‏`likelySubtags` ‏(`ar` ← `ar-Arab-EG`) و`supplementalData` ‏`weekData` للإقليم `EG` ومعظم الأقاليم العربية (`BH` و`DZ` و`IQ` و`JO` و`KW` و`LY` و`OM` و`QA` و`SD` و`SY`: ‏`firstDay="sat"` و`weekendStart="fri"` و`weekendEnd="sat"`)؛ ومنشور رئاسة مجلس الوزراء المصري رقم 1 لسنة 2006 |
-| `ar-sa` | `0` | `(5, 6)` | يبدأ بالأحد، والعطلة الجمعة والسبت (السعودية) | بيانات CLDR ‏`supplementalData` ‏`weekData` للإقليم `SA` ‏(`firstDay="sun"` و`weekendStart="fri"` و`weekendEnd="sat"`)؛ والأمر الملكي السعودي رقم أ/185 بتاريخ 14/8/1434هـ الموافق 23 يونيو 2013م (النافذ في 29 يونيو 2013م) |
-| `ar-eg` | `6` | `(5, 6)` | يبدأ بالسبت، والعطلة الجمعة والسبت (مصر) | بيانات CLDR ‏`supplementalData` ‏`weekData` للإقليم `EG` ‏(`firstDay="sat"` و`weekendStart="fri"` و`weekendEnd="sat"`)؛ ومنشور رئاسة مجلس الوزراء المصري رقم 1 لسنة 2006 بتوحيد العطلة الأسبوعية الرسمية يومَي الجمعة والسبت |
-| `ar-ae` | `1` | `(6, 0)` | يبدأ بالاثنين، والعطلة السبت والأحد (الإمارات) | بيانات CLDR 46+ ‏`supplementalData` ‏`weekData` للإقليم `AE` ‏(`firstDay="mon"` بعد تحديثها من `sat` في CLDR 46، مع وراثة عطلة الإقليم العالمي `001` ‏`weekendStart="sat"` و`weekendEnd="sun"`)؛ وتعميم الهيئة الاتحادية للموارد البشرية الحكومية الإماراتية (FAHR) رقم 18 لسنة 2021 (النافذ في 1 يناير 2022م) |
-| `fa` | `6` | `(5,)` | يبدأ بالسبت، والعطلة يوم الجمعة | بيانات CLDR ‏`likelySubtags` ‏(`fa` ← `fa-Arab-IR`) و`supplementalData` ‏`weekData` للإقليم `IR` ‏(`firstDay="sat"` و`weekendStart="fri"` و`weekendEnd="fri"`)؛ والمادة 17 من دستور الجمهورية الإسلامية الإيرانية |
-| `he` | `0` | `(5, 6)` | يبدأ بالأحد، والعطلة الجمعة والسبت | بيانات CLDR ‏`likelySubtags` ‏(`he` ← `he-Hebr-IL`) و`supplementalData` ‏`weekData` للإقليم `IL` ‏(`firstDay="sun"` و`weekendStart="fri"` و`weekendEnd="sat"`)؛ وقانون ساعات العمل والراحة الإسرائيلي لعام 1951 (المادة 7) وأسبوع عمل الخدمة المدنية من الأحد إلى الخميس |
-| `ur` | `0` | `(6, 0)` | يبدأ بالأحد، والعطلة السبت والأحد | بيانات CLDR ‏`likelySubtags` ‏(`ur` ← `ur-Arab-PK`) و`supplementalData` ‏`weekData` للإقليم `PK` ‏(`firstDay="sun"` مع وراثة عطلة الإقليم العالمي `001` ‏`weekendStart="sat"` و`weekendEnd="sun"`)؛ وإشعار شعبة شؤون الموظفين بالأمانة العامة لمجلس الوزراء الباكستاني رقم `6/1/2007-D-2` |
+| `ar` | `6` | `(5, 6)` | يبدأ بالسبت، والعطلة الجمعة والسبت | بيانات CLDR ‏`likelySubtags` ‏(`ar` ← `ar-Arab-EG`) و`supplementalData` ‏`weekData` للإقليم `EG` ومعظم الأقاليم العربية (`BH` و`DZ` و`IQ` و`JO` و`KW` و`LY` و`OM` و`QA` و`SD` و`SY`: ‏`firstDay="sat"` و`weekendStart="fri"` و`weekendEnd="sat"`) |
+| `ar-sa` | `0` | `(5, 6)` | يبدأ بالأحد، والعطلة الجمعة والسبت (السعودية) | بيانات CLDR ‏`supplementalData` ‏`weekData` للإقليم `SA` ‏(`firstDay="sun"` و`weekendStart="fri"` و`weekendEnd="sat"`) |
+| `ar-eg` | `6` | `(5, 6)` | يبدأ بالسبت، والعطلة الجمعة والسبت (مصر) | بيانات CLDR ‏`supplementalData` ‏`weekData` للإقليم `EG` ‏(`firstDay="sat"` و`weekendStart="fri"` و`weekendEnd="sat"`) |
+| `ar-ae` | `1` | `(6, 0)` | يبدأ بالاثنين، والعطلة السبت والأحد (الإمارات) | بيانات CLDR 46+ ‏`supplementalData` ‏`weekData` للإقليم `AE` ‏(`firstDay="mon"` بعد تحديثها من `sat` في CLDR 46، مع وراثة عطلة الإقليم العالمي `001` ‏`weekendStart="sat"` و`weekendEnd="sun"`) |
+| `fa` | `6` | `(5,)` | يبدأ بالسبت، والعطلة يوم الجمعة | بيانات CLDR ‏`likelySubtags` ‏(`fa` ← `fa-Arab-IR`) و`supplementalData` ‏`weekData` للإقليم `IR` ‏(`firstDay="sat"` و`weekendStart="fri"` و`weekendEnd="fri"`) |
+| `he` | `0` | `(5, 6)` | يبدأ بالأحد، والعطلة الجمعة والسبت | بيانات CLDR ‏`likelySubtags` ‏(`he` ← `he-Hebr-IL`) و`supplementalData` ‏`weekData` للإقليم `IL` ‏(`firstDay="sun"` و`weekendStart="fri"` و`weekendEnd="sat"`) |
+| `ur` | `0` | `(6, 0)` | يبدأ بالأحد، والعطلة السبت والأحد | بيانات CLDR ‏`likelySubtags` ‏(`ur` ← `ur-Arab-PK`) و`supplementalData` ‏`weekData` للإقليم `PK` ‏(`firstDay="sun"` مع وراثة عطلة الإقليم العالمي `001` ‏`weekendStart="sat"` و`weekendEnd="sun"`) |
 
 تحتفظ اللغات غير المدرجة في هذا الجدول (مثل `en` و`fr`) بقيمة
 `FIRST_DAY_OF_WEEK` من وحدة التنسيق الخاصة بها في Django، وتستخدم القيمة
