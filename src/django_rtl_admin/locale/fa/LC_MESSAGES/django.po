@@ -246,3 +246,26 @@ msgstr "طول شمارهٔ شبا (IBAN) نادرست است؛ باید %(lengt
 #: ibans.py
 msgid "The IBAN check digits are incorrect."
 msgstr "ارقام کنترل شمارهٔ شبا (IBAN) نادرست است."
+
+msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
+msgstr "فقط از رقم‌های لاتین، عربی‌هندی یا فارسی و جداکننده‌های تاریخ استفاده کنید."
+
+msgid "Enter the Hijri year, month and day using the same separator: slash, dash, dot or space."
+msgstr "سال، ماه و روز هجری قمری را به‌ترتیب وارد کنید و بین آن‌ها جداکنندهٔ یکسانی بگذارید: خط مورب، خط تیره، نقطه یا فاصله."
+
+msgid "The Umm al-Qura year must be between 1343 and 1500 AH."
+msgstr "سال در تقویم ام‌القری باید بین ۱۳۴۳ و ۱۵۰۰ هجری قمری باشد."
+
+msgid "The Hijri month must be between 1 and 12."
+msgstr "شمارهٔ ماه هجری قمری باید بین ۱ و ۱۲ باشد."
+
+msgid "This day does not exist in the selected Hijri month."
+msgstr "این روز در ماه هجری قمری انتخاب‌شده وجود ندارد."
+
+#, python-format
+msgid "The date must be on or after %(limit)s (Gregorian)."
+msgstr "تاریخ باید %(limit)s (میلادی) یا پس از آن باشد."
+
+#, python-format
+msgid "The date must be on or before %(limit)s (Gregorian)."
+msgstr "تاریخ باید %(limit)s (میلادی) یا پیش از آن باشد."

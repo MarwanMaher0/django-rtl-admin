@@ -140,6 +140,13 @@ All notable changes to this project are documented here. The format follows
   Persian digit input for amounts. `{% load rtl_admin %}` provides `arabic_words`
   and `amount_in_words`; `{{ "٢٫٠٥"|amount_in_words:"SAR" }}` renders
   `ريالان اثنان وخمس هللات فقط`.
+- Opt in to Umm al-Qura date entry on a Django form or `ModelAdmin` with
+  `HijriDateField` and `HijriDateWidget`. `parse_hijri_date()` accepts year-first
+  input in Latin, Arabic-Indic, or Persian digits; `cleaned_data` contains a
+  Gregorian `datetime.date` for the existing model `DateField`. Use `min_date`
+  and `max_date` for inclusive Gregorian bounds. `hijri_date_formfield()`
+  builds the form field from a model field or serves as the admin's
+  `form_class` factory. No schema migration is needed.
 - Umm al-Qura Hijri calendar support without a new runtime dependency.
   `to_hijri()` converts a Gregorian `date` or `datetime` to a frozen
   `HijriDate` (`year`, `month`, `day`, `month_length`) and `from_hijri()` goes

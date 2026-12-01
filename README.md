@@ -181,8 +181,9 @@ as `2024-03-05` in any UI language. This works on admin-generated integer,
 decimal, float, date, time, and datetime fields (including split date/time),
 `list_editable` fields, and inlines that themselves use the mixin. Normalization
 runs in the field's `to_python()`, so it preserves the original bound form data
-and uses Django's decimal separator for localized numeric fields. Dates are
-Gregorian only; Jalali and Hijri dates are not converted.
+and uses Django's decimal separator for localized numeric fields. The mixin
+changes digit shapes, not calendars: an ordinary date field still expects a
+Gregorian date. For Hijri input, opt in to `HijriDateField` instead.
 
 For the same conversion in your own form, import `normalize_numeric_input` from
 `django_rtl_admin`. See the [Python API](https://marwanmaher0.github.io/django-rtl-admin/api/#normalizing-numeric-input)
@@ -407,6 +408,33 @@ Its `fmt` is `long`, `medium`, or `short`, digits follow `NUMERALS` and the
 locale's numbering system, and the Hijri era suffix is included unless
 `suffix=False`. In templates, use `{{ book.published_on|hijri_date }}` or
 `{{ book.published_on|hijri_date:"short" }}`.
+
+### Enter Hijri dates on an admin form
+
+Keep `published_on` as a `models.DateField`. To edit dates in the Umm al-Qura
+calendar on this admin, use the helper as `form_class`. It also replaces the
+admin's stock Gregorian widget, which the form field class alone would keep:
+
+```python
+from django.contrib import admin
+from django.db import models
+
+from django_rtl_admin import hijri_date_formfield
+
+from .models import Book
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.DateField: {"form_class": hijri_date_formfield}}
+```
+
+Entering `١٤٤٥/٠٩/٠١` (1 Ramadan 1445) saves the Gregorian date `2024-03-11`;
+opening the form again shows the Hijri date. Other admins are unchanged. For
+an ordinary Django form, declare `published_on = HijriDateField()` instead.
+Outside a form, `parse_hijri_date()` accepts the same year-first text in Latin,
+Arabic-Indic, or Persian digits. See the [Hijri form API](https://marwanmaher0.github.io/django-rtl-admin/api/#hijri-date-forms)
+for input formats, validation, and applying the helper to just one model field.
 
 ### Normalize and validate regional phone numbers
 
@@ -831,6 +859,10 @@ from django_rtl_admin import (
     from_hijri,
     to_hijri,
     HijriDate,
+    HijriDateField,
+    HijriDateWidget,
+    hijri_date_formfield,
+    parse_hijri_date,
     normalize_phone,
     validate_phone,
     format_phone_display,

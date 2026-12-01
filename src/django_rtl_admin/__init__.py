@@ -30,6 +30,10 @@ Public API::
         from_hijri,
         to_hijri,
         HijriDate,
+        HijriDateField,
+        HijriDateWidget,
+        parse_hijri_date,
+        hijri_date_formfield,
         normalize_phone,
         validate_phone,
         format_phone_display,
@@ -100,6 +104,7 @@ from .formatting import (
     transliterate_digits,
 )
 from .hijri import HijriDate, from_hijri, to_hijri
+from .hijri_forms import HijriDateField, HijriDateWidget, hijri_date_formfield, parse_hijri_date
 from .ibans import (
     IBANField,
     IBANInfo,
@@ -174,6 +179,8 @@ __all__ = [
     "ArabicInitialListFilter",
     "BidiSafeAdminMixin",
     "HijriDate",
+    "HijriDateField",
+    "HijriDateWidget",
     "IBANField",
     "IBANInfo",
     "IBANValidator",
@@ -205,6 +212,7 @@ __all__ = [
     "format_timedelta",
     "from_hijri",
     "has_mixed_direction",
+    "hijri_date_formfield",
     "is_isolated",
     "is_rtl_language",
     "isolate",
@@ -222,6 +230,7 @@ __all__ = [
     "ordinal_display",
     "ordinal_short",
     "ordinal_words",
+    "parse_hijri_date",
     "parse_iban",
     "parse_national_id",
     "rtl_settings",

@@ -482,3 +482,26 @@ msgstr "طول رقم الآيبان غير صحيح؛ الطول المتوقّ
 #: ibans.py
 msgid "The IBAN check digits are incorrect."
 msgstr "رقما التحقق في رقم الآيبان غير صحيحين."
+
+msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
+msgstr "استخدم فقط الأرقام اللاتينية أو العربية الهندية أو الفارسية وفواصل التاريخ."
+
+msgid "Enter the Hijri year, month and day using the same separator: slash, dash, dot or space."
+msgstr "أدخل السنة الهجرية ثم الشهر ثم اليوم، واستخدم الفاصل نفسه بين الأجزاء الثلاثة: شرطة مائلة أو شرطة أو نقطة أو مسافة."
+
+msgid "The Umm al-Qura year must be between 1343 and 1500 AH."
+msgstr "يجب أن تكون السنة في تقويم أم القرى بين 1343 و1500 هجرية."
+
+msgid "The Hijri month must be between 1 and 12."
+msgstr "يجب أن يكون رقم الشهر الهجري بين 1 و12."
+
+msgid "This day does not exist in the selected Hijri month."
+msgstr "هذا اليوم غير موجود في الشهر الهجري المحدد."
+
+#, python-format
+msgid "The date must be on or after %(limit)s (Gregorian)."
+msgstr "يجب أن يكون التاريخ في %(limit)s (بالتقويم الميلادي) أو بعده."
+
+#, python-format
+msgid "The date must be on or before %(limit)s (Gregorian)."
+msgstr "يجب أن يكون التاريخ في %(limit)s (بالتقويم الميلادي) أو قبله."

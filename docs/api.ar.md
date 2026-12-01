@@ -590,6 +590,93 @@ assert format_hijri_date(date(2024, 3, 11), language="en", suffix=False) == "1 R
         - to_hijri
         - from_hijri
 
+### إدخال التاريخ الهجري في النماذج { #hijri-date-forms }
+
+استخدم `HijriDateField` عندما تريد أن **يُدخل** المستخدم تاريخًا هجريًا، لا أن
+يرى التاريخ الميلادي معروضًا بالتقويم الهجري فحسب. هذا حقل لنموذج الإدخال في
+Django؛ وتكون قيمته في `cleaned_data` تاريخًا ميلاديًا من النوع `datetime.date`
+يصلح للحفظ في حقل `models.DateField` عادي. لا حاجة لتعديل نموذج البيانات أو
+ترحيل قاعدة البيانات. مثلًا، إذا أدخل المستخدم أول رمضان ١٤٤٥ هـ تاريخًا للنشر،
+يُحفظ ١١ مارس ٢٠٢٤ م ويظهر بالتقويم الهجري عند فتح نموذج التعديل.
+
+```python
+from datetime import date
+
+from django import forms
+
+from django_rtl_admin import HijriDateField, parse_hijri_date
+
+
+class PublicationForm(forms.Form):
+    published_on = HijriDateField(min_date=date(2024, 1, 1), max_date=date(2024, 12, 31))
+
+
+form = PublicationForm({"published_on": "١٤٤٥/٠٩/٠١"})
+assert form.is_valid()
+assert form.cleaned_data["published_on"] == date(2024, 3, 11)
+assert parse_hijri_date("۱۴۴۵-۹-۱") == date(2024, 3, 11)
+```
+
+تقرأ `parse_hijri_date(text)` التاريخ بترتيب **السنة ثم الشهر ثم اليوم**: أربع
+خانات للسنة وخانة أو خانتان لكلٍّ من الشهر واليوم. استخدم الفاصل نفسه في الموضعين:
+شرطة مائلة `/` أو شرطة `-` أو نقطة `.` أو مسافة واحدة أو أكثر. تُقبل الأرقام اللاتينية (`1445/09/01`)
+والعربية الهندية (`١٤٤٥/٠٩/٠١`) والفارسية (`۱۴۴۵/۰۹/۰۱`) أيًّا كانت لغة
+الواجهة. تُهمَل الفراغات عند طرفَي النص ومحارف التحكم في اتجاه الكتابة. لا تحاول
+الدالة تخمين التقويم، ولا تقرأ أسماء الشهور، ولا تقبل ناتج
+`format_hijri_date(..., fmt="short")` الذي يبدأ باليوم.
+
+أداة الإدخال الافتراضية `HijriDateWidget` حقل نصي، لا أداة اختيار تاريخ من تقويم
+المتصفح. يُكتب التاريخ من اليسار إلى اليمين (`dir="ltr"`)، مع طلب لوحة أرقام
+(`inputmode="numeric"`) وإظهار `1447/03/15` مثالًا في الحقل الفارغ. يعرض الحقل
+القيمة الميلادية الأولية أو التاريخ الهجري المُدخل بصيغة `YYYY/MM/DD` متى كان
+صالحًا، بأرقام اللغة النشطة أو بالأرقام المحدّدة عبر `NUMERALS`. لا يُعدّ تبديل
+شكل الأرقام وحده تعديلًا للتاريخ. وإذا تعذّرت قراءة النص، يبقى في الحقل لتصحيحه.
+
+يعتمد الحقل جدول تقويم أم القرى السعودي، لا قاعدة حسابية تقريبية. يبدأ الجدول
+في أول محرّم ١٣٤٣ هـ وينتهي في ٣٠ ذي الحجة ١٥٠٠ هـ، ويشمل اليومين (من
+١ أغسطس ١٩٢٤ إلى ١٦ نوفمبر ٢٠٧٧ م). يتوقّف قبول اليوم على الشهر **والسنة**؛
+فيصحّ إدخال ٣٠ رمضان لسنة ١٤٤٥ هـ، ولا يصحّ لسنة ١٤٤٦ هـ. لتضييق النطاق،
+مرّر إلى `min_date` أو `max_date` أو كليهما تاريخًا **ميلاديًا** من النوع
+`datetime.date`؛ يقارن الحقل التاريخ بالحدود بعد تحويله، ويقبل يومَي البداية والنهاية.
+
+ترفع `parse_hijri_date()` عند رفض النص استثناء `ValueError`، وتبيّن خاصيته
+`.code` السبب: `invalid_characters` أو `invalid_format` أو `year_range` أو `invalid_month` أو `invalid_day`.
+أما الحقل فيرفع `ValidationError` الخاص بـDjango. لمعرفة سبب الخطأ في النموذج، اقرأ
+`form.errors.as_data()["published_on"][0].code` بدلًا من مقارنة نصّ الرسالة المترجَم:
+
+| رمز الخطأ | كيفية التصحيح |
+| --- | --- |
+| `required` | أدخل تاريخًا، أو اضبط `required=False` للسماح بترك الحقل فارغًا، فتكون قيمته `None`. |
+| `invalid_characters` | استخدم الأرقام والفواصل المقبولة فقط. |
+| `invalid_format` | اكتب السنة ثم الشهر ثم اليوم، واستخدم الفاصل نفسه في الموضعين. |
+| `year_range` | اختر سنة يغطيها جدول أم القرى (من ١٣٤٣ إلى ١٥٠٠ هـ). |
+| `invalid_month` | اختر شهرًا من ١ إلى ١٢. |
+| `invalid_day` | اختر يومًا موجودًا في ذلك الشهر من تلك السنة الهجرية. |
+| `min_date`، `max_date` | التاريخ صحيح لكنه أسبق من الحدّ الأدنى المحدّد للحقل أو بعد الحدّ الأقصى. |
+
+لتفعيل الإدخال الهجري في فئة `ModelAdmin` بعينها، مرّر `hijri_date_formfield`
+إلى `form_class`. لو مرّرت `HijriDateField` مباشرةً لبقيت أداة التقويم الميلادي
+`AdminDateWidget` التي تورّثها لوحة الإدارة. أما الدالة فتضع `HijriDateWidget`
+مكان الأداة الافتراضية وتُبقي أيّ أداة مخصّصة. لا تحتاج إلى مزيج.
+
+```python
+from django.contrib import admin
+from django.db import models
+
+from django_rtl_admin import hijri_date_formfield
+
+from .models import Book
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.DateField: {"form_class": hijri_date_formfield}}
+```
+
+لإنشاء حقل واحد، استدعِ `hijri_date_formfield(Book._meta.get_field("published_on"))`.
+تعتمد الدالة على `db_field.formfield(**kwargs)`، فتحتفظ بتسمية الحقل والنص
+الإرشادي وإعداد `blank` من نموذج البيانات. ويمكن تمريرها إلى `formfield_callback`
+أيضًا؛ فهي تترك لـDjango إنشاء حقول الإدخال المعتادة للأنواع الأخرى.
 
 ## تصدير CSV { #csv-export }
 

@@ -233,3 +233,26 @@ msgstr "درێژیی ژمارەی IBAN هەڵەیە؛ پێویستە %(length)s 
 #: ibans.py
 msgid "The IBAN check digits are incorrect."
 msgstr "ڕەقەمەکانی پشکنین لە ژمارەی IBANدا هەڵەن."
+
+msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
+msgstr "تەنها ڕەقەمە لاتینی، عەرەبی-هیندی یان فارسییەکان و جیاکەرەوەکانی بەروار بەکاربهێنە."
+
+msgid "Enter the Hijri year, month and day using the same separator: slash, dash, dot or space."
+msgstr "ساڵ و مانگ و ڕۆژی کۆچی بنووسە و بە هەمان جیاکەرەوە لە یەکیان جیا بکەرەوە: هێڵی لار، هێڵی بەستەر، خاڵ یان بۆشایی."
+
+msgid "The Umm al-Qura year must be between 1343 and 1500 AH."
+msgstr "ساڵ لە ڕۆژژمێری ئوم‌ئەلقورادا دەبێت لە نێوان ١٣٤٣ و ١٥٠٠ی کۆچیدا بێت."
+
+msgid "The Hijri month must be between 1 and 12."
+msgstr "ژمارەی مانگی کۆچی دەبێت لە نێوان ١ و ١٢دا بێت."
+
+msgid "This day does not exist in the selected Hijri month."
+msgstr "ئەم ڕۆژە لە مانگە کۆچییە هەڵبژێردراوەکەدا بوونی نییە."
+
+#, python-format
+msgid "The date must be on or after %(limit)s (Gregorian)."
+msgstr "بەروارەکە دەبێت %(limit)s (بە زایینی) یان دوای ئەو بەروارە بێت."
+
+#, python-format
+msgid "The date must be on or before %(limit)s (Gregorian)."
+msgstr "بەروارەکە دەبێت %(limit)s (بە زایینی) یان پێش ئەو بەروارە بێت."

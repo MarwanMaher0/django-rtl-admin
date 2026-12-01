@@ -233,3 +233,26 @@ msgstr "IBAN نومۇرىنىڭ ئۇزۇنلۇقى خاتا؛ %(length)s ھەر�
 #: ibans.py
 msgid "The IBAN check digits are incorrect."
 msgstr "IBAN نومۇرىدىكى تەكشۈرۈش رەقەملىرى خاتا."
+
+msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
+msgstr "پەقەت لاتىن رەقەملىرى، ئەرەب-ھىندى رەقەملىرى ياكى پارس رەقەملىرى ۋە چېسلا ئايرىغۇچلىرىنى ئىشلىتىڭ."
+
+msgid "Enter the Hijri year, month and day using the same separator: slash, dash, dot or space."
+msgstr "ھىجرىيە يىلى، ئېيى ۋە كۈنىنى كىرگۈزۈڭ ھەمدە ئۇلارنىڭ ئارىسىدا ئوخشاش ئايرىغۇچنى ئىشلىتىڭ: يانتۇ سىزىق، سىزىقچە، چېكىت ياكى بوشلۇق."
+
+msgid "The Umm al-Qura year must be between 1343 and 1500 AH."
+msgstr "ئۇمۇل قۇرا تەقۋىمىدىكى يىل ھىجرىيە 1343-يىلىدىن 1500-يىلىغىچە بولۇشى كېرەك."
+
+msgid "The Hijri month must be between 1 and 12."
+msgstr "ھىجرىيە ئېيىنىڭ نومۇرى 1 دىن 12 گىچە بولۇشى كېرەك."
+
+msgid "This day does not exist in the selected Hijri month."
+msgstr "تاللانغان ھىجرىيە ئېيىدا بۇ كۈن يوق."
+
+#, python-format
+msgid "The date must be on or after %(limit)s (Gregorian)."
+msgstr "چېسلا %(limit)s (مىلادىيە) ياكى ئۇنىڭدىن كېيىن بولۇشى كېرەك."
+
+#, python-format
+msgid "The date must be on or before %(limit)s (Gregorian)."
+msgstr "چېسلا %(limit)s (مىلادىيە) ياكى ئۇنىڭدىن بۇرۇن بولۇشى كېرەك."

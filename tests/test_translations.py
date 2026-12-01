@@ -73,6 +73,13 @@ EXPECTED_MSGIDS = {
     "IBANs from this country are not allowed.",
     "The IBAN length is incorrect; expected %(length)s characters.",
     "The IBAN check digits are incorrect.",
+    "Use only Latin, Arabic-Indic or Persian digits and date separators.",
+    "Enter the Hijri year, month and day using the same separator: slash, dash, dot or space.",
+    "The Umm al-Qura year must be between 1343 and 1500 AH.",
+    "The Hijri month must be between 1 and 12.",
+    "This day does not exist in the selected Hijri month.",
+    "The date must be on or after %(limit)s (Gregorian).",
+    "The date must be on or before %(limit)s (Gregorian).",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

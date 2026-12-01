@@ -608,6 +608,92 @@ In templates, use the `hijri_date` filter from `{% load rtl_admin %}`:
         - to_hijri
         - from_hijri
 
+### Hijri date forms { #hijri-date-forms }
+
+Use `HijriDateField` when a user should **enter** a Hijri date, not just see a
+Gregorian date formatted in Hijri. It is a Django form field: `cleaned_data`
+contains a Gregorian `datetime.date`, ready for an ordinary `models.DateField`.
+There is no model change or migration. For example, a publication date entered
+as 1 Ramadan 1445 is stored as 11 March 2024 and shown in Hijri on the edit form.
+
+```python
+from datetime import date
+
+from django import forms
+
+from django_rtl_admin import HijriDateField, parse_hijri_date
+
+
+class PublicationForm(forms.Form):
+    published_on = HijriDateField(min_date=date(2024, 1, 1), max_date=date(2024, 12, 31))
+
+
+form = PublicationForm({"published_on": "١٤٤٥/٠٩/٠١"})
+assert form.is_valid()
+assert form.cleaned_data["published_on"] == date(2024, 3, 11)
+assert parse_hijri_date("۱۴۴۵-۹-۱") == date(2024, 3, 11)
+```
+
+`parse_hijri_date(text)` reads **year, month, day**, in that order: four digits
+for the year and one or two for each other part. Use the same separator twice:
+`/`, `-`, `.`, or one or more spaces. Latin (`1445/09/01`), Arabic-Indic (`١٤٤٥/٠٩/٠١`), and Persian
+(`۱۴۴۵/۰۹/۰۱`) digits work in any interface language. Surrounding whitespace
+and Unicode bidi controls are ignored. The parser does not guess a calendar,
+read month names, or accept day-first output from `format_hijri_date(..., fmt="short")`.
+
+The default `HijriDateWidget` is a text input, not an HTML date picker; it
+uses `dir="ltr"` and `inputmode="numeric"` and shows `1447/03/15` when empty.
+The field displays Gregorian initial dates and valid submitted text as Hijri
+`YYYY/MM/DD`, using the active language's digits or the `NUMERALS` override.
+Changing digit shapes alone does not mark the field as changed. Unparseable
+text stays in the input so the user can fix it.
+
+The calendar is Saudi Umm al-Qura, not an arithmetic approximation. The table
+runs from 1 Muharram 1343 to 30 Dhu al-Hijjah 1500, inclusive (1924-08-01 to
+2077-11-16 CE). Valid days depend on the month **and year**: 30 Ramadan is
+valid in 1445 but not in 1446. To narrow the range, pass `min_date` and/or
+`max_date` as **Gregorian** `datetime.date` objects; the form compares them
+after conversion and accepts both endpoints.
+
+`parse_hijri_date()` raises `ValueError` with a `.code` of `invalid_characters`,
+`invalid_format`, `year_range`, `invalid_month`, or `invalid_day`. The field raises Django's
+`ValidationError` instead. For form errors, read
+`form.errors.as_data()["published_on"][0].code` rather than comparing the
+translated message:
+
+| Error code | What to correct |
+| --- | --- |
+| `required` | Supply a date, or set `required=False` to allow an empty value (`None`). |
+| `invalid_characters` | Use only the supported digits and separators. |
+| `invalid_format` | Enter the year, month and day with the same separator between them. |
+| `year_range` | Use a year covered by the Umm al-Qura table (1343–1500 AH). |
+| `invalid_month` | Use a month from 1 to 12. |
+| `invalid_day` | Use a day that exists in that Hijri month and year. |
+| `min_date`, `max_date` | The date is valid but falls outside the bounds configured on this form field. |
+
+To opt in on one `ModelAdmin`, pass `hijri_date_formfield` as `form_class`.
+Using `HijriDateField` directly would keep Django's inherited Gregorian
+`AdminDateWidget`; the helper replaces that stock widget with `HijriDateWidget`
+but respects a custom widget. No mixin is required.
+
+```python
+from django.contrib import admin
+from django.db import models
+
+from django_rtl_admin import hijri_date_formfield
+
+from .models import Book
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.DateField: {"form_class": hijri_date_formfield}}
+```
+
+To build just one field, call `hijri_date_formfield(Book._meta.get_field("published_on"))`.
+The helper delegates to `db_field.formfield(**kwargs)`, preserving the model's
+label, help text, and `blank` setting. It also works as a `formfield_callback`:
+other model field types keep their ordinary form fields.
 
 ## CSV export
 

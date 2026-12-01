@@ -143,6 +143,34 @@ assert format_hijri_date(date(2024, 3, 11), language="en", suffix=False) == "1 R
 `suffix=False`. واستخدم في القوالب `{{ book.published_on|hijri_date }}` أو
 `{{ book.published_on|hijri_date:"short" }}`.
 
+## إدخال التواريخ الهجرية في لوحة الإدارة
+
+أبقِ حقل تاريخ النشر `published_on` من النوع `models.DateField`. لإتاحة تحرير
+التواريخ بتقويم أم القرى في صفحة إدارة الكتب، مرّر الدالة إلى `form_class`.
+تستبدل الدالة أيضًا أداة التاريخ الميلادي الافتراضية، بخلاف تمرير فئة الحقل وحدها:
+
+```python
+from django.contrib import admin
+from django.db import models
+
+from django_rtl_admin import hijri_date_formfield
+
+from .models import Book
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.DateField: {"form_class": hijri_date_formfield}}
+```
+
+عند إدخال `١٤٤٥/٠٩/٠١` (أول رمضان ١٤٤٥ هـ)، يُحفظ التاريخ الميلادي `2024-03-11`،
+ويظهر بالتقويم الهجري عند فتح النموذج مجددًا. لا تتغيّر صفحات إدارة النماذج
+الأخرى. وفي نموذج إدخال عادي في Django، يكفي تعريف `published_on = HijriDateField()`.
+وخارج النماذج، تقبل `parse_hijri_date()` النصّ نفسه بدءًا بالسنة، سواء كُتب
+بالأرقام اللاتينية أم العربية الهندية أم الفارسية. راجع
+[مرجع حقول التاريخ الهجري](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#hijri-date-forms)
+لصيغ الإدخال وقواعد التحقق وطريقة تخصيص حقل واحد دون غيره.
+
 ## الإعدادات
 
 تُضبط الحزمة عبر القاموس `RTL_ADMIN` في إعدادات Django، ويمكن تعطيل كل ميزة على حدة. راجع [مرجع الإعدادات الكامل](https://marwanmaher0.github.io/django-rtl-admin/ar/configuration/) لجميع الخيارات.

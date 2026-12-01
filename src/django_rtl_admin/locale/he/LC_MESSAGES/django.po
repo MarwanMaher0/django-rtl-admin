@@ -226,3 +226,26 @@ msgstr "אורך מספר ה־IBAN שגוי; נדרשים %(length)s תווים.
 #: ibans.py
 msgid "The IBAN check digits are incorrect."
 msgstr "ספרות הביקורת במספר ה־IBAN שגויות."
+
+msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
+msgstr "יש להשתמש רק בספרות לטיניות, ערביות־הודיות או פרסיות ובסימני הפרדה לתאריך."
+
+msgid "Enter the Hijri year, month and day using the same separator: slash, dash, dot or space."
+msgstr "יש להזין שנה, חודש ויום לפי לוח השנה ההיג׳רי ולהפריד ביניהם באותו סימן: לוכסן, מקף, נקודה או רווח."
+
+msgid "The Umm al-Qura year must be between 1343 and 1500 AH."
+msgstr "השנה לפי לוח אום אל־קורא חייבת להיות בין 1343 ל־1500 לספירת ההיג׳רה."
+
+msgid "The Hijri month must be between 1 and 12."
+msgstr "מספר החודש בלוח השנה ההיג׳רי חייב להיות בין 1 ל־12."
+
+msgid "This day does not exist in the selected Hijri month."
+msgstr "יום זה אינו קיים בחודש שנבחר בלוח השנה ההיג׳רי."
+
+#, python-format
+msgid "The date must be on or after %(limit)s (Gregorian)."
+msgstr "התאריך חייב להיות %(limit)s (לפי הלוח הגרגוריאני) או מאוחר יותר."
+
+#, python-format
+msgid "The date must be on or before %(limit)s (Gregorian)."
+msgstr "התאריך חייב להיות %(limit)s (לפי הלוח הגרגוריאני) או מוקדם יותר."
