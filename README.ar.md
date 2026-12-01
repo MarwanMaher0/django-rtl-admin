@@ -305,6 +305,30 @@ ASCII، ويعرض حقل الإدخال بالسمتين `dir="ltr"` و`autocom
 مجموعات من أربع خانات داخل عزل Unicode من اليسار إلى اليمين (`U+2066`..`U+2069`).
 راجع [أرقام الآيبان (IBAN)](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#ibans).
 
+## إدخال الأرقام الضريبية بالأرقام المحلية
+
+استخدم `TaxIDField` في `ModelForm` بلوحة الإدارة، و`TaxIDValidator` مع حقل
+`CharField` في نموذج البيانات. تدعم الأداتان أرقام ضريبة القيمة المضافة في
+السعودية (`SA`) والإمارات (`AE`)، وأرقام حساب ضريبة القيمة المضافة في البحرين
+(`BH`)، والجزء الرقمي من أرقام تعريف ضريبة القيمة المضافة في عُمان (`OM`)،
+وأرقام التسجيل الضريبي في مصر (`EG`).
+
+```python
+from django_rtl_admin import TaxIDField, parse_tax_id
+
+# Declare this on a form or ModelForm:
+tax_number = TaxIDField(country="EG")
+# Synthetic input with a leading zero:
+assert parse_tax_id("٠١٢ ٣٤٥ ٦٧٨", country="EG").compact == "012345678"
+```
+
+يقبل الحقل الأرقام العربية الهندية والفارسية والفواصل الشائعة ومحارف التحكم
+في الاتجاه، ويعيد أرقام ASCII بلا فواصل. ولا يضع السمة `maxlength` في HTML.
+استخدم `{{ value|tax_id_display:"EG" }}` لتجميع الخانات وعزلها في قالب ثنائي
+اللغة. يتحقق الحقل من الصيغة لا من حالة التسجيل. للاطّلاع على القواعد المنشورة
+ومعرفة الجزء المطلوب إدخاله من رقم VATIN العُماني، راجع
+[الأرقام الضريبية](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#tax-numbers).
+
 ## الأعداد الترتيبية العربية
 
 لا توفّر Python ولا Django ألفاظًا للأعداد الترتيبية العربية، فتظهر أرقام

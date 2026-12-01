@@ -234,6 +234,31 @@ msgstr "IBAN نومۇرىنىڭ ئۇزۇنلۇقى خاتا؛ %(length)s ھەر�
 msgid "The IBAN check digits are incorrect."
 msgstr "IBAN نومۇرىدىكى تەكشۈرۈش رەقەملىرى خاتا."
 
+# TRANSLATORS: Tax number validation messages below were translated without a
+# native reviewer; please verify the wording.
+#: taxids.py
+msgid "Use only digits, spaces, dashes, dots or slashes in a tax number."
+msgstr "باج نومۇرىدا پەقەت رەقەم، بوشلۇق، سىزىقچە، چېكىت ياكى يانتۇ سىزىق ئىشلىتىڭ."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must contain %(length)s digits."
+msgstr "%(country)s نىڭ باج نومۇرى %(length)s خانىلىق بولۇشى كېرەك."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must start with %(prefix)s."
+msgstr "%(country)s نىڭ باج نومۇرى %(prefix)s بىلەن باشلىنىشى كېرەك."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must end with %(suffix)s."
+msgstr "%(country)s نىڭ باج نومۇرى %(suffix)s بىلەن ئاخىرلىشىشى كېرەك."
+
+#: taxids.py
+msgid "The tax number country must be SA, AE, BH, OM or EG."
+msgstr "باج نومۇرىنىڭ دۆلەت كودى SA، AE، BH، OM ياكى EG بولۇشى كېرەك."
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "پەقەت لاتىن رەقەملىرى، ئەرەب-ھىندى رەقەملىرى ياكى پارس رەقەملىرى ۋە چېسلا ئايرىغۇچلىرىنى ئىشلىتىڭ."
 

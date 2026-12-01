@@ -242,6 +242,31 @@ msgstr "آئی بین (IBAN) کی لمبائی غلط ہے؛ %(length)s حروف
 msgid "The IBAN check digits are incorrect."
 msgstr "آئی بین (IBAN) کے تصدیقی ہندسے غلط ہیں۔"
 
+# TRANSLATORS: Tax number validation messages below were translated without a
+# native reviewer; please verify the wording.
+#: taxids.py
+msgid "Use only digits, spaces, dashes, dots or slashes in a tax number."
+msgstr "ٹیکس نمبر میں صرف ہندسے، خالی جگہیں، ڈیش، نقطے یا سلیش استعمال کریں۔"
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must contain %(length)s digits."
+msgstr "%(country)s کے ٹیکس نمبر میں %(length)s ہندسے ہونے چاہییں۔"
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must start with %(prefix)s."
+msgstr "%(country)s کا ٹیکس نمبر %(prefix)s سے شروع ہونا چاہیے۔"
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must end with %(suffix)s."
+msgstr "%(country)s کا ٹیکس نمبر %(suffix)s پر ختم ہونا چاہیے۔"
+
+#: taxids.py
+msgid "The tax number country must be SA, AE, BH, OM or EG."
+msgstr "ٹیکس نمبر کا ملکی کوڈ SA، AE، BH، OM یا EG ہونا چاہیے۔"
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "صرف لاطینی، عربی ہندی یا فارسی ہندسے اور تاریخ کے اجزا کو الگ کرنے والی علامتیں استعمال کریں۔"
 

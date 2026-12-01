@@ -1,5 +1,7 @@
 from django.db import models
 
+from django_rtl_admin import TaxIDValidator
+
 
 class Thing(models.Model):
     name = models.CharField(max_length=200)
@@ -146,3 +148,10 @@ class Payee(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Taxpayer(models.Model):
+    tax_id = models.CharField("Tax ID", max_length=9, validators=[TaxIDValidator(country="EG")])
+
+    def __str__(self):
+        return self.tax_id

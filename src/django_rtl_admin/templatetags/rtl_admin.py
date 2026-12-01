@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypedDict, cast
 import django
 from django import template
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
@@ -22,7 +23,7 @@ from django.utils.translation import gettext as _
 
 from .. import bidi as bidi_module
 from .. import calendar as calendar_module
-from .. import formatting, ibans, ordinals, phones, words
+from .. import formatting, ibans, ordinals, phones, taxids, words
 from ..conf import rtl_settings
 from ..nationalid import national_id_display
 from ..truncate import truncate_text
@@ -327,6 +328,19 @@ def iban_display(value: Any, autoescape: bool = True) -> SafeString:
     if not formatted:
         return mark_safe("")
     return bidi_module.mark_isolated(formatted, direction="ltr", autoescape=autoescape)
+
+
+@register.filter(name="tax_id_display")
+def tax_id_display(value: Any, country: str | None = None) -> str:
+    """Group a valid tax number in an LTR isolate; escape any unrecognized input."""
+    if value is None:
+        return ""
+    try:
+        grouped = taxids._format_display(value, country)
+    except (ValueError, ValidationError):
+        grouped = None
+    # Tax numbers are plain text, even if the caller marked a value as HTML-safe.
+    return grouped if grouped is not None else escape(value)
 
 
 @register.filter(name="phone_display", is_safe=True, needs_autoescape=True)

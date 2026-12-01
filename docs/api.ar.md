@@ -1055,6 +1055,93 @@ class BeneficiaryForm(forms.ModelForm):
         - IBANValidator
         - IBANField
 
+## الأرقام الضريبية { #tax-numbers }
+
+تتيح هذه الأدوات إدخال الأرقام الضريبية بالأرقام المحلية وتخزينها بأرقام
+ASCII دون فواصل، مع الإبقاء على الأصفار في بداية الرقم. يقتصر التحقق على
+**الصيغة**؛ فلا يثبت صدور الرقم أو سريان تسجيله أو انتسابه إلى مكلّف بعينه.
+
+| الدولة | الصيغة المدعومة | المواصفة المنشورة |
+| --- | --- | --- |
+| السعودية (`SA`) | رقم التسجيل في ضريبة القيمة المضافة: 15 خانة، يبدأ وينتهي بالرقم `3`. | [معيار الفوترة الإلكترونية بصيغة XML لهيئة الزكاة والضريبة والجمارك، القاعدتان BR-KSA-40 وBR-KSA-44](https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_XML_Implementation_Standard_%20vF.pdf#page=56) |
+| الإمارات (`AE`) | رقم التسجيل في ضريبة القيمة المضافة (TRN): 15 خانة، يبدأ بـ`1` وينتهي بـ`03`. لا تنطبق هذه القاعدة على أرقام التسجيل في ضريبة الشركات. | [الأسئلة الشائعة للهيئة الاتحادية للضرائب عن الفوترة الإلكترونية](https://tax.gov.ae/en/taxes/Vat/uae.einvoicing.aspx) و[قاعدة الفوترة IBR-132-AE](https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae/trn-invoice/rule/ibr-132-ae/) |
+| البحرين (`BH`) | رقم حساب القيمة المضافة: 15 خانة، دون خانات ثابتة منشورة. | [الأسئلة الشائعة للجهاز الوطني للإيرادات، السؤال 2.12](https://www.nbr.gov.bh/vat_faqs/2) |
+| عُمان (`OM`) | الجزء الرقمي من رقم تعريف ضريبة القيمة المضافة (VATIN): 10 خانات، لا توجد فيها خانات ثابتة لجميع الأرقام. في الفاتورة الإلكترونية تسبق هذه الخانات البادئة `OM`. أدخل **الخانات الرقمية فقط** هنا؛ الأرقام التي تحتوي على `X` لا تدعمها هذه الواجهة. | [الأسئلة الشائعة عن «فوترة» لجهاز الضرائب، القسم 3.4](https://tms.taxoman.gov.om/portal/documents/d/taxportal/monthly-faq-s-2-pdf) و[قاعدة الفوترة IBR-003-OM](https://docs.peppol.eu/poac/om/pint-om/trn-invoice/rule/IBR-003-OM/) و[أداة الاستعلام عن موعد تطبيق «فوترة»](https://tms.taxoman.gov.om/portal/potential-rollout-checking) |
+| مصر (`EG`) | رقم التسجيل الضريبي: 9 خانات، دون خانات ثابتة منشورة. | [دليل التكامل للفاتورة والإيصال الإلكترونيين لمصلحة الضرائب المصرية، قواعد الحساب الرئيسية 1 و2](https://sdk.invoicing.eta.gov.eg/main-calculations/#validation-rules-and-calculations-for-all-the-elements-are-as-follows) |
+
+لا تحدّد قواعد الصيغة المنشورة خانة للتحقق، ولا طريقةً لحسابها، لأيٍّ من
+الأرقام المدعومة. الخانات الثابتة أعلاه ليست خانات تحقق. لذلك تكون قيمة
+`TaxIDInfo.has_check_digit` هي `False` لهذه الصيغ؛ وهذا لا ينفي احتمال وجود
+آليات تحقق داخلية لدى الجهات المصدرة.
+
+- تحوّل `normalize_tax_id(value)` الأرقام العربية الهندية والفارسية إلى
+  ASCII، وتزيل المسافات والشرطات والنقاط والشرطات المائلة ومحارف التحكم في
+  الاتجاه. وترفع `ValueError` إذا وُجد محرف آخر أو لم يتبقَّ أي رقم. ولا تتحقق
+  من طول الرقم أو خاناته الثابتة.
+- تعيد `validate_tax_id(value, country=...)` القيمة `None` عند نجاح التحقق،
+  وتعيد `parse_tax_id(value, country=...)` كائنًا غير قابل للتعديل من
+  `TaxIDInfo` يحتوي على رمز الدولة `country` بأحرف كبيرة، والأرقام دون فواصل
+  `compact`، وصيغة العرض `display` (مجموعات من ثلاث خانات بدءًا من اليسار
+  تفصل بينها مسافات)، و`has_check_digit`.
+- تقبل الدالتان رمز الدولة بأحرف كبيرة أو صغيرة. يؤدي الرمز غير المدعوم
+  إلى `ValueError`، ويؤدي الرقم غير الصالح إلى `ValidationError` من Django،
+  برسالة مترجمة توضّح القاعدة المخالفة من دون عرض الرقم المدخل.
+
+```python
+from django_rtl_admin import parse_tax_id
+
+# Synthetic number, not a registration lookup.
+info = parse_tax_id("٠١٢ ٣٤٥ ٦٧٨", country="EG")
+assert info.compact == "012345678"
+assert info.display == "012 345 678"
+```
+
+استخدم `TaxIDField` في `ModelForm` بلوحة الإدارة لتنظيف البيانات قبل
+الحفظ. اتجاه حقل الإدخال من اليسار إلى اليمين، ويطلب لوحة مفاتيح رقمية
+ويعطّل الإكمال التلقائي. ولا يضع السمة `maxlength` حتى لا تُحتسب الفواصل
+ضمن حدّ الخانات عند الكتابة. يمكن حفظ `TaxIDValidator` في ملفات الترحيل؛
+وهو يتحقق من حقل `CharField` في نموذج البيانات عند استدعاء `full_clean()`،
+دون تغيير قيمته. لا يستدعي `save()` في Django الدالة `full_clean()` تلقائيًا.
+
+```python
+from django import forms
+from django.db import models
+
+from django_rtl_admin import TaxIDField, TaxIDValidator
+
+
+class Taxpayer(models.Model):
+    tax_number = models.CharField(max_length=9, validators=[TaxIDValidator(country="EG")])
+
+
+class TaxpayerForm(forms.ModelForm):
+    tax_number = TaxIDField(country="EG")
+
+    class Meta:
+        model = Taxpayer
+        fields = ("tax_number",)
+```
+
+في القوالب، استخدم مرشّح [`tax_id_display`](template-tags.md#tax_id_display)
+لتقسيم الرقم وعزله داخل النص المتّجه من اليمين إلى اليسار. يتغيّر العرض
+فقط دون المساس بالقيمة المخزّنة، ولا تُحجب أي خانة من الرقم.
+
+```django
+{% load rtl_admin %}
+{{ taxpayer.tax_number|tax_id_display:"EG" }}
+```
+
+::: django_rtl_admin.taxids
+    options:
+      show_root_heading: false
+      members:
+        - TaxIDInfo
+        - normalize_tax_id
+        - validate_tax_id
+        - parse_tax_id
+        - TaxIDField
+        - TaxIDValidator
+
 ## الأعداد الترتيبية العربية { #arabic-ordinals }
 
 لا توفّر Python ولا Django ألفاظًا للأعداد الترتيبية العربية، فتظهر أرقام

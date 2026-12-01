@@ -227,6 +227,31 @@ msgstr "אורך מספר ה־IBAN שגוי; נדרשים %(length)s תווים.
 msgid "The IBAN check digits are incorrect."
 msgstr "ספרות הביקורת במספר ה־IBAN שגויות."
 
+# TRANSLATORS: Tax number validation messages below were translated without a
+# native reviewer; please verify the wording.
+#: taxids.py
+msgid "Use only digits, spaces, dashes, dots or slashes in a tax number."
+msgstr "במספר המס יש להשתמש בספרות, ברווחים, במקפים, בנקודות או בלוכסנים בלבד."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must contain %(length)s digits."
+msgstr "מספר המס של %(country)s חייב להכיל %(length)s ספרות."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must start with %(prefix)s."
+msgstr "מספר המס של %(country)s חייב להתחיל ברצף %(prefix)s."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must end with %(suffix)s."
+msgstr "מספר המס של %(country)s חייב להסתיים ברצף %(suffix)s."
+
+#: taxids.py
+msgid "The tax number country must be SA, AE, BH, OM or EG."
+msgstr "קוד המדינה של מספר המס חייב להיות SA, AE, BH, OM או EG."
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "יש להשתמש רק בספרות לטיניות, ערביות־הודיות או פרסיות ובסימני הפרדה לתאריך."
 

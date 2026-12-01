@@ -234,6 +234,31 @@ msgstr "درێژیی ژمارەی IBAN هەڵەیە؛ پێویستە %(length)s 
 msgid "The IBAN check digits are incorrect."
 msgstr "ڕەقەمەکانی پشکنین لە ژمارەی IBANدا هەڵەن."
 
+# TRANSLATORS: Tax number validation messages below were translated without a
+# native reviewer; please verify the wording.
+#: taxids.py
+msgid "Use only digits, spaces, dashes, dots or slashes in a tax number."
+msgstr "لە ژمارەی باجدا تەنها ڕەقەم، بۆشایی، هێڵی بەستەر، خاڵ یان هێڵی لار بەکاربهێنە."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must contain %(length)s digits."
+msgstr "ژمارەی باجی %(country)s دەبێت لە %(length)s ڕەقەم پێک بێت."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must start with %(prefix)s."
+msgstr "ژمارەی باجی %(country)s دەبێت بە %(prefix)s دەست پێ بکات."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must end with %(suffix)s."
+msgstr "ژمارەی باجی %(country)s دەبێت بە %(suffix)s کۆتایی بێت."
+
+#: taxids.py
+msgid "The tax number country must be SA, AE, BH, OM or EG."
+msgstr "کۆدی وڵات بۆ ژمارەی باج دەبێت SA، AE، BH، OM یان EG بێت."
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "تەنها ڕەقەمە لاتینی، عەرەبی-هیندی یان فارسییەکان و جیاکەرەوەکانی بەروار بەکاربهێنە."
 

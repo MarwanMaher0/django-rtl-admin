@@ -52,6 +52,12 @@ Public API::
         normalize_iban,
         parse_iban,
         validate_iban,
+        TaxIDField,
+        TaxIDInfo,
+        TaxIDValidator,
+        normalize_tax_id,
+        parse_tax_id,
+        validate_tax_id,
         ordinal_words,
         ordinal_short,
         ordinal_display,
@@ -130,6 +136,14 @@ from .phones import (
     normalize_phone,
     validate_phone,
 )
+from .taxids import (
+    TaxIDField,
+    TaxIDInfo,
+    TaxIDValidator,
+    normalize_tax_id,
+    parse_tax_id,
+    validate_tax_id,
+)
 from .truncate import truncate_text, truncated_display
 from .words import amount_to_arabic_words, number_to_arabic_words
 
@@ -188,6 +202,9 @@ __all__ = [
     "NationalIDInfo",
     "NationalIDValidator",
     "PhoneNumberField",
+    "TaxIDField",
+    "TaxIDInfo",
+    "TaxIDValidator",
     "WrongLayoutSearchMixin",
     "__version__",
     "amount_to_arabic_words",
@@ -225,6 +242,7 @@ __all__ = [
     "normalize_national_id",
     "normalize_numeric_input",
     "normalize_phone",
+    "normalize_tax_id",
     "number_to_arabic_words",
     "numbering_system",
     "ordinal_display",
@@ -233,6 +251,7 @@ __all__ = [
     "parse_hijri_date",
     "parse_iban",
     "parse_national_id",
+    "parse_tax_id",
     "rtl_settings",
     "strip_isolates",
     "swap_layout",
@@ -244,4 +263,5 @@ __all__ = [
     "validate_iban",
     "validate_national_id",
     "validate_phone",
+    "validate_tax_id",
 ]

@@ -483,6 +483,29 @@ msgstr "طول رقم الآيبان غير صحيح؛ الطول المتوقّ
 msgid "The IBAN check digits are incorrect."
 msgstr "رقما التحقق في رقم الآيبان غير صحيحين."
 
+#: taxids.py
+msgid "Use only digits, spaces, dashes, dots or slashes in a tax number."
+msgstr "استخدم الأرقام والمسافات والشرطات والنقاط والشرطات المائلة فقط في الرقم الضريبي."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must contain %(length)s digits."
+msgstr "يجب أن يكون عدد خانات الرقم الضريبي في %(country)s هو %(length)s."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must start with %(prefix)s."
+msgstr "يجب أن يبدأ الرقم الضريبي في %(country)s بـ%(prefix)s."
+
+#: taxids.py
+#, python-format
+msgid "A tax number for %(country)s must end with %(suffix)s."
+msgstr "يجب أن ينتهي الرقم الضريبي في %(country)s بـ%(suffix)s."
+
+#: taxids.py
+msgid "The tax number country must be SA, AE, BH, OM or EG."
+msgstr "يجب أن يكون رمز دولة الرقم الضريبي SA أو AE أو BH أو OM أو EG."
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "استخدم فقط الأرقام اللاتينية أو العربية الهندية أو الفارسية وفواصل التاريخ."
 

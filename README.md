@@ -530,6 +530,29 @@ renders its input with `dir="ltr"` and `autocomplete="off"`, and omits HTML
 Unicode LTR isolation (`U+2066`..`U+2069`). See
 [IBANs](https://marwanmaher0.github.io/django-rtl-admin/api/#ibans).
 
+### Accept tax numbers in local digits
+
+Use `TaxIDField` on an admin `ModelForm` and `TaxIDValidator` on a model
+`CharField` for Saudi (`SA`) and Emirati (`AE`) VAT numbers, Bahraini (`BH`)
+VAT account numbers, the digits of Omani (`OM`) VATINs, and Egyptian (`EG`)
+tax registration numbers.
+
+```python
+from django_rtl_admin import TaxIDField, parse_tax_id
+
+# Declare this on a form or ModelForm:
+tax_number = TaxIDField(country="EG")
+# Synthetic input with a leading zero:
+assert parse_tax_id("٠١٢ ٣٤٥ ٦٧٨", country="EG").compact == "012345678"
+```
+
+The field accepts Arabic-Indic and Persian digits, common separators, and
+bidi controls. It cleans to compact ASCII digits and has no HTML `maxlength`.
+Use `{{ value|tax_id_display:"EG" }}` to group and isolate the digits in a
+bilingual template. These are format checks, not registration checks. For
+published rules, including which part of an Oman VATIN to enter, see
+[Tax numbers](https://marwanmaher0.github.io/django-rtl-admin/api/#tax-numbers).
+
 ### Spell Arabic ordinals
 
 Python and Django have no Arabic ordinal words, so invoices, rankings, steps,
@@ -792,6 +815,7 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 | `phone_display` | `{{ customer.phone\|phone_display }}` | Group an E.164 phone number by country and wrap it in Unicode LTR isolation. |
 | `national_id_display` | `{{ value\|national_id_display:"AE" }}` | Display a national ID for `SA`, `EG`, or `AE` in left-to-right isolation. |
 | `iban_display` | `{{ beneficiary.iban\|iban_display }}` | Group a valid IBAN into four-character blocks inside Unicode LTR isolation (`U+2066`..`U+2069`). |
+| `tax_id_display` | `{{ taxpayer.tax_number\|tax_id_display:"EG" }}` | Group a valid tax number into three-digit blocks inside Unicode LTR isolation. |
 | `ordinal_ar` | `{{ n\|ordinal_ar }}`, `{{ n\|ordinal_ar:"f,indef" }}` | Arabic ordinal words (`الثالث`, `ثالثة`); the argument sets the gender (`m`, `f`) and definiteness (`def`, `indef`). |
 | `ordinal_short` | `{{ n\|ordinal_short }}` | Short ordinal of the active language: `3rd`, `الـ3`. |
 | `arabic_words` | `{{ count\|arabic_words:"feminine" }}` | Spell an integer in Arabic; the gender argument is optional. |
@@ -878,6 +902,12 @@ from django_rtl_admin import (
     IBANInfo,
     IBANValidator,
     format_iban_display,
+    TaxIDField,
+    TaxIDInfo,
+    TaxIDValidator,
+    normalize_tax_id,
+    parse_tax_id,
+    validate_tax_id,
     normalize_iban,
     parse_iban,
     validate_iban,

@@ -1073,6 +1073,93 @@ Store the compact uppercase string (`info.compact`), keeping the spaces and
         - IBANValidator
         - IBANField
 
+## Tax numbers { #tax-numbers }
+
+Use these helpers to accept locally typed tax numbers and store ASCII digits
+without separators. Leading zeroes are preserved. The checks cover **format
+only**: they do not show that a number was issued, is active, or belongs to a
+particular taxpayer.
+
+| Country | Supported format | Public specification |
+| --- | --- | --- |
+| Saudi Arabia (`SA`) | VAT number: 15 digits, starting and ending with `3`. | [ZATCA Electronic Invoice XML Implementation Standard, BR-KSA-40 and BR-KSA-44](https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_XML_Implementation_Standard_%20vF.pdf#page=56) |
+| United Arab Emirates (`AE`) | VAT TRN: 15 digits, starting with `1` and ending with `03`. This is not the rule for corporate tax TRNs. | [FTA UAE e-invoicing FAQ](https://tax.gov.ae/en/taxes/Vat/uae.einvoicing.aspx) and [PINT AE billing rule IBR-132-AE](https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae/trn-invoice/rule/ibr-132-ae/) |
+| Bahrain (`BH`) | VAT account number: 15 digits, with no documented fixed digits. | [NBR VAT FAQ §2.12](https://www.nbr.gov.bh/vat_faqs/2) |
+| Oman (`OM`) | VATIN numeric body: 10 digits, with no universally fixed digits. The full e-invoice form is `OM` followed by these digits. Enter **only the digits** here; VATINs containing `X` are outside this digits-only API. | [Tax Authority Fawtara FAQ §3.4](https://tms.taxoman.gov.om/portal/documents/d/taxportal/monthly-faq-s-2-pdf), [PINT OM rule IBR-003-OM](https://docs.peppol.eu/poac/om/pint-om/trn-invoice/rule/IBR-003-OM/), and the [Tax Authority rollout checker](https://tms.taxoman.gov.om/portal/potential-rollout-checking) |
+| Egypt (`EG`) | Tax registration number: 9 digits, with no documented fixed digits. | [ETA eInvoicing & eReceipt SDK, Main Calculations, rules 1–2](https://sdk.invoicing.eta.gov.eg/main-calculations/#validation-rules-and-calculations-for-all-the-elements-are-as-follows) |
+
+These published format rules do not identify a check digit or give its
+calculation for any supported number. The fixed digits above are not
+checksums. `TaxIDInfo.has_check_digit` is therefore `False` for these formats;
+that does not rule out internal checks by the issuing authorities.
+
+- `normalize_tax_id(value)` maps Arabic-Indic and Persian digits to ASCII,
+  removes whitespace, dashes, dots, slashes and bidi controls, and raises
+  `ValueError` for other characters or missing digits. It does not check length
+  or fixed digits.
+- `validate_tax_id(value, country=...)` returns `None` on success, and
+  `parse_tax_id(value, country=...)` returns a frozen `TaxIDInfo` with the
+  uppercase `country`, `compact` digits, `display` (space-separated groups of
+  three from the left), and `has_check_digit`.
+- Both take a case-insensitive country code. An unsupported code raises
+  `ValueError`. Invalid numbers raise Django's `ValidationError` with a
+  translated message naming the failed rule but not repeating the input.
+
+```python
+from django_rtl_admin import parse_tax_id
+
+# Synthetic number, not a registration lookup.
+info = parse_tax_id("٠١٢ ٣٤٥ ٦٧٨", country="EG")
+assert info.compact == "012345678"
+assert info.display == "012 345 678"
+```
+
+In an admin `ModelForm`, use `TaxIDField` to clean input before saving. The
+widget is left-to-right, requests a numeric keyboard, turns off autocomplete,
+and omits `maxlength` so that typing separators does not use up the digit
+limit. `TaxIDValidator` can be serialized in migrations and checks a model
+`CharField` when `full_clean()` is called, without rewriting it. Django's
+`save()` does not call `full_clean()` on its own.
+
+```python
+from django import forms
+from django.db import models
+
+from django_rtl_admin import TaxIDField, TaxIDValidator
+
+
+class Taxpayer(models.Model):
+    tax_number = models.CharField(max_length=9, validators=[TaxIDValidator(country="EG")])
+
+
+class TaxpayerForm(forms.ModelForm):
+    tax_number = TaxIDField(country="EG")
+
+    class Meta:
+        model = Taxpayer
+        fields = ("tax_number",)
+```
+
+For templates, use [`tax_id_display`](template-tags.md#tax_id_display) to group
+and isolate the digits inside RTL text. This changes the display, not the
+stored number, and does not mask digits.
+
+```django
+{% load rtl_admin %}
+{{ taxpayer.tax_number|tax_id_display:"EG" }}
+```
+
+::: django_rtl_admin.taxids
+    options:
+      show_root_heading: false
+      members:
+        - TaxIDInfo
+        - normalize_tax_id
+        - validate_tax_id
+        - parse_tax_id
+        - TaxIDField
+        - TaxIDValidator
+
 ## Arabic ordinals { #arabic-ordinals }
 
 Python and Django have no Arabic ordinal words, so invoice, ranking, step, and

@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Tax-number input and display for Saudi Arabia, the UAE, Bahrain, Oman and Egypt.**
+  `normalize_tax_id()`, `validate_tax_id()`, and `parse_tax_id()` accept Arabic-Indic
+  and Persian digits and check documented lengths and fixed digits, without
+  assuming an unpublished checksum. Oman support covers the numeric part of
+  the VATIN. `TaxIDField` cleans to ASCII digits without an HTML `maxlength`;
+  `TaxIDValidator` is migration-serializable. `|tax_id_display` groups valid
+  numbers in an LTR isolate and escapes invalid values without regrouping them.
+  Error messages are localized and never repeat the submitted number.
 - **Arab-region IBAN normalization, validation, parsing, form field, model
   validator, and display filter.** New `django_rtl_admin.ibans` module exporting
   `normalize_iban()`, `validate_iban()`, `parse_iban()`,

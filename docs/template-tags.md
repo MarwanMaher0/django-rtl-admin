@@ -11,7 +11,7 @@ Load the library in each Django template that uses it:
 {% load rtl_admin %}
 ```
 
-The library contains 27 filters and 10 tags. Examples below assume it is loaded
+The library contains 28 filters and 10 tags. Examples below assume it is loaded
 and that variables come from the template context. Number examples use numeric
 values or numeric strings; date/time examples use Python date, datetime, or time
 objects. See [Configuration](configuration.md) for shared defaults and the
@@ -350,6 +350,23 @@ wrapped in LTR isolation. Store the compact uppercase ASCII string, not this
 display text. See [IBANs](api.md#ibans) for `normalize_iban()`,
 `validate_iban()`, `parse_iban()`, `format_iban_display()`, `IBANValidator`, and
 `IBANField`.
+
+### `tax_id_display`
+
+Group a tax number in blocks of three digits, starting from the left. Unicode
+LTR isolation (`U+2066` … `U+2069`) keeps the groups in order in Arabic prose.
+Pass the issuing country when known; without it, the filter groups the number
+if it matches any supported format. The filter does not identify the country.
+
+```django
+{{ taxpayer.tax_number|tax_id_display:"EG" }}
+{{ taxpayer.tax_number|tax_id_display }}
+```
+
+For the synthetic input `٠١٢ ٣٤٥ ٦٧٨`, the isolated text is `012 345 678`.
+Invalid values are not normalized, regrouped, or isolated; they are always
+HTML-escaped, even if marked safe or used with autoescape off. `None` renders
+empty. See [Tax numbers](api.md#tax-numbers) for supported formats and form fields.
 
 ### `ordinal_ar`
 
