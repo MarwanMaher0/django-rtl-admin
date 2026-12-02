@@ -528,3 +528,25 @@ msgstr "يجب أن يكون التاريخ في %(limit)s (بالتقويم ا�
 #, python-format
 msgid "The date must be on or before %(limit)s (Gregorian)."
 msgstr "يجب أن يكون التاريخ في %(limit)s (بالتقويم الميلادي) أو قبله."
+
+# Choices of the Hijri date list filter. "Any date" and "Today" mirror
+# Django's own date filter in django/contrib/admin.
+#: hijri_filters.py
+msgid "Any date"
+msgstr "أي تاريخ"
+
+#: hijri_filters.py
+msgid "Today"
+msgstr "اليوم"
+
+#: hijri_filters.py
+msgid "This Hijri month"
+msgstr "الشهر الهجري الحالي"
+
+#: hijri_filters.py
+msgid "Last Hijri month"
+msgstr "الشهر الهجري الماضي"
+
+#: hijri_filters.py
+msgid "This Hijri year"
+msgstr "السنة الهجرية الحالية"

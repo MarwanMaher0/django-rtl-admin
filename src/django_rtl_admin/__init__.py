@@ -34,6 +34,8 @@ Public API::
         HijriDateWidget,
         parse_hijri_date,
         hijri_date_formfield,
+        HijriDateListFilter,
+        hijri_date_filter,
         normalize_phone,
         validate_phone,
         format_phone_display,
@@ -152,6 +154,7 @@ if TYPE_CHECKING:
     # checkers see the real objects rather than whatever ``__getattr__`` returns.
     from .actions import export_as_csv, make_csv_export_action
     from .filters import ArabicInitialListFilter, arabic_initial_filter
+    from .hijri_filters import HijriDateListFilter, hijri_date_filter
     from .keyboard import WrongLayoutSearchMixin, detect_wrong_layout, swap_layout
     from .mixins import BidiSafeAdminMixin
 
@@ -160,11 +163,13 @@ __version__ = "0.2.0"
 _LAZY = {
     "ArabicInitialListFilter": ".filters",
     "BidiSafeAdminMixin": ".mixins",
+    "HijriDateListFilter": ".hijri_filters",
     "WrongLayoutSearchMixin": ".keyboard",
     "detect_wrong_layout": ".keyboard",
     "swap_layout": ".keyboard",
     "arabic_initial_filter": ".filters",
     "export_as_csv": ".actions",
+    "hijri_date_filter": ".hijri_filters",
     "make_csv_export_action": ".actions",
 }
 
@@ -194,6 +199,7 @@ __all__ = [
     "BidiSafeAdminMixin",
     "HijriDate",
     "HijriDateField",
+    "HijriDateListFilter",
     "HijriDateWidget",
     "IBANField",
     "IBANInfo",
@@ -229,6 +235,7 @@ __all__ = [
     "format_timedelta",
     "from_hijri",
     "has_mixed_direction",
+    "hijri_date_filter",
     "hijri_date_formfield",
     "is_isolated",
     "is_rtl_language",

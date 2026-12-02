@@ -695,6 +695,145 @@ The helper delegates to `db_field.formfield(**kwargs)`, preserving the model's
 label, help text, and `blank` setting. It also works as a `formfield_callback`:
 other model field types keep their ordinary form fields.
 
+### Hijri date list filter { #hijri-date-list-filter }
+
+Django's `DateFieldListFilter` and `date_hierarchy` browse a changelist by
+Gregorian periods only. `HijriDateListFilter` offers Umm al-Qura periods for a
+`DateField` or a `DateTimeField`. The column keeps its Gregorian values, so
+there is no model change or migration.
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import HijriDateListFilter, hijri_date_filter
+
+from .models import Book
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    list_filter = [
+        ("published_on", HijriDateListFilter),
+        hijri_date_filter("created_at", title="Added", years=10),
+    ]
+```
+
+The sidebar lists these choices, in this order:
+
+| Choice | Rows shown | Link |
+| --- | --- | --- |
+| Any date | Every row; this clears the filter. | Neither parameter |
+| Today | Today's date in the current time zone. | `?published_on__hijri_year=today` |
+| This Hijri month | The Hijri month that contains today. | `?published_on__hijri_year=this-month` |
+| Last Hijri month | The month before it. In Muharram this is Dhu al-Hijjah of the previous year. | `?published_on__hijri_year=last-month` |
+| This Hijri year | The Hijri year that contains today, from 1 Muharram to the last day of Dhu al-Hijjah. | `?published_on__hijri_year=this-year` |
+| A Hijri year, such as `1445` | That year. Choosing it also lists its twelve months under it. | `?published_on__hijri_year=1445` |
+| A month of the chosen year, such as `Ramadan 1445` | That month. | `?published_on__hijri_year=1445&published_on__hijri_month=9` |
+
+**Relative and fixed choices.** *Today*, *This Hijri month*, *Last Hijri month*,
+and *This Hijri year* are relative. Their links hold a reserved word instead of
+numbers, and the filter resolves the word against today's date in the current
+time zone on every request. A bookmark of *This Hijri month* shows Ramadan when
+it is opened in Ramadan and Shawwal when it is opened a month later. A year or
+month entry is fixed: its link holds the numbers, so `Ramadan 1445` shows the
+same rows whenever it is opened. The marked choice is the one the URL names.
+*This Hijri month* and the entry of the current month are therefore two
+choices, even while they show the same rows, and a relative choice does not
+open the list of months.
+
+The years are the Hijri years that have at least one row, newest first. The
+list stops after five years; pass `years` to change that. An empty table lists
+no year. The year in the URL is always listed, even when it has no rows or
+lies beyond the cap, so the current selection and its months stay on screen.
+When today is outside the table's range, the four relative choices are left
+out and their reserved words are ignored.
+
+Finding the years takes one query. When the model declares an index that
+starts with the column (`db_index=True`, `unique=True`, or the first field of
+a `Meta.indexes` entry) and the admin's `get_queryset()` adds no condition,
+that query is one index lookup per year of the table, so its cost does not
+grow with the number of rows. Otherwise it reads the column once, as the year
+list of `date_hierarchy` does. Index the column if the table is large.
+
+`hijri_date_filter(field_name, *, title=None, years=None)` returns the
+`(field_name, filter class)` pair that `list_filter` accepts: put the result in
+the list as it is, not inside another tuple. `field_name` is a field name or a
+related path such as `order__paid_at`. `title` replaces the field's
+`verbose_name` as the sidebar heading. `years` must be a positive integer;
+anything else raises `ImproperlyConfigured`, as does a field that is not a
+`DateField` or `DateTimeField`. You can also subclass `HijriDateListFilter`
+and set `title` or `years` on the class.
+
+**Labels.** The five fixed labels are translated in every shipped catalog.
+Month names follow `format_hijri_date()`: Arabic for `ar`, Persian for `fa`,
+Urdu for `ur`, and an English transliteration otherwise. Years and facet
+counts use the digits of the active locale, or the `NUMERALS` override. As
+elsewhere in the package, `ar-eg` and `ar-sa` give `١٤٤٥`, while plain `ar`
+gives `1445` unless you set `NUMERALS` to `"arab"`.
+
+**Query string.** The filter reads two parameters, `<field>__hijri_year` and
+`<field>__hijri_month`. The year is four ASCII digits from 1343 to 1500, or
+one of the reserved words `today`, `this-month`, `last-month`, and
+`this-year`, written exactly like that. The month is a number from 1 to 12 in
+ASCII digits, and it only counts next to a numeric year. For a related path
+the whole path is the prefix: `order__paid_at__hijri_year`. Anything else is
+ignored: the page still loads, without an error message or a redirect. When a
+parameter is repeated, its last value is used.
+
+| Query string | Result |
+| --- | --- |
+| `?published_on__hijri_year=1445` | The year 1445. |
+| `?published_on__hijri_year=1445&published_on__hijri_month=9` | Ramadan 1445. |
+| `?published_on__hijri_year=1445&published_on__hijri_month=13` | The year 1445; the month is ignored. |
+| `?published_on__hijri_year=this-month&published_on__hijri_month=9` | The current Hijri month; a month next to a reserved word is ignored. |
+| `?published_on__hijri_year=1501` or `?published_on__hijri_year=abc` | No filter. |
+| `?published_on__hijri_month=9` | No filter: a month means nothing without a valid year. |
+
+The filter builds its links from the reserved words and validated numbers
+only. An ignored or repeated value never appears in its labels or links, and
+when two Hijri filters share a page, each one's links restate only the valid
+selection of the other. Links that Django builds itself, such as sorting,
+paging, and other filters, repeat the current query string as they do for any
+parameter.
+
+**Database query.** Each choice becomes a Gregorian half-open range
+`[start, end)`, computed with `to_hijri()` and `from_hijri()` only. The end of
+a month is the first day of the next one, so 29-day and 30-day months and the
+change of year need no special case:
+
+```python
+from datetime import date
+
+from django_rtl_admin import from_hijri
+
+# ?published_on__hijri_year=1445&published_on__hijri_month=9
+start, end = from_hijri(1445, 9, 1), from_hijri(1445, 10, 1)
+assert (start, end) == (date(2024, 3, 11), date(2024, 4, 10))
+# Book.objects.filter(published_on__gte=start, published_on__lt=end)
+```
+
+The comparison is made on the stored column, without `__date`, `__year`, or
+any database date function, so the database can use an index on that column.
+
+For a `DateTimeField`, the two bounds are midnights. With `USE_TZ=True` they
+are midnights in Django's current time zone, and *Today* is the current date
+in that zone. A book saved at 21:30 UTC on 10 March 2024 therefore falls in
+Ramadan 1445 when the current time zone is `Asia/Riyadh`, where it is already
+11 March, and in Sha'ban 1445 when it is `UTC`. With `USE_TZ=False` the bounds
+are naive datetimes. The Hijri day changes at midnight, as it does in
+`to_hijri()`, not at sunset.
+
+On Django 5.0 and later the filter supports
+[facet counts](https://docs.djangoproject.com/en/stable/ref/contrib/admin/filters/#facet-filters):
+with `show_facets` enabled, each choice shows how many rows it would return.
+
+::: django_rtl_admin.hijri_filters
+    options:
+      heading_level: 4
+      members:
+        - HijriDateListFilter
+        - hijri_date_filter
+
 ## CSV export
 
 `export_as_csv(modeladmin, request, queryset)` is a Django admin action that

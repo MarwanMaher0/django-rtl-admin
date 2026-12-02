@@ -171,6 +171,49 @@ class BookAdmin(admin.ModelAdmin):
 [مرجع حقول التاريخ الهجري](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#hijri-date-forms)
 لصيغ الإدخال وقواعد التحقق وطريقة تخصيص حقل واحد دون غيره.
 
+## تصفية قائمة السجلات بالشهر أو السنة الهجرية
+
+لا يعرف مرشّح التاريخ في Django ولا `date_hierarchy` إلا الفترات الميلادية.
+لتصفّح حقل `DateField` أو `DateTimeField` بفترات تقويم أم القرى، أضف
+`HijriDateListFilter` إلى `list_filter`:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import HijriDateListFilter, hijri_date_filter
+
+from .models import Book
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    list_filter = [
+        ("published_on", HijriDateListFilter),
+        hijri_date_filter("created_at", title="Added", years=10),
+    ]
+```
+
+يعرض الشريط الجانبي الخيارات: أي تاريخ، اليوم، الشهر الهجري الحالي، الشهر الهجري
+الماضي، السنة الهجرية الحالية، ثم أحدث السنوات الهجرية التي فيها صفوف (خمس سنوات
+افتراضيًا). وعند اختيار سنة تظهر شهورها الاثنا عشر، مثل `رمضان ١٤٤٥` بالعربية
+أو `Ramadan 1445` بالإنجليزية. تعيد `hijri_date_filter()` الزوج
+`(field, filter class)` بعنوان `title` خاص في الشريط الجانبي وحدّ `years` لعدد
+السنوات، فيوضع ناتجها في القائمة كما هو.
+
+يتحوّل كل خيار إلى نطاق ميلادي، مثل `published_on >= 2024-03-11`
+و`published_on < 2024-04-10` لرمضان ١٤٤٥؛ فتبقى القيم المخزّنة ميلادية، وتستطيع
+قاعدة البيانات استخدام فهرس العمود. ويُقارَن حقل `DateTimeField` بمنتصف الليل في
+المنطقة الزمنية الحالية عند ضبط `USE_TZ=True`.
+
+يحمل الرابط معاملين: `published_on__hijri_year` و`published_on__hijri_month`.
+يضع خيار السنة أو الشهر أرقامه فيهما، فيدلّ رابطه على الفترة نفسها دائمًا. أما
+الخيارات الأربعة التي تعتمد على تاريخ اليوم فتضع في معامل السنة كلمة محجوزة
+(`today` أو `this-month` أو `last-month` أو `this-year`) يتحدّد معناها في كل
+طلب: فرابط «الشهر الهجري الحالي» المحفوظ في المفضّلة يعرض الشهر الجاري دائمًا.
+وتُهمَل كل قيمة أخرى. راجع
+[مرجع مرشّح التاريخ الهجري](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#hijri-date-list-filter)
+للتسميات ومعاملات الرابط والمناطق الزمنية.
+
 ## الإعدادات
 
 تُضبط الحزمة عبر القاموس `RTL_ADMIN` في إعدادات Django، ويمكن تعطيل كل ميزة على حدة. راجع [مرجع الإعدادات الكامل](https://marwanmaher0.github.io/django-rtl-admin/ar/configuration/) لجميع الخيارات.

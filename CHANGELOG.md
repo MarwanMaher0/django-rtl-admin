@@ -8,6 +8,34 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Hijri date list filter for the changelist.** New
+  `django_rtl_admin.hijri_filters` module exporting `HijriDateListFilter` and
+  `hijri_date_filter(field_name, *, title=None, years=None)` from the package
+  root. Use `list_filter = [("created", HijriDateListFilter)]`, or put the
+  factory's result straight into `list_filter` to set the sidebar title and
+  the number of years. For a `DateField` or `DateTimeField` the sidebar offers
+  any date, today, this Hijri month, last Hijri month, this Hijri year, and the
+  newest Hijri years that have rows (five by default); a chosen year lists its
+  twelve months, named in Arabic, Persian, or Urdu for those languages and
+  transliterated otherwise. Year labels and facet counts use the active
+  locale's digits or the `NUMERALS` override. Each choice becomes a Gregorian
+  half-open range built with `to_hijri()` and `from_hijri()` and compared with
+  `>=` and `<` on the stored column, so an index on it can be used;
+  `DateTimeField` bounds are midnights in the current time zone when
+  `USE_TZ=True` and naive otherwise. The query string carries two parameters,
+  `<field>__hijri_year` and `<field>__hijri_month`. Year and month entries
+  link to their numbers and stay fixed. *Today*, *This Hijri month*, *Last
+  Hijri month*, and *This Hijri year* link to the reserved year values `today`,
+  `this-month`, `last-month`, and `this-year`, which are resolved on each
+  request, so a bookmark of one of them follows the calendar. A value that is
+  not a year in 1343–1500 AH, a reserved word, or a month in 1–12 is ignored
+  without an error, the last value of a repeated parameter wins, and neither
+  an ignored nor a repeated value appears in the filter's labels or links.
+  The year list takes one query: one index lookup per year of the table when
+  the model declares an index that starts with the column and the admin's
+  queryset is not narrowed, and a single pass over the column otherwise. The
+  five fixed labels are translated in all six shipped catalogs (`ar`, `ckb`,
+  `fa`, `he`, `ug`, `ur`).
 - **Tax-number input and display for Saudi Arabia, the UAE, Bahrain, Oman and Egypt.**
   `normalize_tax_id()`, `validate_tax_id()`, and `parse_tax_id()` accept Arabic-Indic
   and Persian digits and check documented lengths and fixed digits, without

@@ -85,6 +85,11 @@ EXPECTED_MSGIDS = {
     "This day does not exist in the selected Hijri month.",
     "The date must be on or after %(limit)s (Gregorian).",
     "The date must be on or before %(limit)s (Gregorian).",
+    "Any date",
+    "Today",
+    "This Hijri month",
+    "Last Hijri month",
+    "This Hijri year",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

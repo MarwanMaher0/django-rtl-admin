@@ -281,3 +281,27 @@ msgstr "چېسلا %(limit)s (مىلادىيە) ياكى ئۇنىڭدىن كېي
 #, python-format
 msgid "The date must be on or before %(limit)s (Gregorian)."
 msgstr "چېسلا %(limit)s (مىلادىيە) ياكى ئۇنىڭدىن بۇرۇن بولۇشى كېرەك."
+
+# Choices of the Hijri date list filter. "Any date" and "Today" mirror
+# Django's own date filter in django/contrib/admin.
+# TRANSLATORS: the three Hijri period labels were translated without a
+# native reviewer; please verify the wording.
+#: hijri_filters.py
+msgid "Any date"
+msgstr "خالىغان چېسلا"
+
+#: hijri_filters.py
+msgid "Today"
+msgstr "بۈگۈن"
+
+#: hijri_filters.py
+msgid "This Hijri month"
+msgstr "بۇ ھىجرىيە ئېيى"
+
+#: hijri_filters.py
+msgid "Last Hijri month"
+msgstr "ئۆتكەن ھىجرىيە ئېيى"
+
+#: hijri_filters.py
+msgid "This Hijri year"
+msgstr "بۇ ھىجرىيە يىلى"

@@ -436,6 +436,49 @@ Outside a form, `parse_hijri_date()` accepts the same year-first text in Latin,
 Arabic-Indic, or Persian digits. See the [Hijri form API](https://marwanmaher0.github.io/django-rtl-admin/api/#hijri-date-forms)
 for input formats, validation, and applying the helper to just one model field.
 
+### Filter a changelist by Hijri month or year
+
+Django's date filter and `date_hierarchy` only know Gregorian periods. To
+browse a `DateField` or `DateTimeField` by Umm al-Qura periods, add
+`HijriDateListFilter` to `list_filter`:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import HijriDateListFilter, hijri_date_filter
+
+from .models import Book
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    list_filter = [
+        ("published_on", HijriDateListFilter),
+        hijri_date_filter("created_at", title="Added", years=10),
+    ]
+```
+
+The sidebar offers any date, today, this Hijri month, last Hijri month, this
+Hijri year, and the newest Hijri years that have rows (five by default).
+Choosing a year lists its twelve months, such as `رمضان ١٤٤٥` in Arabic or
+`Ramadan 1445` in English. `hijri_date_filter()` returns the
+`(field, filter class)` pair with its own sidebar `title` and `years` cap, so
+it goes into the list as it is.
+
+Each choice is turned into a Gregorian range, `published_on >= 2024-03-11` and
+`published_on < 2024-04-10` for Ramadan 1445, so the stored values stay
+Gregorian and the database can use the column's index. A `DateTimeField` is
+compared with midnights in the current time zone when `USE_TZ=True`.
+
+The URL carries two parameters, `published_on__hijri_year` and
+`published_on__hijri_month`. A year or month entry puts its numbers there, so
+its link always means the same period. The four choices that depend on today
+put a reserved word in the year instead (`today`, `this-month`, `last-month`,
+or `this-year`), which is resolved on each request: a bookmark of *This Hijri
+month* keeps showing the current month. Any other value is ignored. See the
+[Hijri date list filter API](https://marwanmaher0.github.io/django-rtl-admin/api/#hijri-date-list-filter)
+for the labels, the query parameters, and time zones.
+
 ### Normalize and validate regional phone numbers
 
 Admin users in Gulf countries, Egypt, and Jordan regularly type phone numbers
@@ -887,6 +930,8 @@ from django_rtl_admin import (
     HijriDateWidget,
     hijri_date_formfield,
     parse_hijri_date,
+    HijriDateListFilter,
+    hijri_date_filter,
     normalize_phone,
     validate_phone,
     format_phone_display,
