@@ -108,6 +108,7 @@ include = [
     "/render.yaml",
     "/noxfile.py",
     "/README.md",
+    "/README.ar.md",
     "/LICENSE",
     "/CHANGELOG.md",
     "/CONTRIBUTING.md",
