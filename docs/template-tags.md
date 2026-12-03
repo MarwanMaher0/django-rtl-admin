@@ -11,7 +11,7 @@ Load the library in each Django template that uses it:
 {% load rtl_admin %}
 ```
 
-The library contains 28 filters and 10 tags. Examples below assume it is loaded
+The library contains 29 filters and 10 tags. Examples below assume it is loaded
 and that variables come from the template context. Number examples use numeric
 values or numeric strings; date/time examples use Python date, datetime, or time
 objects. See [Configuration](configuration.md) for shared defaults and the
@@ -456,6 +456,21 @@ These render `ريالان اثنان وخمس هللات فقط` and `أحد ع
 Invalid amounts or unknown currencies render empty. See the
 [Python API](api.md#arabic-words) for supported currencies, rounding, and
 how to customize the wording.
+
+### `romanize`
+
+Transliterate Arabic personal names or text to Latin script. The optional
+argument selects the scheme: `"icao"` (default, ICAO Doc 9303 MRZ table) or
+`"simple"` (readable mixed-case UI form):
+
+```django
+{{ person.name_ar|romanize }}
+{{ person.name_ar|romanize:"simple" }}
+```
+
+`None` and empty strings render empty; unknown schemes return the original text
+unchanged. Non-Arabic text passes through and Arabic-Indic digits become ASCII.
+See [Arabic name romanization](romanize.md) for the full letter tables and rules.
 
 ## Direction and asset tags
 

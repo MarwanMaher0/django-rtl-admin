@@ -1,18 +1,18 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 and W001 through W008 for invalid configuration choices and types, app ordering, unknown keys, the missing set_language endpoint, LocaleMiddleware presence and order, switcher codes missing from LANGUAGES, and RTL languages absent from LANGUAGES_BIDI.
+description: Diagnose rtl_admin.E001, E002, and W001 through W008 for invalid configuration choices and types, invalid ModelAdmin.romanized_fields, app ordering, unknown keys, the missing set_language endpoint, LocaleMiddleware presence and order, switcher codes missing from LANGUAGES, and RTL languages absent from LANGUAGES_BIDI.
 ---
 
 # System checks
 
-The app registers six Django check functions that can emit one error ID and
+The app registers seven Django check functions that can emit two error IDs and
 eight warning IDs. Run them as part of your project's normal checks:
 
 ```sh
 python manage.py check
 ```
 
-E001 is a Django `Error`; W001 through W008 are Django `Warning` objects. Their
+E001 and E002 are Django `Error` objects; W001 through W008 are Django `Warning` objects. Their
 exact prefix is `rtl_admin`, not `django_rtl_admin`. Registration occurs when
 `django_rtl_admin.apps.RTLAdminConfig.ready()` imports the checks module.
 
@@ -23,6 +23,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | ID | Condition | Primary fix |
 | --- | --- | --- |
 | `rtl_admin.E001` | A choice setting has an unsupported value. | Use one of the accepted choices for the reported option. |
+| `rtl_admin.E002` | A `ModelAdmin` declares an unknown, non-concrete, or malformed `romanized_fields` entry, or an unsupported `romanize_scheme`. | Set `romanized_fields` to a sequence of concrete model field names and `romanize_scheme` to `"icao"` or `"simple"`. |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -46,6 +47,35 @@ table:
 Correct the reported value or omit the option to use its default. The check
 reports invalid choices before runtime access; accessing an invalid choice at
 runtime still raises `ImproperlyConfigured`.
+
+## `rtl_admin.E002`: invalid `romanized_fields`
+
+`check_romanized_fields` inspects every registered `ModelAdmin` using
+`RomanizedNameMixin` (or defining `romanized_fields` or `romanize_scheme`) and
+emits an E002 error when:
+
+- `romanize_scheme` is not `"icao"` or `"simple"`.
+- `romanized_fields` is not a sequence of field names (for example, a bare
+  string instead of a tuple or list).
+- An entry is not a string.
+- A field name does not exist on the registered model.
+- A field name refers to a non-concrete relation (such as a reverse foreign
+  key).
+
+Fix the field name or scheme on the `ModelAdmin`:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import RomanizedNameMixin
+
+
+class PersonAdmin(RomanizedNameMixin, admin.ModelAdmin):
+    romanized_fields = ("name_ar",)
+    romanize_scheme = "icao"
+```
+
+See [Arabic name romanization](romanize.md) for `RomanizedNameMixin` usage.
 
 ## `rtl_admin.W001`: app order
 
@@ -236,7 +266,7 @@ RTL_ADMIN = {
 ```
 
 This skips W003, W004, W007, and W008 and suppresses the form and its script. E001,
-W001, W002, W005, and W006 still run. W003 and W004 can occur together, and they
+E002, W001, W002, W005, and W006 still run. W003 and W004 can occur together, and they
 still run with only one configured language even though the form hides in that
 case.
 

@@ -8,6 +8,26 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Arabic personal name romanization.** New pure-Python
+  `django_rtl_admin.romanize` module exporting `romanize_arabic(text, *, scheme="icao")`
+  and `RomanizedNameMixin` from the package root. Arabic presentation forms
+  (`U+FB50`–`U+FDFF` and `U+FE70`–`U+FEFC`, including `U+FDF2` and lam-alef
+  ligatures `U+FEF5`–`U+FEFC`) are folded to base Arabic letters before
+  transliteration without applying NFKC to non-Arabic text. `"icao"` (default)
+  implements the ICAO Doc 9303 Part 3 (8th edition) Standard Arabic MRZ table
+  (uppercase `A`–`Z` with `X`-escapes, final `ة` → `XAH` / non-final `XTA`,
+  alef forms and hamza carriers, alef maqsura `XAY`, shadda doubling with
+  `اللّه` non-tripling, no sun-letter assimilation, and
+  tashkeel/tanween/tatweel removal); `"simple"` provides a readable mixed-case
+  UI form that uses written fatha/damma/kasra (`a`/`u`/`i`) without guessing
+  unwritten vowels, renders medial hamza as `'`, and hyphenates `al-` with
+  sun-letter assimilation. Non-Arabic text passes through unchanged and
+  Arabic-Indic / Persian digits become ASCII. Adds the `|romanize` template
+  filter to `rtl_admin`, `RomanizedNameMixin` using real column functions and
+  class methods to append read-only `'<field> (Latin)'` columns for
+  `romanized_fields` in `list_display` and `readonly_fields`, and Django system
+  check `rtl_admin.E002` rejecting unknown or invalid `romanized_fields`
+  entries and unsupported `romanize_scheme` values.
 - **Hijri date list filter for the changelist.** New
   `django_rtl_admin.hijri_filters` module exporting `HijriDateListFilter` and
   `hijri_date_filter(field_name, *, title=None, years=None)` from the package

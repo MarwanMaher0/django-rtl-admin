@@ -16,6 +16,7 @@ TRANSLATED = (
     "configuration",
     "template-tags",
     "admin-mixin",
+    "romanize",
     "api",
     "system-checks",
     "translations",

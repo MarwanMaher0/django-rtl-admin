@@ -24,6 +24,7 @@ from django.utils.translation import gettext as _
 from .. import bidi as bidi_module
 from .. import calendar as calendar_module
 from .. import formatting, ibans, ordinals, phones, taxids, words
+from .. import romanize as romanize_module
 from ..conf import rtl_settings
 from ..nationalid import national_id_display
 from ..truncate import truncate_text
@@ -454,6 +455,29 @@ def amount_in_words(value: Any, currency: str = "SAR") -> str:
         return words.amount_to_arabic_words(value, currency)
     except ValueError:
         return ""
+
+
+# ---------------------------------------------------------------------------
+# Arabic romanization
+# ---------------------------------------------------------------------------
+
+
+@register.filter(name="romanize")
+def romanize(value: Any, scheme: str = "icao") -> str:
+    """Transliterate Arabic text to Latin: ``{{ person.name_ar|romanize }}``.
+
+    Pass ``"icao"`` (default, ICAO Doc 9303 MRZ table) or ``"simple"``
+    (readable mixed-case UI form).  Unknown schemes return the original
+    string unchanged.
+    """
+    if value is None or value == "":
+        return ""
+    selected = scheme if isinstance(scheme, str) and scheme else "icao"
+    text = str(value)
+    try:
+        return romanize_module.romanize_arabic(text, scheme=cast(romanize_module.Scheme, selected))
+    except ValueError:
+        return text
 
 
 # ---------------------------------------------------------------------------

@@ -12,6 +12,7 @@ from django.utils.functional import Promise
 
 from .calendar import is_valid_first_day_of_week, is_valid_weekend_days
 from .conf import CHOICES, SETTINGS_KEY, rtl_settings
+from .romanize import check_romanized_admin
 
 if TYPE_CHECKING:
     from django.apps import AppConfig
@@ -286,4 +287,23 @@ def check_language_switcher(
                     id="rtl_admin.W008",
                 )
             )
+    return issues
+
+
+@register()
+def check_romanized_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Reject unknown or invalid field names in ``ModelAdmin.romanized_fields``."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    issues: list[CheckMessage] = []
+    for site in list(all_sites):
+        for model, model_admin in site._registry.items():
+            if app_configs is not None and model._meta.app_config not in app_configs:
+                continue
+            issues.extend(check_romanized_admin(model_admin))
     return issues

@@ -1521,3 +1521,35 @@ styles).
         - get_first_day_of_week
         - get_weekend_days
         - calendar_week_config
+
+## Arabic name romanization { #arabic-name-romanization }
+
+`romanize_arabic(text, *, scheme="icao")` transliterates Arabic personal names
+and phrases to Latin script with zero runtime dependencies. `"icao"` (default)
+implements the ICAO Doc 9303 Part 3 MRZ table (uppercase `A`–`Z` with
+`X`-escapes, final `ة` → `XAH` / non-final `XTA`, shadda doubling, no
+sun-letter assimilation); `"simple"` produces a readable mixed-case ASCII form
+with hyphenated `al-` and sun-letter assimilation. Non-Arabic text passes
+through unchanged and Arabic-Indic digits become ASCII.
+
+```python
+from django_rtl_admin import RomanizedNameMixin, romanize_arabic
+
+assert romanize_arabic("فاطمة الزهراء") == "FAXTTMXAH ALZHRAXE"
+assert romanize_arabic("فاطمة الزهراء", scheme="simple") == "Fatma az-Zhra"
+assert romanize_arabic("عبد الرحمن", scheme="simple") == "Abd ar-Rhmn"
+```
+
+See [Arabic name romanization](romanize.md) for the complete letter tables,
+the `|romanize` template filter, `RomanizedNameMixin`, and the
+`rtl_admin.E002` system check.
+
+::: django_rtl_admin.romanize
+    options:
+      heading_level: 3
+      members:
+        - ICAO_TABLE
+        - SUN_LETTERS
+        - romanize_arabic
+        - RomanizedNameMixin
+        - check_romanized_admin

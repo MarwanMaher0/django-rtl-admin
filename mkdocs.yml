@@ -42,6 +42,7 @@ nav:
       - Configuration: configuration.md
       - Template tags and filters: template-tags.md
       - BidiSafeAdminMixin: admin-mixin.md
+      - Arabic name romanization: romanize.md
       - System checks: system-checks.md
       - Python API: api.md
   - Stock admin RTL defects: rtl-defects.md
@@ -79,6 +80,7 @@ plugins:
             Configuration: الإعدادات
             Template tags and filters: وسوم القوالب ومرشحاتها
             BidiSafeAdminMixin: المزيج BidiSafeAdminMixin
+            Arabic name romanization: رومنة الأسماء العربية
             System checks: فحوصات النظام
             Python API: واجهة Python البرمجية
             Stock admin RTL defects: عيوب RTL في لوحة الإدارة الافتراضية

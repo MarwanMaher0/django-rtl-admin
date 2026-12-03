@@ -1501,3 +1501,35 @@ RTL_ADMIN = {
         - get_first_day_of_week
         - get_weekend_days
         - calendar_week_config
+
+## رومنة الأسماء العربية { #arabic-name-romanization }
+
+تنقحر الدالة `romanize_arabic(text, *, scheme="icao")` الأسماء الشخصية
+والعبارات العربية إلى الحروف اللاتينية دون أي اعتماديات خارجية. ينفّذ النظام
+الافتراضي `"icao"` جدول ICAO Doc 9303 Part 3 لجوازات السفر (أحرف `A`–`Z` كبيرة
+مع بادئات `X`، والتاء المربوطة `XAH` في آخر الكلمة و`XTA` في غير ذلك، ومضاعفة
+الحرف المشدّد، دون إدغام شمسي)؛ بينما ينتج النظام `"simple"` صيغة ASCII مختلطة
+مقروءة مع أداة التعريف `al-` وإدغام الحروف الشمسية. وتمرّ النصوص غير العربية
+كما هي بينما تتحول الأرقام العربية الهندية إلى ASCII.
+
+```python
+from django_rtl_admin import RomanizedNameMixin, romanize_arabic
+
+assert romanize_arabic("فاطمة الزهراء") == "FAXTTMXAH ALZHRAXE"
+assert romanize_arabic("فاطمة الزهراء", scheme="simple") == "Fatma az-Zhra"
+assert romanize_arabic("عبد الرحمن", scheme="simple") == "Abd ar-Rhmn"
+```
+
+راجع [رومنة الأسماء العربية](romanize.md) للاطّلاع على جداول الحروف الكاملة،
+ومرشح القوالب `|romanize`، والمزيج `RomanizedNameMixin`، وفحص النظام
+`rtl_admin.E002`.
+
+::: django_rtl_admin.romanize
+    options:
+      heading_level: 3
+      members:
+        - ICAO_TABLE
+        - SUN_LETTERS
+        - romanize_arabic
+        - RomanizedNameMixin
+        - check_romanized_admin

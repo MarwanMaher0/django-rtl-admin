@@ -1,18 +1,18 @@
 ---
 title: فحوصات النظام | django-rtl-admin
-description: شخّص rtl_admin.E001 وW001 إلى W008 لخيارات الإعدادات وأنواعها غير الصالحة، وترتيب التطبيقات، والمفاتيح غير المعروفة، وغياب نقطة نهاية set_language، ووجود LocaleMiddleware وترتيبها، ورموز لغات المبدّل الغائبة عن LANGUAGES، ولغات RTL الغائبة عن LANGUAGES_BIDI.
+description: شخّص rtl_admin.E001 وE002 وW001 إلى W008 لخيارات الإعدادات وأنواعها غير الصالحة، وقيم ModelAdmin.romanized_fields غير الصالحة، وترتيب التطبيقات، والمفاتيح غير المعروفة، وغياب نقطة نهاية set_language، ووجود LocaleMiddleware وترتيبها، ورموز لغات المبدّل الغائبة عن LANGUAGES، ولغات RTL الغائبة عن LANGUAGES_BIDI.
 ---
 
 # فحوصات النظام { #system-checks }
 
-يسجّل التطبيق ست دوال فحص في Django يمكنها إصدار معرّف خطأ واحد وثمانية معرّفات
+يسجّل التطبيق سبع دوال فحص في Django يمكنها إصدار معرّفَي خطأ وثمانية معرّفات
 تحذير. شغّلها ضمن الفحوصات المعتادة لمشروعك:
 
 ```sh
 python manage.py check
 ```
 
-يمثّل E001 كائن `Error` في Django؛ وتمثّل W001 إلى W008 كائنات `Warning` في Django.
+يمثّل E001 وE002 كائنَي `Error` في Django؛ وتمثّل W001 إلى W008 كائنات `Warning` في Django.
 بادئتها الدقيقة هي `rtl_admin`، لا `django_rtl_admin`. يحدث التسجيل عندما تستورد
 `django_rtl_admin.apps.RTLAdminConfig.ready()` وحدة الفحوصات.
 
@@ -23,6 +23,7 @@ python manage.py check
 | المعرّف | الشرط | الإصلاح الأساسي |
 | --- | --- | --- |
 | `rtl_admin.E001` | قيمة غير مدعومة لإعداد ذي خيارات محددة. | استخدم أحد الخيارات المقبولة للإعداد الذي أُبلغ عنه. |
+| `rtl_admin.E002` | يحدّد `ModelAdmin` مدخلًا غير معروف أو غير مادي أو غير صالح في `romanized_fields`، أو قيمة غير مدعومة في `romanize_scheme`. | اضبط `romanized_fields` على تسلسل من أسماء حقول النموذج المادية واضبط `romanize_scheme` على `"icao"` أو `"simple"`. |
 | `rtl_admin.W001` | تطبيق لوحة إدارة RTL مُدرج بعد تطبيق الإدارة المرفق مع Django. | ضع `django_rtl_admin` قبل `django.contrib.admin`. |
 | `rtl_admin.W002` | يحتوي `RTL_ADMIN` على مفاتيح غير مدعومة. | صحّح المفاتيح التي أُبلغ عنها أو احذفها. |
 | `rtl_admin.W003` | المبدّل مفعّل ولا يمكن توليد عنوان `set_language`. | أضف مسار نقطة نهاية اللغة في Django أو عطّل المبدّل. |
@@ -45,6 +46,34 @@ python manage.py check
 صحّح القيمة التي أُبلغ عنها أو احذف الخيار لاستخدام قيمته الافتراضية. يُبلّغ
 الفحص الخيارات غير الصالحة قبل الوصول إليها أثناء التشغيل؛ ويظل الوصول إلى خيار
 غير صالح أثناء التشغيل يثير `ImproperlyConfigured`.
+
+## `rtl_admin.E002`: قيمة غير صالحة في `romanized_fields` { #rtl_admine002-invalid-romanized_fields }
+
+يفحص `check_romanized_fields` كل `ModelAdmin` مسجَّل يستخدم
+`RomanizedNameMixin` (أو يعرّف `romanized_fields` أو `romanize_scheme`) ويصدر
+خطأ E002 في الحالات الآتية:
+
+- لم تكن قيمة `romanize_scheme` إحدى القيمتَين `"icao"` أو `"simple"`.
+- لم تكن `romanized_fields` تسلسلًا من أسماء الحقول (مثل سلسلة نصية مفردة بدلًا
+  من صف أو قائمة).
+- احتوت على مدخل ليس سلسلة نصية.
+- لم يكن اسم الحقل موجودًا في النموذج المسجَّل.
+- أشار اسم الحقل إلى علاقة غير مادية (مثل علاقة مفتاح أجنبي عكسية).
+
+صحّح اسم الحقل أو نظام الرومنة في `ModelAdmin`:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import RomanizedNameMixin
+
+
+class PersonAdmin(RomanizedNameMixin, admin.ModelAdmin):
+    romanized_fields = ("name_ar",)
+    romanize_scheme = "icao"
+```
+
+راجع [رومنة الأسماء العربية](romanize.md) لمعرفة طريقة استخدام `RomanizedNameMixin`.
 
 ## `rtl_admin.W001`: ترتيب التطبيقات { #rtl_adminw001-app-order }
 
@@ -231,7 +260,7 @@ RTL_ADMIN = {
 }
 ```
 
-يتجاوز هذا W003 وW004 وW007 وW008 ويمنع ظهور النموذج وسكربته. تظل E001 وW001 وW002
+يتجاوز هذا W003 وW004 وW007 وW008 ويمنع ظهور النموذج وسكربته. تظل E001 وE002 وW001 وW002
 وW005 وW006 تعمل. يمكن أن يحدث W003 وW004 معًا، ويظلان يعملان حتى عند ضبط لغة
 واحدة فقط، رغم أن النموذج يختفي في تلك الحالة.
 

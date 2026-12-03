@@ -5,8 +5,10 @@ Public API::
     from django_rtl_admin import (
         ArabicInitialListFilter,
         BidiSafeAdminMixin,
+        RomanizedNameMixin,
         WrongLayoutSearchMixin,
         detect_wrong_layout,
+        romanize_arabic,
         swap_layout,
         arabic_initial_filter,
         arabic_search_regex,
@@ -138,6 +140,7 @@ from .phones import (
     normalize_phone,
     validate_phone,
 )
+from .romanize import romanize_arabic
 from .taxids import (
     TaxIDField,
     TaxIDInfo,
@@ -157,6 +160,7 @@ if TYPE_CHECKING:
     from .hijri_filters import HijriDateListFilter, hijri_date_filter
     from .keyboard import WrongLayoutSearchMixin, detect_wrong_layout, swap_layout
     from .mixins import BidiSafeAdminMixin
+    from .romanize import RomanizedNameMixin
 
 __version__ = "0.2.0"
 
@@ -164,6 +168,7 @@ _LAZY = {
     "ArabicInitialListFilter": ".filters",
     "BidiSafeAdminMixin": ".mixins",
     "HijriDateListFilter": ".hijri_filters",
+    "RomanizedNameMixin": ".romanize",
     "WrongLayoutSearchMixin": ".keyboard",
     "detect_wrong_layout": ".keyboard",
     "swap_layout": ".keyboard",
@@ -208,6 +213,7 @@ __all__ = [
     "NationalIDInfo",
     "NationalIDValidator",
     "PhoneNumberField",
+    "RomanizedNameMixin",
     "TaxIDField",
     "TaxIDInfo",
     "TaxIDValidator",
@@ -259,6 +265,7 @@ __all__ = [
     "parse_iban",
     "parse_national_id",
     "parse_tax_id",
+    "romanize_arabic",
     "rtl_settings",
     "strip_isolates",
     "swap_layout",

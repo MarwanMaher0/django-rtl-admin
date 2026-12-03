@@ -440,3 +440,36 @@ RTL_ADMIN = {
 
 مرّر `"WEEKEND_DAYS": []` لإلغاء تظليل أيام العطلة. راجع
 [بداية الأسبوع وعطلة نهاية الأسبوع في التقويم](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#calendar-week).
+
+## رومنة الأسماء الشخصية العربية
+
+نقحِر الأسماء الشخصية العربية إلى الحروف اللاتينية دون أي اعتماديات خارجية
+باستخدام الدالة `romanize_arabic()` ومرشّح القوالب `|romanize` ومزيج لوحة
+الإدارة `RomanizedNameMixin`:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import BidiSafeAdminMixin, RomanizedNameMixin, romanize_arabic
+
+assert romanize_arabic("فاطمة الزهراء") == "FAXTTMXAH ALZHRAXE"
+assert romanize_arabic("فاطمة الزهراء", scheme="simple") == "Fatma az-Zhra"
+assert romanize_arabic("عبد الرحمن", scheme="simple") == "Abd ar-Rhmn"
+
+
+class PersonAdmin(RomanizedNameMixin, BidiSafeAdminMixin, admin.ModelAdmin):
+    list_display = ("name_ar",)
+    romanized_fields = ("name_ar",)
+    romanize_scheme = "simple"  # defaults to "icao"
+```
+
+ينفّذ النظام `"icao"` (الافتراضي) جدول ICAO Doc 9303 Part 3 القياسي لجوازات
+السفر (أحرف `A`–`Z` كبيرة مع بادئات `X`، والتاء المربوطة `XAH` في آخر الكلمة
+و`XTA` في غير ذلك، ومضاعفة الحرف المشدّد، دون إدغام شمسي)؛ بينما ينتج النظام
+`"simple"` صيغة لاتينية مقروءة لواجهة المستخدم مع أداة التعريف `al-` وإدغام
+الحروف الشمسية. تمرّ النصوص غير العربية كما هي وتتحوّل الأرقام العربية الهندية
+إلى ASCII. وفي القوالب استخدم `{{ person.name_ar|romanize }}` أو
+`{{ person.name_ar|romanize:"simple" }}`. ويضيف المزيج `RomanizedNameMixin`
+عمودًا محسوبًا للقراءة فقط بعنوان `<field> (Latin)` في قائمة السجلات ونموذج
+التعديل، مع التحقق من صحة أسماء الحقول عبر فحص النظام `rtl_admin.E002`. راجع
+[رومنة الأسماء العربية](https://marwanmaher0.github.io/django-rtl-admin/ar/romanize/).

@@ -666,6 +666,38 @@ RTL_ADMIN = {
 Pass `"WEEKEND_DAYS": []` to disable weekend shading. See
 [Calendar week and weekend defaults](https://marwanmaher0.github.io/django-rtl-admin/api/#calendar-week).
 
+### Arabic personal name romanization
+
+Transliterate Arabic names to Latin script with zero runtime dependencies using
+`romanize_arabic()`, the `|romanize` template filter, and `RomanizedNameMixin`:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import BidiSafeAdminMixin, RomanizedNameMixin, romanize_arabic
+
+assert romanize_arabic("فاطمة الزهراء") == "FAXTTMXAH ALZHRAXE"
+assert romanize_arabic("فاطمة الزهراء", scheme="simple") == "Fatma az-Zhra"
+assert romanize_arabic("عبد الرحمن", scheme="simple") == "Abd ar-Rhmn"
+
+
+class PersonAdmin(RomanizedNameMixin, BidiSafeAdminMixin, admin.ModelAdmin):
+    list_display = ("name_ar",)
+    romanized_fields = ("name_ar",)
+    romanize_scheme = "simple"  # defaults to "icao"
+```
+
+`"icao"` (default) implements the ICAO Doc 9303 Part 3 MRZ Arabic table
+(uppercase `A`–`Z` with `X`-escapes, final `ة` → `XAH` / non-final `XTA`,
+shadda doubling, and no sun-letter assimilation); `"simple"` produces a
+readable mixed-case UI form with hyphenated `al-` and sun-letter assimilation.
+Non-Arabic text passes through unchanged and Arabic-Indic digits become ASCII.
+In templates, use `{{ person.name_ar|romanize }}` or
+`{{ person.name_ar|romanize:"simple" }}`. `RomanizedNameMixin` adds a read-only
+`<field> (Latin)` column to `list_display` and `readonly_fields`, validated at
+startup by system check `rtl_admin.E002`. See
+[Arabic name romanization](https://marwanmaher0.github.io/django-rtl-admin/romanize/).
+
 ---
 
 ## What you get
@@ -959,6 +991,8 @@ from django_rtl_admin import (
     ordinal_words,
     ordinal_short,
     ordinal_display,
+    romanize_arabic,
+    RomanizedNameMixin,
     export_as_csv,
     make_csv_export_action,
     truncate_text,
@@ -987,6 +1021,7 @@ from django_rtl_admin import (
 | ID | Meaning |
 | --- | --- |
 | `rtl_admin.E001` | A choice setting (`ISOLATION_DIRECTION`, `NUMERALS` or `LANGUAGE_SWITCHER_LABELS`) has an unsupported value. |
+| `rtl_admin.E002` | A `ModelAdmin` declares an unknown, non-concrete, or malformed `romanized_fields` entry. |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |
