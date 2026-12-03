@@ -25,6 +25,7 @@
 - [Template tags and filters](https://marwanmaher0.github.io/django-rtl-admin/template-tags/): bidi, formatting, direction, assets, and language helpers.
 - [BidiSafeAdminMixin](https://marwanmaher0.github.io/django-rtl-admin/admin-mixin/): changelist and read-only field isolation, sorting, exclusions, and security behavior.
 - [Python API](https://marwanmaher0.github.io/django-rtl-admin/api/): bidi and locale-formatting functions.
+- [Postal addresses](https://marwanmaher0.github.io/django-rtl-admin/address/): national address line orders for nine Arab countries, the Saudi short address, postal-code validation, and the address_lines filter.
 - [Stock admin RTL defects](https://marwanmaher0.github.io/django-rtl-admin/rtl-defects/): source-level before/after details and limitations.
 - [System checks](https://marwanmaher0.github.io/django-rtl-admin/system-checks/): rtl_admin.E001 and W001 through W008.
 - [Translations](https://marwanmaher0.github.io/django-rtl-admin/translations/): shipped locales and contribution workflow.

@@ -1533,3 +1533,36 @@ assert romanize_arabic("عبد الرحمن", scheme="simple") == "Abd ar-Rhmn"
         - romanize_arabic
         - RomanizedNameMixin
         - check_romanized_admin
+
+## العناوين البريدية { #postal-addresses }
+
+توفّر `django_rtl_admin.address` دعم تخزين وطباعة العناوين البريدية في تسع دول
+عربية: تعيد `format_address(address, *, country, language=None)` أسطر عرض
+بالترتيب الوطني الموثّق للدول `SA` و`AE` و`EG` و`JO` و`KW` و`QA` و`BH` و`OM`
+و`MA`، مع تراجع عام موثّق لأي رمز آخر. التسميات بالعربية أو الإنجليزية بحسب
+اختيار `language` أو اللغة النشطة، ويمرّ كل سطر عبر `isolate_runs` للعزل
+ثنائي الاتجاه.
+
+| العملية | النتيجة | متى تستخدمها |
+| --- | --- | --- |
+| `format_address()` | قائمة أسطر عرض نصية عادية بمحارف عزل Unicode. | طباعة عنوان أو عرضه بالترتيب الوطني لأسطر الدولة. |
+| `parse_saudi_short_address()` | صنف البيانات المجمّد `SaudiShortAddress` (`normalized`، `letters`، `digits`). | قبول العنوان المختصر السعودي (`RRRD2929`) بأحرف صغيرة أو مسافات أو أرقام عربية هندية. |
+| `SaudiShortAddressValidator` | `None` عند النجاح؛ قابل للتسلسل في الترحيلات. | التحقق من حقل `CharField` في نموذج البيانات دون إعادة كتابته. |
+| `SaudiShortAddressFormField` | الصيغة المضغوطة بأحرف كبيرة عند التنظيف. | تطبيع مدخلات النموذج (`"rrrd ٢٩٢٩"` ← `"RRRD2929"`). |
+| `PostalCodeValidator(country)` | `None` عند النجاح؛ قابل للتسلسل في الترحيلات. | فحص صيغة الرمز البريدي الموثّقة: خمس خانات لـ`SA` (ويجوز أن تتبعها `-` والرقم الإضافي من أربع خانات، `13337-1234`) و`EG` و`JO` و`KW` و`MA`؛ وثلاث لـ`OM`؛ أما `AE` و`QA` و`BH` فلا رموز بريدية لها وتقبل الفارغ فقط. |
+
+```python
+from django_rtl_admin import format_address
+from django_rtl_admin.bidi import strip_isolates
+
+lines = format_address(
+    {"building": "12", "street": "شارع النيل", "city": "القاهرة", "postal_code": "11511"},
+    country="EG",
+    language="ar",
+)
+assert [strip_isolates(line) for line in lines] == ["12 شارع النيل", "القاهرة 11511"]
+```
+
+في القوالب استخدم `{{ address|address_lines:"SA" }}` (أو `"SA,en"` للتسميات
+الإنجليزية). راجع [العناوين البريدية](address.md) للاطّلاع على ترتيبات الأسطر
+والتراجع العام ورموز الأخطاء وتهريب المرشّح.

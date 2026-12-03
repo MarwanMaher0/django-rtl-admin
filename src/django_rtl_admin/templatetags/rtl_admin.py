@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime
 import logging
 import unicodedata
+from collections.abc import Mapping
 from collections.abc import Sequence as SequenceABC
 from html import unescape
 from typing import TYPE_CHECKING, Any, Literal, TypedDict, cast
@@ -21,9 +22,9 @@ from django.utils.safestring import SafeData, mark_safe
 from django.utils.translation import get_language, get_language_info
 from django.utils.translation import gettext as _
 
+from .. import address, formatting, ibans, ordinals, phones, taxids, words
 from .. import bidi as bidi_module
 from .. import calendar as calendar_module
-from .. import formatting, ibans, ordinals, phones, taxids, words
 from .. import romanize as romanize_module
 from ..conf import rtl_settings
 from ..nationalid import national_id_display
@@ -362,6 +363,27 @@ def phone_display(
     if not formatted:
         return mark_safe("")
     return bidi_module.mark_isolated(formatted, direction="ltr", autoescape=autoescape)
+
+
+@register.filter(name="address_lines", is_safe=True, needs_autoescape=True)
+def address_lines(value: Any, options: Any, autoescape: bool = True) -> SafeString:
+    """Postal address lines joined with ``<br>``, in the country's national order.
+
+    ``{{ customer.address|address_lines:"SA" }}`` formats a mapping of address
+    parts with :func:`~django_rtl_admin.address.format_address`.  The argument
+    is the country code, optionally followed by a comma and a label language:
+    ``{{ customer.address|address_lines:"SA,en" }}``.  Without a language the
+    active one decides.  Each line is escaped before the join, so HTML in the
+    input stays inert; ``{% autoescape off %}`` disables escaping.  Values that
+    are not mappings render empty.
+    """
+    if not isinstance(value, Mapping):
+        return mark_safe("")
+    country, _sep, language = str(options or "").partition(",")
+    lines = address.format_address(
+        value, country=country.strip(), language=language.strip() or None
+    )
+    return mark_safe("<br>".join(escape(line) if autoescape else line for line in lines))
 
 
 _ORDINAL_DEFINITENESS = {"def": True, "definite": True, "indef": False, "indefinite": False}

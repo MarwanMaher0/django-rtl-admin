@@ -372,6 +372,45 @@ assert parse_tax_id("٠١٢ ٣٤٥ ٦٧٨", country="EG").compact == "012345678"
 ومعرفة الجزء المطلوب إدخاله من رقم VATIN العُماني، راجع
 [الأرقام الضريبية](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#tax-numbers).
 
+## تخزين العناوين البريدية وطباعتها
+
+لكل دولة عربية ترتيب مختلف لأسطر العنوان، ولا تستخدم الإمارات وقطر والبحرين
+رموزًا بريدية أصلًا. تعيد `format_address()` أسطر عرض بالترتيب الوطني الموثّق
+للدول `SA` و`AE` و`EG` و`JO` و`KW` و`QA` و`BH` و`OM` و`MA` (مع تراجع عام موثّق)،
+بتسميات عربية أو إنجليزية، وتعزل المقاطع المختلطة العربية/اللاتينية لصفحات RTL:
+
+```python
+from django_rtl_admin import format_address, parse_saudi_short_address
+from django_rtl_admin.bidi import strip_isolates
+
+lines = format_address(
+    {
+        "building": "8228",
+        "street": "طريق الملك فهد",
+        "district": "حي الملك فهد",
+        "city": "الرياض",
+        "postal_code": "12613",
+    },
+    country="SA",
+    language="ar",
+)
+assert [strip_isolates(line) for line in lines] == [
+    "8228 طريق الملك فهد",
+    "حي الملك فهد",
+    "الرياض 12613",
+]
+assert parse_saudi_short_address("rrrd ٢٩٢٩").normalized == "RRRD2929"
+```
+
+ينظّف `SaudiShortAddressFormField` العنوان المختصر السعودي (4 أحرف + 4 أرقام)
+إلى الصيغة المضغوطة بأحرف كبيرة، ويتحقق `SaudiShortAddressValidator` من حقل
+نموذج البيانات، ويفحص `PostalCodeValidator(country)` صيغة كل دولة الموثّقة —
+خمس خانات لـ`SA` (ويجوز أن تتبعها `-` والرقم الإضافي من أربع خانات،
+`13337-1234`) و`EG` و`JO` و`KW` و`MA`، وثلاث لـ`OM`، والفارغ فقط للدول
+`AE` و`QA` و`BH`. وفي القوالب يضم `{{ customer.address|address_lines:"SA" }}`
+الأسطر المهرّبة بـ`<br>`. راجع
+[العناوين البريدية](https://marwanmaher0.github.io/django-rtl-admin/ar/address/).
+
 ## الأعداد الترتيبية العربية
 
 لا توفّر Python ولا Django ألفاظًا للأعداد الترتيبية العربية، فتظهر أرقام

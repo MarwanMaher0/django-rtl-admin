@@ -1553,3 +1553,36 @@ the `|romanize` template filter, `RomanizedNameMixin`, and the
         - romanize_arabic
         - RomanizedNameMixin
         - check_romanized_admin
+
+## Postal addresses { #postal-addresses }
+
+`django_rtl_admin.address` formats and validates postal addresses for nine
+Arab countries: `format_address(address, *, country, language=None)`
+returns display lines in the documented national order of `SA`, `AE`, `EG`,
+`JO`, `KW`, `QA`, `BH`, `OM` and `MA`, with a documented generic fallback for
+any other code. Labels are Arabic or English, chosen by `language` or the
+active language, and every line is bidi-isolated with `isolate_runs`.
+
+| Operation | Result | When to use it |
+| --- | --- | --- |
+| `format_address()` | A list of plain-text display lines with Unicode isolates. | Print or display an address in the country's national line order. |
+| `parse_saudi_short_address()` | A frozen `SaudiShortAddress` dataclass (`normalized`, `letters`, `digits`). | Accept the Saudi National Address short address (`RRRD2929`) in lower case, with spaces or Arabic-Indic digits. |
+| `SaudiShortAddressValidator` | `None` on success; migration-serializable. | Validate a model `CharField` without rewriting it. |
+| `SaudiShortAddressFormField` | The compact uppercase form on clean. | Normalize form input (`"rrrd ٢٩٢٩"` → `"RRRD2929"`). |
+| `PostalCodeValidator(country)` | `None` on success; migration-serializable. | Check the documented postal-code format: five digits for `SA` (optionally `-` and the four-digit additional number, `13337-1234`), `EG`, `JO`, `KW`, `MA`; three for `OM`; `AE`, `QA`, `BH` have no postal codes and accept empty only. |
+
+```python
+from django_rtl_admin import format_address
+from django_rtl_admin.bidi import strip_isolates
+
+lines = format_address(
+    {"building": "12", "street": "شارع النيل", "city": "القاهرة", "postal_code": "11511"},
+    country="EG",
+    language="ar",
+)
+assert [strip_isolates(line) for line in lines] == ["12 شارع النيل", "القاهرة 11511"]
+```
+
+In templates use `{{ address|address_lines:"SA" }}` (optionally
+`"SA,en"` for English labels). See [Postal addresses](address.md) for the
+line orders, the generic fallback, error codes and the filter's escaping.

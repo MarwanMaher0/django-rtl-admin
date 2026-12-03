@@ -28,6 +28,30 @@ All notable changes to this project are documented here. The format follows
   `romanized_fields` in `list_display` and `readonly_fields`, and Django system
   check `rtl_admin.E002` rejecting unknown or invalid `romanized_fields`
   entries and unsupported `romanize_scheme` values.
+- **Postal addresses for nine Arab countries.** New `django_rtl_admin.address`
+  module exporting `format_address(address, *, country, language=None)`,
+  `parse_saudi_short_address()`, `SaudiShortAddress`,
+  `SaudiShortAddressValidator`, `SaudiShortAddressFormField`, and
+  `PostalCodeValidator(country)` from the package root, plus the
+  `{{ address|address_lines:"SA" }}` template filter in `{% load rtl_admin %}`.
+  `format_address()` returns display lines in the documented national order of
+  `SA`, `AE`, `EG`, `JO`, `KW`, `QA`, `BH`, `OM`, and `MA`, with a documented
+  generic fallback for any other country; missing optional parts never leave
+  empty lines or stray separators. Labels are Arabic or English, chosen by the
+  `language` argument or the active language, and every line passes through
+  `isolate_runs()` so mixed Arabic/Latin street names keep their reading order
+  on RTL pages. The Saudi National Address short address (4 Latin letters +
+  4 digits, e.g. `RRRD2929`) parses from lower case, spaces, bidi controls, and
+  Arabic-Indic digits; the form field cleans to compact uppercase and the
+  validator is migration-serializable. `PostalCodeValidator` checks five digits
+  for `SA`, `EG`, `JO`, `KW`, `MA` — `SA` also accepts the National Address 5+4
+  form with the four-digit additional number (`13337-1234`) — three for `OM`,
+  and accepts empty only for `AE`, `QA`, `BH`, which have no postal-code
+  system. Oman's labelled three-digit code is written on its own line after
+  the P.O. Box line, so no comma is glued to a box number. The filter escapes
+  each line before joining with `<br>` and accepts an optional label language
+  (`"SA,en"`). Pure Python: no new runtime dependency, no network lookup.
+  Documented in `docs/address.md` and `docs/address.ar.md`.
 - **Hijri date list filter for the changelist.** New
   `django_rtl_admin.hijri_filters` module exporting `HijriDateListFilter` and
   `hijri_date_filter(field_name, *, title=None, years=None)` from the package

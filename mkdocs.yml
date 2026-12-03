@@ -45,6 +45,7 @@ nav:
       - Arabic name romanization: romanize.md
       - System checks: system-checks.md
       - Python API: api.md
+      - Postal addresses: address.md
   - Stock admin RTL defects: rtl-defects.md
   - Translations and contributing a locale: translations.md
   - Changelog: changelog.md
@@ -83,6 +84,7 @@ plugins:
             Arabic name romanization: رومنة الأسماء العربية
             System checks: فحوصات النظام
             Python API: واجهة Python البرمجية
+            Postal addresses: العناوين البريدية
             Stock admin RTL defects: عيوب RTL في لوحة الإدارة الافتراضية
             Translations and contributing a locale: الترجمات والمساهمة بإعدادات محلية
   - mkdocstrings:

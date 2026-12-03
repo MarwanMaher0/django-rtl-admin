@@ -368,6 +368,24 @@ Invalid values are not normalized, regrouped, or isolated; they are always
 HTML-escaped, even if marked safe or used with autoescape off. `None` renders
 empty. See [Tax numbers](api.md#tax-numbers) for supported formats and form fields.
 
+### `address_lines`
+
+Format a mapping of address parts as postal address lines in the country's
+national order, escaped and joined with `<br>`. The argument is the country
+code, optionally followed by a comma and a label language (`"SA,en"`);
+without a language the active one decides. Labels are Arabic or English and
+each line is bidi-isolated:
+
+```django
+{{ customer.address|address_lines:"SA" }}
+{{ customer.address|address_lines:"SA,en" }}
+```
+
+Each line is escaped before the join, so HTML in the input stays inert;
+`{% autoescape off %}` disables escaping. Values that are not mappings render
+empty. See [Postal addresses](address.md) for the mapping keys, the national
+line orders and the generic fallback.
+
 ### `ordinal_ar`
 
 Spell a positive integer as an Arabic ordinal. The optional argument sets the

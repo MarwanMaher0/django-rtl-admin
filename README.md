@@ -596,6 +596,47 @@ bilingual template. These are format checks, not registration checks. For
 published rules, including which part of an Oman VATIN to enter, see
 [Tax numbers](https://marwanmaher0.github.io/django-rtl-admin/api/#tax-numbers).
 
+### Store and print postal addresses
+
+Every Arab country orders address lines differently, and the UAE, Qatar and
+Bahrain have no postal codes at all. `format_address()` returns display lines
+in the documented national order of `SA`, `AE`, `EG`, `JO`, `KW`, `QA`, `BH`,
+`OM` and `MA` (with a documented generic fallback), labels them in Arabic or
+English, and isolates mixed Arabic/Latin runs for RTL pages:
+
+```python
+from django_rtl_admin import format_address, parse_saudi_short_address
+from django_rtl_admin.bidi import strip_isolates
+
+lines = format_address(
+    {
+        "building": "8228",
+        "street": "طريق الملك فهد",
+        "district": "حي الملك فهد",
+        "city": "الرياض",
+        "postal_code": "12613",
+    },
+    country="SA",
+    language="ar",
+)
+assert [strip_isolates(line) for line in lines] == [
+    "8228 طريق الملك فهد",
+    "حي الملك فهد",
+    "الرياض 12613",
+]
+assert parse_saudi_short_address("rrrd ٢٩٢٩").normalized == "RRRD2929"
+```
+
+`SaudiShortAddressFormField` cleans the Saudi National Address short address
+(4 letters + 4 digits) to compact uppercase, `SaudiShortAddressValidator`
+validates a model field, and `PostalCodeValidator(country)` checks each
+country's documented format — five digits for `SA` (optionally `-` plus the
+four-digit additional number, `13337-1234`), `EG`, `JO`, `KW`, `MA`, three for
+`OM`, empty-only for `AE`, `QA`, `BH`. In templates,
+`{{ customer.address|address_lines:"SA" }}` joins the escaped lines with
+`<br>`. See
+[Postal addresses](https://marwanmaher0.github.io/django-rtl-admin/address/).
+
 ### Spell Arabic ordinals
 
 Python and Django have no Arabic ordinal words, so invoices, rankings, steps,
@@ -891,6 +932,7 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 | `national_id_display` | `{{ value\|national_id_display:"AE" }}` | Display a national ID for `SA`, `EG`, or `AE` in left-to-right isolation. |
 | `iban_display` | `{{ beneficiary.iban\|iban_display }}` | Group a valid IBAN into four-character blocks inside Unicode LTR isolation (`U+2066`..`U+2069`). |
 | `tax_id_display` | `{{ taxpayer.tax_number\|tax_id_display:"EG" }}` | Group a valid tax number into three-digit blocks inside Unicode LTR isolation. |
+| `address_lines` | `{{ customer.address\|address_lines:"SA" }}`, `{{ customer.address\|address_lines:"SA,en" }}` | Postal address lines in the country's national order, escaped and joined with `<br>`; the optional suffix sets the label language. |
 | `ordinal_ar` | `{{ n\|ordinal_ar }}`, `{{ n\|ordinal_ar:"f,indef" }}` | Arabic ordinal words (`الثالث`, `ثالثة`); the argument sets the gender (`m`, `f`) and definiteness (`def`, `indef`). |
 | `ordinal_short` | `{{ n\|ordinal_short }}` | Short ordinal of the active language: `3rd`, `الـ3`. |
 | `arabic_words` | `{{ count\|arabic_words:"feminine" }}` | Spell an integer in Arabic; the gender argument is optional. |
@@ -988,6 +1030,12 @@ from django_rtl_admin import (
     normalize_iban,
     parse_iban,
     validate_iban,
+    format_address,
+    parse_saudi_short_address,
+    SaudiShortAddress,
+    SaudiShortAddressValidator,
+    SaudiShortAddressFormField,
+    PostalCodeValidator,
     ordinal_words,
     ordinal_short,
     ordinal_display,

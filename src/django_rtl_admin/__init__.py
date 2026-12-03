@@ -62,6 +62,12 @@ Public API::
         normalize_tax_id,
         parse_tax_id,
         validate_tax_id,
+        format_address,
+        parse_saudi_short_address,
+        SaudiShortAddress,
+        SaudiShortAddressValidator,
+        SaudiShortAddressFormField,
+        PostalCodeValidator,
         ordinal_words,
         ordinal_short,
         ordinal_display,
@@ -78,6 +84,14 @@ imported while ``INSTALLED_APPS`` is still being populated, and reaching into
 
 from typing import TYPE_CHECKING
 
+from .address import (
+    PostalCodeValidator,
+    SaudiShortAddress,
+    SaudiShortAddressFormField,
+    SaudiShortAddressValidator,
+    format_address,
+    parse_saudi_short_address,
+)
 from .bidi import (
     FSI,
     LRI,
@@ -213,7 +227,11 @@ __all__ = [
     "NationalIDInfo",
     "NationalIDValidator",
     "PhoneNumberField",
+    "PostalCodeValidator",
     "RomanizedNameMixin",
+    "SaudiShortAddress",
+    "SaudiShortAddressFormField",
+    "SaudiShortAddressValidator",
     "TaxIDField",
     "TaxIDInfo",
     "TaxIDValidator",
@@ -228,6 +246,7 @@ __all__ = [
     "current_direction",
     "detect_wrong_layout",
     "export_as_csv",
+    "format_address",
     "format_currency",
     "format_date",
     "format_datetime",
@@ -264,6 +283,7 @@ __all__ = [
     "parse_hijri_date",
     "parse_iban",
     "parse_national_id",
+    "parse_saudi_short_address",
     "parse_tax_id",
     "romanize_arabic",
     "rtl_settings",
