@@ -85,6 +85,7 @@ EXPECTED_MSGIDS = {
     "This day does not exist in the selected Hijri month.",
     "The date must be on or after %(limit)s (Gregorian).",
     "The date must be on or before %(limit)s (Gregorian).",
+    "This date is a weekend day or a public holiday; choose a business day instead.",
     "Any date",
     "Today",
     "This Hijri month",

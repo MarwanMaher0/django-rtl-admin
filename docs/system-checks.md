@@ -1,18 +1,18 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001, E002, and W001 through W008 for invalid configuration choices and types, invalid ModelAdmin.romanized_fields, app ordering, unknown keys, the missing set_language endpoint, LocaleMiddleware presence and order, switcher codes missing from LANGUAGES, and RTL languages absent from LANGUAGES_BIDI.
+description: Diagnose rtl_admin.E001, E002, E003, and W001 through W008 for invalid configuration choices and types, invalid ModelAdmin.romanized_fields, unknown country codes or malformed weekend values in RTL_ADMIN_WEEKEND, app ordering, unknown keys, the missing set_language endpoint, LocaleMiddleware presence and order, switcher codes missing from LANGUAGES, and RTL languages absent from LANGUAGES_BIDI.
 ---
 
 # System checks
 
-The app registers seven Django check functions that can emit two error IDs and
+The app registers eight Django check functions that can emit three error IDs and
 eight warning IDs. Run them as part of your project's normal checks:
 
 ```sh
 python manage.py check
 ```
 
-E001 and E002 are Django `Error` objects; W001 through W008 are Django `Warning` objects. Their
+E001 through E003 are Django `Error` objects; W001 through W008 are Django `Warning` objects. Their
 exact prefix is `rtl_admin`, not `django_rtl_admin`. Registration occurs when
 `django_rtl_admin.apps.RTLAdminConfig.ready()` imports the checks module.
 
@@ -24,6 +24,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | --- | --- | --- |
 | `rtl_admin.E001` | A choice setting has an unsupported value. | Use one of the accepted choices for the reported option. |
 | `rtl_admin.E002` | A `ModelAdmin` declares an unknown, non-concrete, or malformed `romanized_fields` entry, or an unsupported `romanize_scheme`. | Set `romanized_fields` to a sequence of concrete model field names and `romanize_scheme` to `"icao"` or `"simple"`. |
+| `rtl_admin.E003` | `RTL_ADMIN_WEEKEND` is not a mapping, names a country outside the built-in table, or holds a malformed weekend value. | Map a built-in country code to weekday numbers `0` (Monday) to `6` (Sunday), or remove the entry. |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -76,6 +77,33 @@ class PersonAdmin(RomanizedNameMixin, admin.ModelAdmin):
 ```
 
 See [Arabic name romanization](romanize.md) for `RomanizedNameMixin` usage.
+
+## `rtl_admin.E003`: invalid `RTL_ADMIN_WEEKEND` { #rtl_admine003-invalid-rtl_admin_weekend }
+
+`check_weekend_settings` reads the raw `RTL_ADMIN_WEEKEND` setting — the
+per-country weekend override behind the business-day helpers in
+`django_rtl_admin.workweek` — and emits an E003 error when:
+
+- the setting is not a mapping of country code to weekend days;
+- a key is not one of the countries in the built-in table (`AE`, `BH`, `EG`,
+  `JO`, `KW`, `MA`, `OM`, `QA`, `SA`);
+- a value is not a non-empty collection of weekday numbers `0` (Monday) to
+  `6` (Sunday) that leaves at least one working day. A bare string, an empty
+  collection, an out-of-range weekday and a seven-day "weekend" are all
+  rejected.
+
+Correct or remove the entry:
+
+```python
+RTL_ADMIN_WEEKEND = {
+    "EG": (5, 6),
+}
+```
+
+At runtime an invalid entry is ignored with a logged warning, so this check
+is what tells you a typo never took effect. Country codes outside the table
+are not configurable on purpose: they share the documented fallback weekend.
+See [Business days](workweek.md#rtl-admin-weekend) for the helper API.
 
 ## `rtl_admin.W001`: app order
 

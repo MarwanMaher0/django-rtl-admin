@@ -26,6 +26,7 @@ from .. import address, formatting, ibans, ordinals, phones, taxids, words
 from .. import bidi as bidi_module
 from .. import calendar as calendar_module
 from .. import romanize as romanize_module
+from .. import workweek as workweek_module
 from ..conf import rtl_settings
 from ..nationalid import national_id_display
 from ..truncate import truncate_text
@@ -310,6 +311,74 @@ def local_digits(value: Any) -> Any:
     try:
         return formatting.transliterate_digits(str(value), formatting.numbering_system())
     except (TypeError, ValueError):
+        return value
+
+
+# ---------------------------------------------------------------------------
+# Business days
+# ---------------------------------------------------------------------------
+
+
+def _language_business_country() -> str:
+    """Country for a filter argument that omitted one: the active language's region."""
+    language = get_language() or str(getattr(settings, "LANGUAGE_CODE", "") or "")
+    parts = [part for part in language.replace("_", "-").split("-") if part]
+    if len(parts) >= 2:
+        region = parts[-1]
+        if len(region) == 2 and region.isalpha():
+            return region.upper()
+    return workweek_module.FALLBACK_COUNTRY
+
+
+def _business_day_argument(argument: Any) -> tuple[int, str] | None:
+    """Normalize ``"3"``, ``"3,SA"`` or an int to ``(count, country)``; ``None`` if unusable."""
+    if isinstance(argument, bool):
+        return None
+    if isinstance(argument, int):
+        return argument, _language_business_country()
+    if not isinstance(argument, str):
+        return None
+    parts = [part.strip() for part in argument.split(",")]
+    if not parts or not parts[0] or len(parts) > 2 or (len(parts) == 2 and not parts[1]):
+        return None
+    try:
+        count = int(parts[0])
+    except ValueError:
+        return None
+    country = parts[1] if len(parts) == 2 else _language_business_country()
+    return count, country
+
+
+@register.filter(name="add_business_days")
+def add_business_days(value: Any, argument: Any) -> Any:
+    """Move a date forward (or backward) by whole business days.
+
+    ``{{ due_on|add_business_days:"3" }}`` adds three business days, skipping
+    the country's weekend and the project's holidays; a negative count walks
+    backwards.  Pass the country as a second, comma-separated part --
+    ``{{ due_on|add_business_days:"3,SA" }}`` -- or leave it out to use the
+    region of the active language (``ar-eg`` -> ``EG``), falling back to the
+    shared weekend when the language carries no region.  Aware datetimes are
+    read in the active time zone and keep their time and offset, so the
+    result chains onto the date filters: ``{{ due_on|add_business_days:3|l10n_date }}``.
+
+    Dates and datetimes pass through as dates and datetimes, so the value
+    renders with Django's own formatting.  ``None`` and the empty string
+    render empty, and any other value -- or an unusable argument -- is
+    returned unchanged, like Django's own argument-taking filters.
+    """
+    if value is None or value == "":
+        return ""
+    if not isinstance(value, (datetime.date, datetime.datetime)):
+        return value
+    parsed = _business_day_argument(argument)
+    if parsed is None:
+        return value
+    count, country = parsed
+    try:
+        return workweek_module.add_business_days(value, count, country=country)
+    except (TypeError, ValueError):
+        logger.warning("add_business_days(%r, %r, country=%r) failed", value, count, country)
         return value
 
 

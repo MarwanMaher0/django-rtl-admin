@@ -21,6 +21,7 @@ TRANSLATED = (
     "system-checks",
     "translations",
     "rtl-defects",
+    "workweek",
 )
 
 

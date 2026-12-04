@@ -11,7 +11,7 @@ Load the library in each Django template that uses it:
 {% load rtl_admin %}
 ```
 
-The library contains 29 filters and 10 tags. Examples below assume it is loaded
+The library contains 30 filters and 10 tags. Examples below assume it is loaded
 and that variables come from the template context. Number examples use numeric
 values or numeric strings; date/time examples use Python date, datetime, or time
 objects. See [Configuration](configuration.md) for shared defaults and the
@@ -443,6 +443,44 @@ Custom patterns use Django format strings on the fallback path and CLDR syntax
 with Babel. On both paths, digit shapes still follow `NUMERALS`. These filters
 have no language, timezone, or numbering-system argument; use settings, language
 activation, or the [Python formatting API](api.md) where appropriate.
+
+## Business day filters { #business-day-filters }
+
+These filters count working days with the country's weekend and with the
+holidays your project supplies. Weekday numbers are Python's (`0` = Monday ..
+`6` = Sunday); see [Business days](workweek.md) for the country table, the
+`RTL_ADMIN_WEEKEND` override and the shapes `holidays` accepts.
+
+### `add_business_days`
+
+Move a date forward (or backward) by whole business days:
+
+```django
+{{ due_on|add_business_days:"3,SA" }}
+{{ due_on|add_business_days:"-1,EG" }}
+```
+
+The argument is `count[,country]`, or just `count`. Without a country the
+filter uses the region of the active language (`ar-eg` → `EG`), falling back
+to Saturday–Sunday when the language carries no region. **Because the country
+then comes from the language, one `{{ due_on|add_business_days:"1" }}` can
+render a different date on an `ar-eg` page than on an `ar-ae` page — and than
+on an `ar-sa` page as soon as `RTL_ADMIN_WEEKEND` gives the two countries
+different weekends — so pass the country explicitly when every page must
+agree.** Aware datetimes are read in the active time zone and keep their
+wall-clock time and UTC offset, so the result still chains onto the date
+filters:
+
+```django
+{{ due_on|add_business_days:"3"|l10n_date:"long" }}
+```
+
+`None` and the empty string render empty. Any other unusable argument — a
+non-count such as `"x,SA"` or `"1,SA,extra"`, a missing count — is returned
+unchanged, with no error and no sign that anything was wrong, exactly like
+Django's own argument-taking filters, and so is a value that is not a date or
+a datetime. In Python, use
+[`add_business_days()`](api.md#business-days).
 
 ## Arabic wording filters { #arabic-wording-filters }
 

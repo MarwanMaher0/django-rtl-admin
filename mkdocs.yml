@@ -46,6 +46,7 @@ nav:
       - System checks: system-checks.md
       - Python API: api.md
       - Postal addresses: address.md
+      - Business days: workweek.md
   - Stock admin RTL defects: rtl-defects.md
   - Translations and contributing a locale: translations.md
   - Changelog: changelog.md
@@ -85,6 +86,7 @@ plugins:
             System checks: فحوصات النظام
             Python API: واجهة Python البرمجية
             Postal addresses: العناوين البريدية
+            Business days: أيام العمل
             Stock admin RTL defects: عيوب RTL في لوحة الإدارة الافتراضية
             Translations and contributing a locale: الترجمات والمساهمة بإعدادات محلية
   - mkdocstrings:

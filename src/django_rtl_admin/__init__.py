@@ -75,6 +75,14 @@ Public API::
         make_csv_export_action,
         truncate_text,
         truncated_display,
+        get_weekend,
+        is_business_day,
+        add_business_days,
+        business_days_between,
+        next_business_day,
+        previous_business_day,
+        BusinessDayValidator,
+        BusinessDayFieldMixin,
     )
 
 The admin mixin, filters and CSV export actions are imported lazily: this package is
@@ -165,6 +173,16 @@ from .taxids import (
 )
 from .truncate import truncate_text, truncated_display
 from .words import amount_to_arabic_words, number_to_arabic_words
+from .workweek import (
+    BusinessDayFieldMixin,
+    BusinessDayValidator,
+    add_business_days,
+    business_days_between,
+    get_weekend,
+    is_business_day,
+    next_business_day,
+    previous_business_day,
+)
 
 if TYPE_CHECKING:
     # Resolved lazily at runtime (see ``__getattr__``); imported here so type
@@ -216,6 +234,8 @@ __all__ = [
     "RLI",
     "ArabicInitialListFilter",
     "BidiSafeAdminMixin",
+    "BusinessDayFieldMixin",
+    "BusinessDayValidator",
     "HijriDate",
     "HijriDateField",
     "HijriDateListFilter",
@@ -237,12 +257,14 @@ __all__ = [
     "TaxIDValidator",
     "WrongLayoutSearchMixin",
     "__version__",
+    "add_business_days",
     "amount_to_arabic_words",
     "arabic_initial_filter",
     "arabic_search_regex",
     "arabic_slugify",
     "arabic_sort_expression",
     "arabic_sort_key",
+    "business_days_between",
     "current_direction",
     "detect_wrong_layout",
     "export_as_csv",
@@ -259,9 +281,11 @@ __all__ = [
     "format_time",
     "format_timedelta",
     "from_hijri",
+    "get_weekend",
     "has_mixed_direction",
     "hijri_date_filter",
     "hijri_date_formfield",
+    "is_business_day",
     "is_isolated",
     "is_rtl_language",
     "isolate",
@@ -270,6 +294,7 @@ __all__ = [
     "mark_isolated",
     "mark_isolated_runs",
     "national_id_display",
+    "next_business_day",
     "normalize_iban",
     "normalize_national_id",
     "normalize_numeric_input",
@@ -285,6 +310,7 @@ __all__ = [
     "parse_national_id",
     "parse_saudi_short_address",
     "parse_tax_id",
+    "previous_business_day",
     "romanize_arabic",
     "rtl_settings",
     "strip_isolates",

@@ -480,6 +480,57 @@ RTL_ADMIN = {
 مرّر `"WEEKEND_DAYS": []` لإلغاء تظليل أيام العطلة. راجع
 [بداية الأسبوع وعطلة نهاية الأسبوع في التقويم](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#calendar-week).
 
+## حساب أيام العمل والمواعيد النهائية
+
+تحسب مواقع الإدارة في الدول العربية أيام *العمل*، وعطلة نهاية الأسبوع تختلف
+بالدولة: الجمعة والسبت في السعودية ومصر والأردن والكويت والقطر والبحرين
+وعُمان، والسبت والأحد في الإمارات منذ عام 2022 وفي المغرب. وتعرف وحدة
+`django_rtl_admin.workweek` ذلك الجدول، بلغة Python خالصة دون أي اعتمادية
+وقت تشغيل جديدة:
+
+```python
+from datetime import date
+
+from django_rtl_admin import (
+    add_business_days,
+    business_days_between,
+    get_weekend,
+    is_business_day,
+    next_business_day,
+)
+
+assert get_weekend("SA") == (4, 5)  # weekday numbers: 0 = Monday .. 6 = Sunday
+assert get_weekend("AE") == (5, 6)
+assert is_business_day(date(2024, 1, 5), country="SA") is False  # a Friday
+assert add_business_days(date(2024, 1, 4), 1, country="SA") == date(2024, 1, 7)
+assert business_days_between(date(2024, 1, 4), date(2024, 1, 8), country="SA") == 2
+assert next_business_day(date(2024, 1, 5), country="SA") == date(2024, 1, 7)
+```
+
+الدول خارج الجدول تعود إلى السبت والأحد، ويعدّل الإعداد المنفصل
+`RTL_ADMIN_WEEKEND` أي دولة من الجدول (انتبه: أرقامه `0` = الاثنين، بخلاف
+`RTL_ADMIN["WEEKEND_DAYS"]` التي `0` = السبت ولا تزيّن سوى تقويم لوحة
+الإدارة):
+
+```python
+RTL_ADMIN_WEEKEND = {"EG": (5, 6)}
+```
+
+بيانات العطل مقصود ألا تشحن مع الحزمة: فالعيد والأعياد القمرية الأخرى
+تعلنها لجنة رؤية الهلال في كل دولة قبل موعدها بقليل ويتراجع تاريخها
+الميلادي نحو أحد عشر يومًا كل عام، لذا يكون الجدول المضمن خاطئًا كل عام
+بعد العام الذي كُتب فيه. مرِّر عطلك أنت بدلًا منه —
+`holidays=[date(2024, 1, 4)]` أو `holidays=[(start, end)]` أو دالة
+`day -> bool`. وفي القوالب ينقل `{{ due_on|add_business_days:"3,SA" }}`
+التاريخ ثلاثة أيام عمل. وتقبل الدوال قيمة `date` أو `datetime` مدرَّة
+(تُقرأ في المنطقة الزمنية النشطة مع حفظ الوقت والإزاحة)، وترفض نماذج
+البيانات ونماذج الإدخال تواريخ العطلة نهاية أسبوع والعطل عبر
+`BusinessDayValidator("SA")` و`BusinessDayFieldMixin` برسالة واحدة تتبع لغة
+الصفحة — بالعربية على صفحة عربية وبالإنجليزية على صفحة إنجليزية — تحت رمز
+الخطأ `business_day`. وإعداد `RTL_ADMIN_WEEKEND` غير الصالح يبلّغ عنه فحص النظام
+`rtl_admin.E003`. راجع
+[أيام العمل](https://marwanmaher0.github.io/django-rtl-admin/ar/workweek/).
+
 ## رومنة الأسماء الشخصية العربية
 
 نقحِر الأسماء الشخصية العربية إلى الحروف اللاتينية دون أي اعتماديات خارجية

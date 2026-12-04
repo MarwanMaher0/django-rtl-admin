@@ -19,6 +19,7 @@ from django_rtl_admin.templatetags import rtl_admin as tags
 ARABIC = "مرحبا"
 
 EXPECTED_FILTERS = {
+    "add_business_days",
     "bidi_isolate",
     "bidi_runs",
     "bidi_strip",

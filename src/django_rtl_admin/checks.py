@@ -13,6 +13,7 @@ from django.utils.functional import Promise
 from .calendar import is_valid_first_day_of_week, is_valid_weekend_days
 from .conf import CHOICES, SETTINGS_KEY, rtl_settings
 from .romanize import check_romanized_admin
+from .workweek import WEEKEND_SETTINGS_KEY, WEEKENDS, parse_weekend
 
 if TYPE_CHECKING:
     from django.apps import AppConfig
@@ -169,6 +170,53 @@ def check_settings_types(
                 Warning(
                     f"{SETTINGS_KEY}[{name!r}] must be {expected}.",
                     id="rtl_admin.W005",
+                )
+            )
+    return issues
+
+
+@register()
+def check_weekend_settings(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """``RTL_ADMIN_WEEKEND`` must map known country codes to valid weekend days."""
+    configured: Any = getattr(settings, WEEKEND_SETTINGS_KEY, None)
+    if configured is None:
+        return []
+    if not isinstance(configured, Mapping):
+        return [
+            Error(
+                f"{WEEKEND_SETTINGS_KEY} must be a mapping of country code to weekend "
+                f"days, got {configured!r}.",
+                hint=(
+                    "Map ISO 3166-1 alpha-2 codes to weekday numbers (0 = Monday .. "
+                    "6 = Sunday), for example "
+                    f'{WEEKEND_SETTINGS_KEY} = {{"EG": (5, 6)}}.'
+                ),
+                id="rtl_admin.E003",
+            )
+        ]
+    issues: list[CheckMessage] = []
+    for key, value in configured.items():
+        if not isinstance(key, str) or key.strip().upper() not in WEEKENDS:
+            issues.append(
+                Error(
+                    f"{WEEKEND_SETTINGS_KEY} contains an unknown country code {key!r}.",
+                    hint=(
+                        "Overrides are keyed by the built-in countries: "
+                        f"{', '.join(sorted(WEEKENDS))}. Every other country uses the "
+                        "fallback weekend (Saturday, Sunday)."
+                    ),
+                    id="rtl_admin.E003",
+                )
+            )
+        if parse_weekend(value) is None:
+            issues.append(
+                Error(
+                    f"{WEEKEND_SETTINGS_KEY}[{key!r}] must be a non-empty collection of "
+                    "weekday numbers 0 (Monday) to 6 (Sunday) that leaves at least one "
+                    f"working day, got {value!r}.",
+                    id="rtl_admin.E003",
                 )
             )
     return issues

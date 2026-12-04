@@ -707,6 +707,59 @@ RTL_ADMIN = {
 Pass `"WEEKEND_DAYS": []` to disable weekend shading. See
 [Calendar week and weekend defaults](https://marwanmaher0.github.io/django-rtl-admin/api/#calendar-week).
 
+### Count working days: due dates, SLAs and leave
+
+Admin sites for Arab countries count *working* days, and the weekend differs
+by country: Friday–Saturday in Saudi Arabia, Egypt, Jordan, Kuwait, Qatar,
+Bahrain and Oman; Saturday–Sunday in the UAE since 2022 and in Morocco.
+`django_rtl_admin.workweek` knows that table, in pure Python with no new
+runtime dependencies:
+
+```python
+from datetime import date
+
+from django_rtl_admin import (
+    add_business_days,
+    business_days_between,
+    get_weekend,
+    is_business_day,
+    next_business_day,
+)
+
+assert get_weekend("SA") == (4, 5)  # weekday numbers: 0 = Monday .. 6 = Sunday
+assert get_weekend("AE") == (5, 6)
+assert is_business_day(date(2024, 1, 5), country="SA") is False  # a Friday
+assert add_business_days(date(2024, 1, 4), 1, country="SA") == date(2024, 1, 7)
+assert business_days_between(date(2024, 1, 4), date(2024, 1, 8), country="SA") == 2
+assert next_business_day(date(2024, 1, 5), country="SA") == date(2024, 1, 7)
+```
+
+Countries outside the table fall back to Saturday–Sunday, and the separate
+`RTL_ADMIN_WEEKEND` setting overrides any country in the table (note that its
+numbers are `0` = Monday, unlike `RTL_ADMIN["WEEKEND_DAYS"]`, which is `0` =
+Sunday and only styles the admin calendar widget):
+
+```python
+RTL_ADMIN_WEEKEND = {"EG": (5, 6)}
+```
+
+Holiday data is deliberately **not** shipped: Eid and the other lunar
+holidays are announced by each country's moon-sighting authority days before
+they start and slide back about eleven days a year, so a built-in table would
+be wrong every year after it was written. Pass your own instead —
+`holidays=[date(2024, 1, 4)]`, `holidays=[(start, end)]`, or a
+`day -> bool` predicate. In templates,
+`{{ due_on|add_business_days:"3,SA" }}` moves a date by three business days.
+Helpers accept `date` or aware `datetime` values (read in the active time
+zone, with the time and offset preserved), and models and forms reject
+weekend and holiday dates through `BusinessDayValidator("SA")` and
+`BusinessDayFieldMixin` with one message that follows the page language —
+Arabic on an Arabic page, English on an English page — under the message code
+`business_day`. Invalid country
+codes or weekend values in `RTL_ADMIN_WEEKEND` are reported by system check
+`rtl_admin.E003`. See
+[Business days](https://marwanmaher0.github.io/django-rtl-admin/workweek/).
+
 ### Arabic personal name romanization
 
 Transliterate Arabic names to Latin script with zero runtime dependencies using
@@ -928,6 +981,7 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 | `l10n_datetime` | `{{ dt\|l10n_datetime }}` | |
 | `l10n_time` | `{{ t\|l10n_time }}` | |
 | `local_digits` | `{{ "REF-2024"\|local_digits }}` | Rewrite digits in a ready-made string. |
+| `add_business_days` | `{{ due_on\|add_business_days:"3,SA" }}` | Move a date by whole business days for a country's weekend and your holidays; the country defaults to the active language's region. |
 | `phone_display` | `{{ customer.phone\|phone_display }}` | Group an E.164 phone number by country and wrap it in Unicode LTR isolation. |
 | `national_id_display` | `{{ value\|national_id_display:"AE" }}` | Display a national ID for `SA`, `EG`, or `AE` in left-to-right isolation. |
 | `iban_display` | `{{ beneficiary.iban\|iban_display }}` | Group a valid IBAN into four-character blocks inside Unicode LTR isolation (`U+2066`..`U+2069`). |
@@ -1045,6 +1099,14 @@ from django_rtl_admin import (
     make_csv_export_action,
     truncate_text,
     truncated_display,
+    get_weekend,
+    is_business_day,
+    add_business_days,
+    business_days_between,
+    next_business_day,
+    previous_business_day,
+    BusinessDayValidator,
+    BusinessDayFieldMixin,
     rtl_settings,
 )
 ```
@@ -1070,6 +1132,7 @@ from django_rtl_admin import (
 | --- | --- |
 | `rtl_admin.E001` | A choice setting (`ISOLATION_DIRECTION`, `NUMERALS` or `LANGUAGE_SWITCHER_LABELS`) has an unsupported value. |
 | `rtl_admin.E002` | A `ModelAdmin` declares an unknown, non-concrete, or malformed `romanized_fields` entry. |
+| `rtl_admin.E003` | `RTL_ADMIN_WEEKEND` is not a mapping, names a country outside the built-in table, or holds a malformed weekend value. |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

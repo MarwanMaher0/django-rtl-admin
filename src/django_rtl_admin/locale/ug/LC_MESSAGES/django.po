@@ -305,3 +305,9 @@ msgstr "ئۆتكەن ھىجرىيە ئېيى"
 #: hijri_filters.py
 msgid "This Hijri year"
 msgstr "بۇ ھىجرىيە يىلى"
+
+#: workweek.py
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+msgid "This date is a weekend day or a public holiday; choose a business day instead."
+msgstr "بۇ كۈن ھەپتىلىك دەم ئېلىش كۈنى ياكى رەسمىي دەم ئېلىش كۈنى؛ ئۇنىڭ ئورنىغا بىر ئىشلەش كۈنى تاللاڭ."

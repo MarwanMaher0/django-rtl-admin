@@ -1502,6 +1502,82 @@ RTL_ADMIN = {
         - get_weekend_days
         - calendar_week_config
 
+## أيام العمل { #business-days }
+
+الحسابات العملية لأيام العمل وفق عطلة نهاية الأسبوع في الدول العربية،
+ومُصدَّرة من جذر الحزمة مع بقية الرموز. تستعمل أرقام أيام الأسبوع اصطلاح
+بايثون (`0` = الاثنين .. `6` = السبت)، وجدول الدول وتعديل `RTL_ADMIN_WEEKEND`
+وقواعد العطل مشروحة في دليل [أيام العمل](workweek.md).
+
+- `get_weekend(country)` تعيد أرقام أيام عطلة نهاية الأسبوع لدول `SA` و`EG`
+  و`JO` و`KW` و`QA` و`BH` و`OM` و`AE` و`MA` (الجدول في
+  [الدليل](workweek.md#weekend-table))، مع تطبيع الحالة والمسافات، والعودة
+  إلى `(5, 6)` (السبت والأحد) لبقية الدول.
+- `is_business_day(day, *, country, holidays=None)` تكون `True` عندما لا يقع
+  `day` داخل تلك العطلة ولا تدّعيه عطل المشروع `holidays`.
+- `add_business_days(day, n, *, country, holidays=None)` تنقل `n` يوم عمل
+  إلى الأمام (`n > 0`) أو إلى الخلف (`n < 0`)؛ أما `n = 0` فتعيد `day`
+  كما هي، بما في ذلك العطلة نهاية أسبوع والعطل.
+- `business_days_between(start, end, *, country, holidays=None,
+  inclusive=False)` تعدّ النطاق نصف المفتوح `[start, end)` افتراضيًا،
+  و`[start, end]` عند `inclusive=True`، وتكون سالبة عندما يسبق `end`.
+- `next_business_day(day, *, country, holidays=None)` و
+  `previous_business_day(day, *, country, holidays=None)` هو أول يوم عمل
+  بصرامة بعد `day` وقبله -- نفس `add_business_days(day, 1)` و
+  `add_business_days(day, -1)`.
+- `BusinessDayValidator(country, holidays=None)` محقّق صالح للتضمين في
+  الهجرات لحقل `DateField` (ولأي حقل يحمل تواريخ)، و
+  `BusinessDayFieldMixin` تضيف التحقق نفسه إلى حقل من نموذج Django.
+
+```python
+from datetime import date
+
+from django_rtl_admin import (
+    add_business_days,
+    business_days_between,
+    get_weekend,
+    is_business_day,
+    next_business_day,
+)
+
+assert get_weekend("SA") == (4, 5) and get_weekend("AE") == (5, 6)
+assert get_weekend("ZZ") == (5, 6)  # the fallback weekend
+assert is_business_day(date(2024, 1, 5), country="SA") is False  # a Friday
+assert add_business_days(date(2024, 1, 4), 1, country="SA") == date(2024, 1, 7)
+assert business_days_between(date(2024, 1, 4), date(2024, 1, 8), country="SA") == 2
+assert next_business_day(date(2024, 1, 5), country="SA") == date(2024, 1, 7)
+```
+
+أما `holidays` فهي أي قابل تكرار يوفره المشروع من تواريخ أو مجالات
+`(start, end)` مغلقة الطرفين أو دالة `day -> bool`. ولا تشحن الحزمة بيانات
+عطل: فعيد الفطر وغيرها من العطل القمرية تعلنها لجنة رؤية الهلال في كل دولة
+قبل الموعد بقليل ويتراجع تاريخها الميلادي نحو أحد عشر يومًا كل عام، لذا
+كان جدول محفور في حزمة عامة خاطئًا للسنوات اللاحقة وكان يفرض سياسة تقويم
+ديني نيابةً عنك.
+
+تقبل كل دالة تاريخًا عاديًا أو `datetime` مدرَّة وتحافظ على نوع المُدخل.
+التاريخ لا يُزيح أبدًا، أما `datetime` المدرَّة فتُقرأ في المنطقة الزمنية
+النشطة (`settings.TIME_ZONE`، أو المنطقة التي يفعّلها
+`django.utils.timezone.override`)، وتحتفظ النتيجة بوقت المُدخل وبإزاحته،
+فلا ينتقل اليوم التقويمي إلا بعدد أيام العمل المحسوبة فعلًا.
+
+::: django_rtl_admin.workweek
+    options:
+      heading_level: 3
+      show_root_heading: true
+      members:
+        - WEEKENDS
+        - DEFAULT_WEEKEND
+        - BUSINESS_DAY_MESSAGE
+        - get_weekend
+        - is_business_day
+        - add_business_days
+        - business_days_between
+        - next_business_day
+        - previous_business_day
+        - BusinessDayValidator
+        - BusinessDayFieldMixin
+
 ## رومنة الأسماء العربية { #arabic-name-romanization }
 
 تنقحر الدالة `romanize_arabic(text, *, scheme="icao")` الأسماء الشخصية

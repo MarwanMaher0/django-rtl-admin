@@ -298,3 +298,9 @@ msgstr "החודש ההיג׳רי הקודם"
 #: hijri_filters.py
 msgid "This Hijri year"
 msgstr "השנה ההיג׳רית הנוכחית"
+
+#: workweek.py
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+msgid "This date is a weekend day or a public holiday; choose a business day instead."
+msgstr "תאריך זה הוא יום סוף שבוע או חג רשמי; בחר יום עבודה במקום."

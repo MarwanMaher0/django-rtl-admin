@@ -313,3 +313,9 @@ msgstr "گزشتہ ہجری مہینہ"
 #: hijri_filters.py
 msgid "This Hijri year"
 msgstr "رواں ہجری سال"
+
+#: workweek.py
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+msgid "This date is a weekend day or a public holiday; choose a business day instead."
+msgstr "یہ تاریخ اختتامِ ہفتہ یا سرکاری چھٹی ہے؛ اس کے بجائے کوئی کام کا دن منتخب کریں۔"

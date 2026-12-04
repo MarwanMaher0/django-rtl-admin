@@ -1522,6 +1522,86 @@ styles).
         - get_weekend_days
         - calendar_week_config
 
+## Business days { #business-days }
+
+Working-day arithmetic for Arab country weekends, exported from the package
+root alongside everything else. Weekday numbers follow Python's convention
+(`0` = Monday .. `6` = Sunday); the country table, the `RTL_ADMIN_WEEKEND`
+override and the rules for holidays are explained in the
+[Business days](workweek.md) guide.
+
+- `get_weekend(country)` returns the weekend weekday numbers for `SA`, `EG`,
+  `JO`, `KW`, `QA`, `BH`, `OM`, `AE` and `MA` (see the table in
+  [the guide](workweek.md#weekend-table)), normalizes case and whitespace,
+  and falls back to `(5, 6)` (Saturday, Sunday) for every other country.
+- `is_business_day(day, *, country, holidays=None)` is `True` when `day`
+  falls outside that weekend and the project's `holidays` do not claim it.
+- `add_business_days(day, n, *, country, holidays=None)` moves `n` business
+  days forward (`n > 0`) or backward (`n < 0`); `n = 0` returns `day`
+  unchanged, weekends and holidays included.
+- `business_days_between(start, end, *, country, holidays=None,
+  inclusive=False)` counts the half-open span `[start, end)` by default,
+  `[start, end]` with `inclusive=True`, and is negative when `end` comes
+  first.
+- `next_business_day(day, *, country, holidays=None)` and
+  `previous_business_day(day, *, country, holidays=None)` are the first
+  business day strictly after and strictly before `day` -- the same as
+  `add_business_days(day, 1)` and `add_business_days(day, -1)`.
+- `BusinessDayValidator(country, holidays=None)` is a migration-serializable
+  validator for `DateField` (and any field carrying dates), and
+  `BusinessDayFieldMixin` adds the same validation to a Django form field.
+
+```python
+from datetime import date
+
+from django_rtl_admin import (
+    add_business_days,
+    business_days_between,
+    get_weekend,
+    is_business_day,
+    next_business_day,
+)
+
+assert get_weekend("SA") == (4, 5) and get_weekend("AE") == (5, 6)
+assert get_weekend("ZZ") == (5, 6)  # the fallback weekend
+assert is_business_day(date(2024, 1, 5), country="SA") is False  # a Friday
+assert add_business_days(date(2024, 1, 4), 1, country="SA") == date(2024, 1, 7)
+assert business_days_between(date(2024, 1, 4), date(2024, 1, 8), country="SA") == 2
+assert next_business_day(date(2024, 1, 5), country="SA") == date(2024, 1, 7)
+```
+
+`holidays` is any project-supplied iterable of dates, inclusive
+`(start, end)` ranges, or a `day -> bool` predicate. No holiday data ships
+with the package: Eid al-Fitr and the other lunar holidays are announced by
+each country's moon-sighting authority shortly before the date and slide back
+about eleven days every year, so a table built into a generic package would
+be wrong for future years and would choose a religious-calendar policy on
+your behalf.
+
+Every helper accepts a plain `date` or an aware `datetime` and keeps the type
+it was given. A date is never shifted; an aware datetime is read in the
+active time zone (`settings.TIME_ZONE`, or the zone activated by
+`django.utils.timezone.override`), and the result keeps the input's
+wall-clock time and UTC offset, so the calendar day moves only by the
+business days actually counted.
+
+::: django_rtl_admin.workweek
+    options:
+      heading_level: 3
+      show_root_heading: true
+      members:
+        - WEEKENDS
+        - DEFAULT_WEEKEND
+        - BUSINESS_DAY_MESSAGE
+        - get_weekend
+        - is_business_day
+        - add_business_days
+        - business_days_between
+        - next_business_day
+        - previous_business_day
+        - BusinessDayValidator
+        - BusinessDayFieldMixin
+
 ## Arabic name romanization { #arabic-name-romanization }
 
 `romanize_arabic(text, *, scheme="icao")` transliterates Arabic personal names

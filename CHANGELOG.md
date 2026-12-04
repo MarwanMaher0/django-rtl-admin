@@ -8,6 +8,30 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Business days for Arab country weekends.** New pure-Python
+  `django_rtl_admin.workweek` module exported from the package root:
+  `get_weekend(country)` returns weekend weekday numbers (Python `0` =
+  Monday) for a documented table covering `SA`, `EG`, `JO`, `KW`, `QA`, `BH`
+  and `OM` (Friday–Saturday) and `AE` (Saturday–Sunday since 2022) and `MA`
+  (Saturday–Sunday), with a Saturday–Sunday fallback for every other
+  country; `is_business_day()`, `add_business_days()` for positive and
+  negative counts (`n = 0` is the identity), `business_days_between()` with
+  an `inclusive` flag, and `next_business_day()` / `previous_business_day()`
+  — all accepting `date` or aware `datetime` values, the latter read in the
+  active time zone without shifting the calendar day. Weekends are
+  overridable per country through the new `RTL_ADMIN_WEEKEND` setting,
+  rejected when a country code is unknown or a value is malformed by new
+  system check `rtl_admin.E003`. `BusinessDayValidator` validates `DateField`
+  values and `BusinessDayFieldMixin` validates any Django form field, both
+  rejecting weekend and holiday dates with a single translated message — an
+  English msgid with entries in all six shipped catalogs, resolved through
+  `gettext_lazy` under the message code `business_day` — and
+  `{% load rtl_admin %}` gains the `|add_business_days` filter
+  (existing filters unchanged). Holidays stay project-supplied — dates,
+  inclusive `(start, end)` ranges, or a `day -> bool` predicate — because the
+  package deliberately ships no lunar holiday data. Documented in
+  `docs/workweek.md` and `docs/workweek.ar.md`.
+
 - **Arabic personal name romanization.** New pure-Python
   `django_rtl_admin.romanize` module exporting `romanize_arabic(text, *, scheme="icao")`
   and `RomanizedNameMixin` from the package root. Arabic presentation forms
