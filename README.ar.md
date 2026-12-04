@@ -59,6 +59,17 @@ assert arabic_slugify("پژوهش ۱۴۰۳") == "pzhwhsh-1403"
 انظر [مرجع المزيج](https://marwanmaher0.github.io/django-rtl-admin/ar/admin-mixin/#arabic-slug-prepopulation)
 و[جدول النقحرة وقواعد تحديد الطول](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#arabic-slugify).
 
+## اختيار طريقة توليد معرّف الرابط
+
+| المطلوب | الطريقة |
+| --- | --- |
+| توليد معرّف بحروف Unicode أو بحروف لاتينية دون نموذج بيانات | استورد `arabic_slugify` من `django_rtl_admin.slugs`. |
+| ملء معرّف الرابط الفارغ عند حفظ السجل | عرّف `slug = ArabicSlugField(populate_from="title", unique=True)`؛ واستخدم `unique_with` بدلًا من `unique=True` إذا أردت التفرّد ضمن فئة أو موقع فقط. |
+| الاحتفاظ بالنقحرة الثابتة المستخدمة مع `SlugField` العادي | استمر في استيراد `arabic_slugify` من `django_rtl_admin`. |
+
+راجع [معرّفات الروابط العربية](https://marwanmaher0.github.io/django-rtl-admin/ar/slugs/)
+للأمثلة وقيود التفرّد ضمن نطاق معيّن ومعاينة المعرّفات في لوحة الإدارة.
+
 ## تصفية عناوين الكتب بحسب الحرف الأول
 
 استورد `arabic_initial_filter` من `django_rtl_admin` واضبط

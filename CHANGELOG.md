@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Arabic URL slugs on models.** `django_rtl_admin.slugs.arabic_slugify()`
+  generates Unicode slugs or Latin slugs using the simple romanization scheme.
+  The opt-in `ArabicSlugField` populates a blank slug from a source field and
+  can disambiguate generated slugs globally or within a `unique_with` scope
+  with suffixes `-2`, `-3`, etc. `rtl_admin.E004` reports a missing source
+  field. The admin can preview the slug with `prepopulated_fields`.
+  Existing nonblank values, ordinary `SlugField` behavior, and the package-root
+  `arabic_slugify()` are unchanged. See `docs/slugs.md` and `docs/slugs.ar.md`.
 - **Business days for Arab country weekends.** New pure-Python
   `django_rtl_admin.workweek` module exported from the package root:
   `get_weekend(country)` returns weekend weekday numbers (Python `0` =

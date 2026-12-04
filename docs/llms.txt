@@ -1,6 +1,6 @@
 # django-rtl-admin
 
-> django-rtl-admin extends Django's stock admin with logical-property RTL styling, opt-in Unicode bidirectional-text isolation, locale-aware formatting helpers, and a language switcher. It supports Python 3.10+ and Django 4.2+ on compatible combinations, preserves the stock admin, and does not change stored values.
+> django-rtl-admin extends Django's stock admin with logical-property RTL styling, opt-in Unicode bidirectional-text isolation, locale-aware formatting helpers, and a language switcher. It supports Python 3.10+ and Django 4.2+ on compatible combinations. Existing model fields and stored values are unchanged unless a project opts into features such as ArabicSlugField.
 
 ## Start here
 
@@ -25,10 +25,11 @@
 - [Template tags and filters](https://marwanmaher0.github.io/django-rtl-admin/template-tags/): bidi, formatting, direction, assets, and language helpers.
 - [BidiSafeAdminMixin](https://marwanmaher0.github.io/django-rtl-admin/admin-mixin/): changelist and read-only field isolation, sorting, exclusions, and security behavior.
 - [Python API](https://marwanmaher0.github.io/django-rtl-admin/api/): bidi and locale-formatting functions.
+- [Arabic slugs](https://marwanmaher0.github.io/django-rtl-admin/slugs/): django_rtl_admin.slugs.arabic_slugify generates Unicode or romanized Latin URL slugs; ArabicSlugField can populate an empty model field and handle collisions globally or within a scope. The older package-root arabic_slugify is unchanged.
 - [Postal addresses](https://marwanmaher0.github.io/django-rtl-admin/address/): national address line orders for nine Arab countries, the Saudi short address, postal-code validation, and the address_lines filter.
 - [Business days](https://marwanmaher0.github.io/django-rtl-admin/workweek/): country weekends, the RTL_ADMIN_WEEKEND override, project-supplied holidays, working-day helpers and validation.
 - [Stock admin RTL defects](https://marwanmaher0.github.io/django-rtl-admin/rtl-defects/): source-level before/after details and limitations.
-- [System checks](https://marwanmaher0.github.io/django-rtl-admin/system-checks/): rtl_admin.E001 and W001 through W008.
+- [System checks](https://marwanmaher0.github.io/django-rtl-admin/system-checks/): rtl_admin.E001 through E004 and W001 through W008 for configuration, admin and model field checks.
 - [Translations](https://marwanmaher0.github.io/django-rtl-admin/translations/): shipped locales and contribution workflow.
 - [Changelog](https://marwanmaher0.github.io/django-rtl-admin/changelog/): release history.
 - [Full documentation for language models](https://marwanmaher0.github.io/django-rtl-admin/llms-full.txt)

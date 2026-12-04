@@ -247,6 +247,18 @@ assert arabic_slugify("پژوهش ۱۴۰۳") == "pzhwhsh-1403"
 See [Arabic slug prepopulation](https://marwanmaher0.github.io/django-rtl-admin/admin-mixin/#arabic-slug-prepopulation)
 for inline setup and opt-outs, or the [Python API](https://marwanmaher0.github.io/django-rtl-admin/api/#arabic-slugify)
 for the helper's cleanup and length rules.
+
+### Choose how to generate a slug
+
+| Use case | API |
+| --- | --- |
+| Generate a Unicode or romanized Latin slug without a model | Import `arabic_slugify` from `django_rtl_admin.slugs`. |
+| Populate a blank slug when saving a model | Declare `slug = ArabicSlugField(populate_from="title", unique=True)`; use `unique_with` instead for a slug local to a category or site. |
+| Keep the original fixed transliteration used with ordinary `SlugField` | Continue importing `arabic_slugify` from `django_rtl_admin`. |
+
+See [Arabic slugs](https://marwanmaher0.github.io/django-rtl-admin/slugs/) for
+examples, scoped database constraints and admin previews.
+
 ### Sort Arabic titles in the changelist
 
 On a `BidiSafeAdminMixin` admin, list the text columns that should use an Arabic
@@ -1014,6 +1026,7 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 ```python
 from django_rtl_admin import (
     ArabicInitialListFilter,
+    ArabicSlugField,
     BidiSafeAdminMixin,
     WrongLayoutSearchMixin,
     detect_wrong_layout,
@@ -1133,6 +1146,7 @@ from django_rtl_admin import (
 | `rtl_admin.E001` | A choice setting (`ISOLATION_DIRECTION`, `NUMERALS` or `LANGUAGE_SWITCHER_LABELS`) has an unsupported value. |
 | `rtl_admin.E002` | A `ModelAdmin` declares an unknown, non-concrete, or malformed `romanized_fields` entry. |
 | `rtl_admin.E003` | `RTL_ADMIN_WEEKEND` is not a mapping, names a country outside the built-in table, or holds a malformed weekend value. |
+| `rtl_admin.E004` | An `ArabicSlugField` names a missing source field in `populate_from`. See the [model field guide](https://marwanmaher0.github.io/django-rtl-admin/slugs/). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

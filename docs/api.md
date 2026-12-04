@@ -203,6 +203,25 @@ for admin integration and validation behavior.
       heading_level: 3
       show_root_full_path: false
 
+## Arabic slugs on models { #arabic-slugs }
+
+Import `arabic_slugify` from **`django_rtl_admin.slugs`** to generate a Unicode
+slug or one based on the [simple romanization scheme](romanize.md#simple-scheme).
+The [package-root helper above](#arabic-slugify) keeps its original signature
+and transliteration rules. Neither helper queries the database.
+
+Use `ArabicSlugField` (also available from the package root) on a model to
+populate a blank slug and resolve collisions for generated values. See
+[Arabic slugs](slugs.md) for normalization examples, field declarations, scoped
+uniqueness constraints and admin previews.
+
+::: django_rtl_admin.slugs
+    options:
+      heading_level: 3
+      members:
+        - arabic_slugify
+        - ArabicSlugField
+
 ## Arabic sort keys
 
 Use `arabic_sort_key(value)` as the `key` for Python's `sorted()`. It returns a

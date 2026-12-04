@@ -1,6 +1,6 @@
 from django.db import models
 
-from django_rtl_admin import TaxIDValidator
+from django_rtl_admin import ArabicSlugField, TaxIDValidator
 
 
 class Thing(models.Model):
@@ -155,3 +155,13 @@ class Taxpayer(models.Model):
 
     def __str__(self):
         return self.tax_id
+
+
+class SlugPreview(models.Model):
+    title = models.CharField(max_length=200)
+    unicode_slug = ArabicSlugField(populate_from="title", blank=True, max_length=40)
+    latin_slug = ArabicSlugField(populate_from="title", mode="latin", blank=True, max_length=40)
+    legacy_slug = models.SlugField(max_length=40, blank=True)
+
+    def __str__(self):
+        return self.title

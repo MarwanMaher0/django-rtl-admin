@@ -91,6 +91,7 @@ EXPECTED_MSGIDS = {
     "This Hijri month",
     "Last Hijri month",
     "This Hijri year",
+    "populate_from refers to missing field '%(field)s'.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

@@ -1,20 +1,21 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001, E002, E003, and W001 through W008 for invalid configuration choices and types, invalid ModelAdmin.romanized_fields, unknown country codes or malformed weekend values in RTL_ADMIN_WEEKEND, app ordering, unknown keys, the missing set_language endpoint, LocaleMiddleware presence and order, switcher codes missing from LANGUAGES, and RTL languages absent from LANGUAGES_BIDI.
+description: Diagnose rtl_admin.E001 through E004 and W001 through W008 for configuration, model field, admin and language-switcher issues.
 ---
 
 # System checks
 
-The app registers eight Django check functions that can emit three error IDs and
-eight warning IDs. Run them as part of your project's normal checks:
+The package can report four error IDs and eight warning IDs. Run the checks
+with Django's standard command:
 
 ```sh
 python manage.py check
 ```
 
-E001 through E003 are Django `Error` objects; W001 through W008 are Django `Warning` objects. Their
-exact prefix is `rtl_admin`, not `django_rtl_admin`. Registration occurs when
-`django_rtl_admin.apps.RTLAdminConfig.ready()` imports the checks module.
+E001 through E004 are Django `Error` objects; W001 through W008 are `Warning`
+objects. Their prefix is `rtl_admin`. `RTLAdminConfig.ready()` registers the
+eight check functions in the checks module. E004 is a model field check
+instead: Django calls `ArabicSlugField.check()` when checking the model.
 
 The checks that inspect configuration read raw settings rather than the runtime
 configuration accessor, so invalid configuration is reported without those
@@ -25,6 +26,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E001` | A choice setting has an unsupported value. | Use one of the accepted choices for the reported option. |
 | `rtl_admin.E002` | A `ModelAdmin` declares an unknown, non-concrete, or malformed `romanized_fields` entry, or an unsupported `romanize_scheme`. | Set `romanized_fields` to a sequence of concrete model field names and `romanize_scheme` to `"icao"` or `"simple"`. |
 | `rtl_admin.E003` | `RTL_ADMIN_WEEKEND` is not a mapping, names a country outside the built-in table, or holds a malformed weekend value. | Map a built-in country code to weekday numbers `0` (Monday) to `6` (Sunday), or remove the entry. |
+| `rtl_admin.E004` | `ArabicSlugField.populate_from` names a field missing from the model. | Use the model field name (e.g. `populate_from="title"`), or omit `populate_from` for a manual slug. See [Arabic slugs](slugs.md#arabic-slug-field). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |

@@ -4,6 +4,7 @@ Public API::
 
     from django_rtl_admin import (
         ArabicInitialListFilter,
+        ArabicSlugField,
         BidiSafeAdminMixin,
         RomanizedNameMixin,
         WrongLayoutSearchMixin,
@@ -163,6 +164,7 @@ from .phones import (
     validate_phone,
 )
 from .romanize import romanize_arabic
+from .slugs import ArabicSlugField
 from .taxids import (
     TaxIDField,
     TaxIDInfo,
@@ -233,6 +235,7 @@ __all__ = [
     "PDI",
     "RLI",
     "ArabicInitialListFilter",
+    "ArabicSlugField",
     "BidiSafeAdminMixin",
     "BusinessDayFieldMixin",
     "BusinessDayValidator",

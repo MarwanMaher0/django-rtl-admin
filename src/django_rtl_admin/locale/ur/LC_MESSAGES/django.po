@@ -319,3 +319,9 @@ msgstr "رواں ہجری سال"
 # improve this wording in a follow-up contribution.
 msgid "This date is a weekend day or a public holiday; choose a business day instead."
 msgstr "یہ تاریخ اختتامِ ہفتہ یا سرکاری چھٹی ہے؛ اس کے بجائے کوئی کام کا دن منتخب کریں۔"
+
+#: slugs.py
+# TRANSLATORS: translated without a native reviewer; please verify the wording.
+#, python-format
+msgid "populate_from refers to missing field '%(field)s'."
+msgstr "populate_from میں جس فیلڈ '%(field)s' کا حوالہ دیا گیا ہے وہ موجود نہیں ہے۔"

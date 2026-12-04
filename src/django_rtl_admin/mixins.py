@@ -33,6 +33,7 @@ from django.utils.safestring import SafeData, mark_safe
 from django.utils.text import smart_split, unescape_string_literal
 from django.utils.translation import gettext
 
+from ._slug_widgets import _ARABIC_SLUG_SCRIPT, _PREPOPULATE_SCRIPT
 from .bidi import PDI, current_direction, isolate, mark_isolated, mark_isolated_runs, text_direction
 from .conf import rtl_settings
 from .formatting import (
@@ -45,6 +46,7 @@ from .formatting import (
     numbering_system,
     transliterate_digits,
 )
+from .slugs import ArabicSlugField
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -271,16 +273,23 @@ def _enable_input_normalization(field: forms.Field) -> None:
 class _PrepopulatedSlugForm(_ModelFormBase):
     _slug_targets: _SlugTargets
     _needs_slug_media: bool
+    _arabic_slug_modes: dict[str, str]
 
     @property
     def media(self) -> forms.Media:
         media = super().media
         if self._needs_slug_media:
             media += forms.Media(js=[_PREPOPULATE_SCRIPT, _SLUG_SCRIPT])
+        if self._arabic_slug_modes:
+            # Custom admin widgets may not supply the stock slug widget's media.
+            media += forms.Media(js=[_PREPOPULATE_SCRIPT, _ARABIC_SLUG_SCRIPT])
         return media
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        for name, mode in self._arabic_slug_modes.items():
+            if name in self.fields:
+                self.fields[name].widget.attrs["data-arabic-slug-mode"] = mode
         for name, (_, allow_unicode, max_length) in self._slug_targets.items():
             field = self.fields.get(name)
             if field is None:
@@ -336,6 +345,7 @@ def _slug_form(
     needs_media: bool,
 ) -> type[forms.ModelForm[Any]]:
     targets: _SlugTargets = {}
+    arabic_modes: dict[str, str] = {}
     for name, sources in prepopulated.items():
         field = form.base_fields.get(name)
         if (
@@ -347,6 +357,11 @@ def _slug_form(
         try:
             model_field = opts.get_field(name)
         except FieldDoesNotExist:
+            continue
+        # ArabicSlugField owns blank-save generation (including collision handling).
+        # Don't turn a blank POST into a nonblank legacy slug before its pre_save().
+        if isinstance(model_field, ArabicSlugField):
+            arabic_modes[name] = model_field.mode
             continue
         if isinstance(model_field, models.SlugField):
             limits = [
@@ -360,7 +375,7 @@ def _slug_form(
                 bool(getattr(model_field, "allow_unicode", False)),
                 min(limits, default=None),
             )
-    if not targets:
+    if not targets and not arabic_modes:
         return form
     wrapped = cast(
         "type[forms.ModelForm[Any]]",
@@ -369,7 +384,8 @@ def _slug_form(
             (_PrepopulatedSlugForm, form),
             {
                 "_slug_targets": targets,
-                "_needs_slug_media": needs_media,
+                "_needs_slug_media": bool(targets) and needs_media,
+                "_arabic_slug_modes": arabic_modes,
                 "media": _PrepopulatedSlugForm.media,
             },
         ),
@@ -380,7 +396,6 @@ def _slug_form(
     return wrapped
 
 
-_PREPOPULATE_SCRIPT = "admin/js/prepopulate.js"
 _SLUG_SCRIPT = "django_rtl_admin/js/slug.js"
 
 

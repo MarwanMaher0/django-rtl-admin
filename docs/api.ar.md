@@ -199,6 +199,25 @@ assert arabic_slugify("مقدمة الكتاب", max_length=3) == "mqd"
       heading_level: 3
       show_root_full_path: false
 
+## معرّفات الروابط العربية في نماذج البيانات { #arabic-slugs }
+
+استورد `arabic_slugify` من **`django_rtl_admin.slugs`** لتوليد معرّف رابط بحروف
+Unicode أو وفق [نظام الرومنة المبسّط](romanize.md#simple-scheme). تحتفظ
+[الدالة المستوردة من جذر الحزمة](#arabic-slugify) بوسائطها وقواعد النقحرة
+السابقة. ولا تستعلم أيّ من الدالتين من قاعدة البيانات.
+
+استخدم `ArabicSlugField` (المتاح أيضًا من جذر الحزمة) في نموذج البيانات لملء
+معرّف الرابط الفارغ وتمييز القيم المولّدة عند التكرار. راجع
+[معرّفات الروابط العربية](slugs.md) للاطّلاع على أمثلة التطبيع وتعريف الحقل
+وقيود التفرّد ضمن النطاق ومعاينة المعرّف في لوحة الإدارة.
+
+::: django_rtl_admin.slugs
+    options:
+      heading_level: 3
+      members:
+        - arabic_slugify
+        - ArabicSlugField
+
 ## مفاتيح الفرز العربية { #arabic-sort-keys }
 
 استخدم `arabic_sort_key(value)` مفتاحًا (`key`) للدالة `sorted()` في بايثون. تعيد نصًا
