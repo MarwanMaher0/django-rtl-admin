@@ -40,6 +40,33 @@ All notable changes to this project are documented here. The format follows
   package deliberately ships no lunar holiday data. Documented in
   `docs/workweek.md` and `docs/workweek.ar.md`.
 
+- **ZATCA (Fatoora) phase 1 QR payloads for Saudi simplified tax invoices.**
+  New pure-Python `django_rtl_admin.zatca` module exporting
+  `encode_zatca_qr(*, seller_name, vat_number, timestamp, total, vat)`,
+  `decode_zatca_qr(value)`, the frozen `ZatcaQR` dataclass,
+  `SaudiVatNumberValidator`, `check_vat_consistency(total, vat, rate=Decimal("0.15"))`
+  and `zatca_payload_display(**field_map)` from the package root. The encoder
+  builds the documented TLV records (tag 1 seller name, 2 VAT registration
+  number, 3 ISO 8601 timestamp, 4 invoice total with VAT, 5 VAT total) with
+  UTF-8 byte lengths and returns the Base64 payload text; amounts use
+  `Decimal` quantized to two decimals with `ROUND_HALF_UP` and ASCII digits,
+  and timestamps accept a `date`, a naive or aware `datetime` (offset kept)
+  or an ISO string (kept verbatim, so a trailing `Z` survives). The decoder
+  never raises: unknown tags, truncated records, invalid UTF-8, bad Base64
+  and missing required tags are reported in `ZatcaQR.problems`; the decoded
+  fields, including the two amounts, are plain strings. `SaudiVatNumberValidator`
+  checks the documented Saudi format (15 digits, first and last both `3`,
+  BR-KSA-40 / BR-KSA-44), accepts Arabic-Indic digits and spaces, and its
+  Arabic and English messages are translated in all six shipped catalogs.
+  `check_vat_consistency` compares the VAT total with `total * rate / (1 +
+  rate)` and documents a one-halala (`0.01`) rounding tolerance. Adds the
+  autoescape-safe `|zatca_qr` template filter (dict or object input) and the
+  `zatca_payload_display` callable for `list_display` and `readonly_fields`.
+  No QR image is rendered and no dependency is added: the Base64 string is
+  passed to a QR library such as `qrcode` or `segno`, as documented in the
+  new `docs/zatca.md` / `docs/zatca.ar.md` guide. Phase 2 cryptographic
+  stamping and reporting are out of scope.
+
 - **Arabic personal name romanization.** New pure-Python
   `django_rtl_admin.romanize` module exporting `romanize_arabic(text, *, scheme="icao")`
   and `RomanizedNameMixin` from the package root. Arabic presentation forms

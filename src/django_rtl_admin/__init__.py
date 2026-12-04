@@ -69,6 +69,12 @@ Public API::
         SaudiShortAddressValidator,
         SaudiShortAddressFormField,
         PostalCodeValidator,
+        SaudiVatNumberValidator,
+        ZatcaQR,
+        check_vat_consistency,
+        decode_zatca_qr,
+        encode_zatca_qr,
+        zatca_payload_display,
         ordinal_words,
         ordinal_short,
         ordinal_display,
@@ -185,6 +191,14 @@ from .workweek import (
     next_business_day,
     previous_business_day,
 )
+from .zatca import (
+    SaudiVatNumberValidator,
+    ZatcaQR,
+    check_vat_consistency,
+    decode_zatca_qr,
+    encode_zatca_qr,
+    zatca_payload_display,
+)
 
 if TYPE_CHECKING:
     # Resolved lazily at runtime (see ``__getattr__``); imported here so type
@@ -255,10 +269,12 @@ __all__ = [
     "SaudiShortAddress",
     "SaudiShortAddressFormField",
     "SaudiShortAddressValidator",
+    "SaudiVatNumberValidator",
     "TaxIDField",
     "TaxIDInfo",
     "TaxIDValidator",
     "WrongLayoutSearchMixin",
+    "ZatcaQR",
     "__version__",
     "add_business_days",
     "amount_to_arabic_words",
@@ -268,8 +284,11 @@ __all__ = [
     "arabic_sort_expression",
     "arabic_sort_key",
     "business_days_between",
+    "check_vat_consistency",
     "current_direction",
+    "decode_zatca_qr",
     "detect_wrong_layout",
+    "encode_zatca_qr",
     "export_as_csv",
     "format_address",
     "format_currency",
@@ -327,4 +346,5 @@ __all__ = [
     "validate_national_id",
     "validate_phone",
     "validate_tax_id",
+    "zatca_payload_display",
 ]

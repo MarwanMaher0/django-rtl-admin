@@ -22,7 +22,7 @@ from django.utils.safestring import SafeData, mark_safe
 from django.utils.translation import get_language, get_language_info
 from django.utils.translation import gettext as _
 
-from .. import address, formatting, ibans, ordinals, phones, taxids, words
+from .. import address, formatting, ibans, ordinals, phones, taxids, words, zatca
 from .. import bidi as bidi_module
 from .. import calendar as calendar_module
 from .. import romanize as romanize_module
@@ -412,6 +412,23 @@ def tax_id_display(value: Any, country: str | None = None) -> str:
         grouped = None
     # Tax numbers are plain text, even if the caller marked a value as HTML-safe.
     return grouped if grouped is not None else escape(value)
+
+
+@register.filter(name="zatca_qr", is_safe=True)
+def zatca_qr(value: Any) -> SafeString:
+    """Base64 ZATCA phase 1 QR payload: ``{{ invoice|zatca_qr }}``.
+
+    Takes a dict or an object with ``seller_name``, ``vat_number``,
+    ``timestamp``, ``total`` and ``vat`` fields and returns the payload text
+    to feed to a QR library; no image is rendered. The output is pure Base64
+    (ASCII, no HTML-special characters), so it is marked safe and needs no
+    escaping; the seller name goes into the payload as written. Missing
+    fields or invalid values render as an empty string.
+    """
+    try:
+        return mark_safe(zatca.encode_zatca_qr(**zatca._payload_fields(value)))
+    except (AttributeError, TypeError, ValueError, ValidationError):
+        return mark_safe("")
 
 
 @register.filter(name="phone_display", is_safe=True, needs_autoescape=True)

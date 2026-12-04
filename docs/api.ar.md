@@ -1296,6 +1296,100 @@ class TaxpayerForm(forms.ModelForm):
         - TaxIDField
         - TaxIDValidator
 
+## حمولات رمز QR لهيئة الزكاة والضريبة والجمارك { #zatca-qr }
+
+يجب أن تحمل الفواتير الضريبية المبسطة في السعودية رمز QR حمولته بنية TLV
+للمرحلة الأولى من برنامج فاتورة لدى هيئة الزكاة والضريبة والجمارك، مشفرة
+بـBase64. تبني `encode_zatca_qr()` نص الحمولة من الحقول الخمسة الموثقة،
+وتقرأه `decode_zatca_qr()` دون أن ترفع استثناءات، بل تسجل المشاكل. لا تُرسم
+أي صورة QR ولا تُضاف أي اعتمادية: مرّر نص Base64 إلى مكتبة QR مثل `qrcode`
+أو `segno`. انظر الدليل الكامل في [حمولات رمز QR](zatca.md).
+
+```python
+from django_rtl_admin import decode_zatca_qr, encode_zatca_qr
+
+payload = encode_zatca_qr(
+    seller_name="مؤسسة الكتب السعودية",
+    vat_number="310122393500003",
+    timestamp="2022-04-25T15:30:00Z",
+    total="1150.00",
+    vat="150.00",
+)
+decoded = decode_zatca_qr(payload)
+assert decoded.seller_name == "مؤسسة الكتب السعودية"
+assert decoded.total == "1150.00"
+assert decoded.problems == []
+```
+
+يتكوّن كل سجل من بايت للوسم وبايت للطول ثم القيمة بترميز UTF-8؛ يعدّ الطول
+البايتات، فالحرف العربي يُحسب بايتين ولا يجوز أن تتجاوز أي قيمة 255 بايت.
+تقبل المبالغ `Decimal` أو `int` أو `float` أو سلاسل رقمية، وتُقرّب إلى خانتين
+عشريتين بأسلوب `ROUND_HALF_UP` وتُكتب بأرقام لاتينية. يقبل الطابع الزمني
+`date` أو `datetime` ساذجًا أو واعيًا بالمنطقة الزمنية (تُحفظ إزاحته) أو
+سلسلة ISO 8601 (تُبقى كما هي، فيبقى الحرف `Z` في نهايتها).
+
+يتحقق `SaudiVatNumberValidator` من الصيغة السعودية الموثقة للرقم الضريبي —
+15 خانة أولاها وأخراها `3` — ويقبل الأرقام العربية الهندية والمسافات.
+رسائله مترجمة في الكتالوجات الستة المرفقة.
+
+```python
+from django.core.exceptions import ValidationError
+from django_rtl_admin import SaudiVatNumberValidator
+
+SaudiVatNumberValidator()("٣١٠ ١٢٢ ٣٩٣ ٥٠٠ ٠٠٣")
+try:
+    SaudiVatNumberValidator()("12345")
+except ValidationError as error:
+    assert error.code == "invalid_length"
+```
+
+تقارن `check_vat_consistency(total, vat, rate=Decimal("0.15"))` إجمالي
+الضريبة بنصيب الضريبة من إجمالي شامل لها، أي `total * rate / (1 + rate)`،
+وتقبل فرقًا لا يتجاوز هللة واحدة (`0.01`) لأن التقريب سطرًا سطرًا قد يختلف
+عن تقريب الفاتورة مرة واحدة.
+
+```python
+from django_rtl_admin import check_vat_consistency
+
+assert check_vat_consistency("1000.00", "130.43")
+assert check_vat_consistency("115.00", "15.00")
+assert not check_vat_consistency("1000.00", "150.00")
+```
+
+في القوالب يرمّز `{{ invoice|zatca_qr }}` قاموسًا أو كائنًا يحمل الحقول
+الخمسة؛ والمخرجات Base64 خالص وآمن مع التهريب التلقائي. وفي لوحة الإدارة
+تعيد `zatca_payload_display(**field_map)` دالة تصلح لـ`list_display` و
+`readonly_fields`:
+
+```python
+from django.contrib import admin
+from django_rtl_admin import zatca_payload_display
+
+
+class InvoiceAdmin(admin.ModelAdmin):
+    list_display = (
+        "seller",
+        zatca_payload_display(
+            seller_name="seller",
+            vat_number="vat_id",
+            timestamp="issued_at",
+            total="total",
+            vat="vat_amount",
+        ),
+    )
+```
+
+::: django_rtl_admin.zatca
+    options:
+      show_root_heading: false
+      members:
+        - encode_zatca_qr
+        - decode_zatca_qr
+        - ZatcaQR
+        - SaudiVatNumberValidator
+        - check_vat_consistency
+        - zatca_payload_display
+
 ## الأعداد الترتيبية العربية { #arabic-ordinals }
 
 لا توفّر Python ولا Django ألفاظًا للأعداد الترتيبية العربية، فتظهر أرقام

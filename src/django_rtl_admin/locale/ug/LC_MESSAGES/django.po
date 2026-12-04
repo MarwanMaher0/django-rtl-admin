@@ -259,6 +259,23 @@ msgstr "%(country)s نىڭ باج نومۇرى %(suffix)s بىلەن ئاخىر�
 msgid "The tax number country must be SA, AE, BH, OM or EG."
 msgstr "باج نومۇرىنىڭ دۆلەت كودى SA، AE، BH، OM ياكى EG بولۇشى كېرەك."
 
+#: zatca.py
+msgid "Use only digits and spaces in a Saudi VAT number."
+msgstr "سەئۇدى باج نومۇرىدا پەقەت رەقەم ۋە بوشلۇق ئىشلىتىڭ."
+
+#: zatca.py
+#, python-format
+msgid "A Saudi VAT number must contain %(length)s digits."
+msgstr "سەئۇدى باج نومۇرى %(length)s خانىلىق بولۇشى كېرەك."
+
+#: zatca.py
+msgid "A Saudi VAT number must start with 3."
+msgstr "سەئۇدى باج نومۇرى 3 بىلەن باشلىنىشى كېرەك."
+
+#: zatca.py
+msgid "A Saudi VAT number must end with 3."
+msgstr "سەئۇدى باج نومۇرى 3 بىلەن ئاخىرلىشىشى كېرەك."
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "پەقەت لاتىن رەقەملىرى، ئەرەب-ھىندى رەقەملىرى ياكى پارس رەقەملىرى ۋە چېسلا ئايرىغۇچلىرىنى ئىشلىتىڭ."
 

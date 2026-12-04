@@ -422,6 +422,34 @@ assert parse_saudi_short_address("rrrd ٢٩٢٩").normalized == "RRRD2929"
 الأسطر المهرّبة بـ`<br>`. راجع
 [العناوين البريدية](https://marwanmaher0.github.io/django-rtl-admin/ar/address/).
 
+## طباعة حمولة رمز QR (ZATCA) على الفواتير الضريبية المبسطة
+
+يجب أن تحمل الفواتير الضريبية المبسطة في السعودية رمز QR حمولته بنية TLV
+للمرحلة الأولى من برنامج فاتورة لدى هيئة الزكاة والضريبة والجمارك، مشفرة
+بـBase64. تبني `encode_zatca_qr()` هذا النص وتقرأه `decode_zatca_qr()` دون
+رفع استثناءات. يتحقق `SaudiVatNumberValidator` من صيغة الرقم الضريبي السعودي
+المكوّن من 15 خانة (أولاها وأخراها `3`)، وتفحص `check_vat_consistency()`
+حساب الضريبة مع سماحة تقريب قدرها هللة واحدة.
+
+```python
+from django_rtl_admin import decode_zatca_qr, encode_zatca_qr
+
+payload = encode_zatca_qr(
+    seller_name="مؤسسة الكتب السعودية",
+    vat_number="310122393500003",
+    timestamp="2022-04-25T15:30:00Z",
+    total="1150.00",
+    vat="150.00",
+)
+assert decode_zatca_qr(payload).total == "1150.00"
+```
+
+استخدم `{{ invoice|zatca_qr }}` في قالب الطباعة، و`zatca_payload_display(...)`
+لعمود في لوحة الإدارة أو حقل للقراءة فقط. لا تُرسم أي صورة QR ولا تُضاف أي
+اعتمادية: مرّر نص Base64 إلى `qrcode` أو `segno` أو أي مُصيّر QR. راجع الدليل
+الكامل في
+[حمولات رمز QR](https://marwanmaher0.github.io/django-rtl-admin/ar/zatca/).
+
 ## الأعداد الترتيبية العربية
 
 لا توفّر Python ولا Django ألفاظًا للأعداد الترتيبية العربية، فتظهر أرقام

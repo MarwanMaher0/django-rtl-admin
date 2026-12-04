@@ -649,6 +649,35 @@ four-digit additional number, `13337-1234`), `EG`, `JO`, `KW`, `MA`, three for
 `<br>`. See
 [Postal addresses](https://marwanmaher0.github.io/django-rtl-admin/address/).
 
+### Print ZATCA QR payloads on simplified tax invoices
+
+Saudi simplified tax invoices must carry a QR code holding the ZATCA
+(Fatoora) phase 1 TLV payload in Base64. `encode_zatca_qr()` builds that
+text and `decode_zatca_qr()` reads it back without raising.
+`SaudiVatNumberValidator` checks the 15-digit Saudi VAT format (first and
+last digit `3`), and `check_vat_consistency()` sanity-checks the VAT
+arithmetic with a one-halala rounding tolerance.
+
+```python
+from django_rtl_admin import decode_zatca_qr, encode_zatca_qr
+
+payload = encode_zatca_qr(
+    seller_name="مؤسسة الكتب السعودية",
+    vat_number="310122393500003",
+    timestamp="2022-04-25T15:30:00Z",
+    total="1150.00",
+    vat="150.00",
+)
+assert decode_zatca_qr(payload).total == "1150.00"
+```
+
+Use `{{ invoice|zatca_qr }}` in a print template and
+`zatca_payload_display(...)` for an admin column or read-only field. No QR
+image is rendered and no dependency is added: pass the Base64 string to
+`qrcode`, `segno`, or any QR renderer. See
+[ZATCA QR payloads](https://marwanmaher0.github.io/django-rtl-admin/zatca/)
+for the full guide.
+
 ### Spell Arabic ordinals
 
 Python and Django have no Arabic ordinal words, so invoices, rankings, steps,
@@ -999,6 +1028,7 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 | `iban_display` | `{{ beneficiary.iban\|iban_display }}` | Group a valid IBAN into four-character blocks inside Unicode LTR isolation (`U+2066`..`U+2069`). |
 | `tax_id_display` | `{{ taxpayer.tax_number\|tax_id_display:"EG" }}` | Group a valid tax number into three-digit blocks inside Unicode LTR isolation. |
 | `address_lines` | `{{ customer.address\|address_lines:"SA" }}`, `{{ customer.address\|address_lines:"SA,en" }}` | Postal address lines in the country's national order, escaped and joined with `<br>`; the optional suffix sets the label language. |
+| `zatca_qr` | `{{ invoice\|zatca_qr }}` | Base64 ZATCA phase 1 TLV payload from a dict or object with the five invoice fields; pure Base64 output, autoescape-safe. |
 | `ordinal_ar` | `{{ n\|ordinal_ar }}`, `{{ n\|ordinal_ar:"f,indef" }}` | Arabic ordinal words (`الثالث`, `ثالثة`); the argument sets the gender (`m`, `f`) and definiteness (`def`, `indef`). |
 | `ordinal_short` | `{{ n\|ordinal_short }}` | Short ordinal of the active language: `3rd`, `الـ3`. |
 | `arabic_words` | `{{ count\|arabic_words:"feminine" }}` | Spell an integer in Arabic; the gender argument is optional. |
@@ -1094,6 +1124,12 @@ from django_rtl_admin import (
     normalize_tax_id,
     parse_tax_id,
     validate_tax_id,
+    SaudiVatNumberValidator,
+    ZatcaQR,
+    encode_zatca_qr,
+    decode_zatca_qr,
+    check_vat_consistency,
+    zatca_payload_display,
     normalize_iban,
     parse_iban,
     validate_iban,

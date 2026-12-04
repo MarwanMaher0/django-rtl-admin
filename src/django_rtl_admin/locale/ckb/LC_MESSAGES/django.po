@@ -259,6 +259,23 @@ msgstr "ژمارەی باجی %(country)s دەبێت بە %(suffix)s کۆتای�
 msgid "The tax number country must be SA, AE, BH, OM or EG."
 msgstr "کۆدی وڵات بۆ ژمارەی باج دەبێت SA، AE، BH، OM یان EG بێت."
 
+#: zatca.py
+msgid "Use only digits and spaces in a Saudi VAT number."
+msgstr "لە ژمارەی باجی سعودیەدا تەنها ڕەقەم و بۆشایی بەکاربهێنە."
+
+#: zatca.py
+#, python-format
+msgid "A Saudi VAT number must contain %(length)s digits."
+msgstr "ژمارەی باجی سعودیە دەبێت لە %(length)s ڕەقەم پێک بێت."
+
+#: zatca.py
+msgid "A Saudi VAT number must start with 3."
+msgstr "ژمارەی باجی سعودیە دەبێت بە 3 دەست پێ بکات."
+
+#: zatca.py
+msgid "A Saudi VAT number must end with 3."
+msgstr "ژمارەی باجی سعودیە دەبێت بە 3 کۆتایی بێت."
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "تەنها ڕەقەمە لاتینی، عەرەبی-هیندی یان فارسییەکان و جیاکەرەوەکانی بەروار بەکاربهێنە."
 

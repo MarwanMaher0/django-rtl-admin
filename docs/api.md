@@ -1318,6 +1318,101 @@ stored number, and does not mask digits.
         - TaxIDField
         - TaxIDValidator
 
+## ZATCA QR payloads { #zatca-qr }
+
+Saudi simplified tax invoices must carry a QR code whose payload is the
+ZATCA (Fatoora) phase 1 TLV structure in Base64. `encode_zatca_qr()` builds
+that payload text from the five documented fields; `decode_zatca_qr()`
+reads one back without raising, reporting problems instead. No QR image is
+rendered and no dependency is added: pass the Base64 string to a QR library
+such as `qrcode` or `segno`. See [ZATCA QR payloads](zatca.md) for the full
+guide.
+
+```python
+from django_rtl_admin import decode_zatca_qr, encode_zatca_qr
+
+payload = encode_zatca_qr(
+    seller_name="مؤسسة الكتب السعودية",
+    vat_number="310122393500003",
+    timestamp="2022-04-25T15:30:00Z",
+    total="1150.00",
+    vat="150.00",
+)
+decoded = decode_zatca_qr(payload)
+assert decoded.seller_name == "مؤسسة الكتب السعودية"
+assert decoded.total == "1150.00"
+assert decoded.problems == []
+```
+
+Each record is one tag byte, one length byte and the UTF-8 value; lengths
+count bytes, so Arabic letters count as two and no value may exceed 255
+bytes. Amounts accept `Decimal`, `int`, `float` or numeric strings and are
+quantized to two decimals with `ROUND_HALF_UP`, written with ASCII digits.
+Timestamps accept a `date`, a naive or aware `datetime` (its own offset is
+kept) or an ISO 8601 string (kept verbatim, so a trailing `Z` survives).
+
+`SaudiVatNumberValidator` checks the documented Saudi VAT format — 15
+digits, first and last both `3` — accepting Arabic-Indic digits and spaces.
+Its messages are translated in the six shipped catalogs.
+
+```python
+from django.core.exceptions import ValidationError
+from django_rtl_admin import SaudiVatNumberValidator
+
+SaudiVatNumberValidator()("٣١٠ ١٢٢ ٣٩٣ ٥٠٠ ٠٠٣")
+try:
+    SaudiVatNumberValidator()("12345")
+except ValidationError as error:
+    assert error.code == "invalid_length"
+```
+
+`check_vat_consistency(total, vat, rate=Decimal("0.15"))` compares the VAT
+total with the VAT share of a VAT-inclusive total, `total * rate / (1 +
+rate)`, and accepts a difference of up to one halala (`0.01`) because
+line-by-line rounding can differ from rounding the invoice once.
+
+```python
+from django_rtl_admin import check_vat_consistency
+
+assert check_vat_consistency("1000.00", "130.43")
+assert check_vat_consistency("115.00", "15.00")
+assert not check_vat_consistency("1000.00", "150.00")
+```
+
+In templates, `{{ invoice|zatca_qr }}` encodes a dict or object with the
+five fields; the output is pure Base64 and autoescape-safe. In the admin,
+`zatca_payload_display(**field_map)` returns a callable for `list_display`
+and `readonly_fields`:
+
+```python
+from django.contrib import admin
+from django_rtl_admin import zatca_payload_display
+
+
+class InvoiceAdmin(admin.ModelAdmin):
+    list_display = (
+        "seller",
+        zatca_payload_display(
+            seller_name="seller",
+            vat_number="vat_id",
+            timestamp="issued_at",
+            total="total",
+            vat="vat_amount",
+        ),
+    )
+```
+
+::: django_rtl_admin.zatca
+    options:
+      show_root_heading: false
+      members:
+        - encode_zatca_qr
+        - decode_zatca_qr
+        - ZatcaQR
+        - SaudiVatNumberValidator
+        - check_vat_consistency
+        - zatca_payload_display
+
 ## Arabic ordinals { #arabic-ordinals }
 
 Python and Django have no Arabic ordinal words, so invoice, ranking, step, and

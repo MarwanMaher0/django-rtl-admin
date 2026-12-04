@@ -272,6 +272,23 @@ msgstr "شمارهٔ مالیاتی %(country)s باید به %(suffix)s ختم 
 msgid "The tax number country must be SA, AE, BH, OM or EG."
 msgstr "کد کشور برای شمارهٔ مالیاتی باید SA، AE، BH، OM یا EG باشد."
 
+#: zatca.py
+msgid "Use only digits and spaces in a Saudi VAT number."
+msgstr "در شمارهٔ مالیاتی عربستان فقط از رقم و فاصله استفاده کنید."
+
+#: zatca.py
+#, python-format
+msgid "A Saudi VAT number must contain %(length)s digits."
+msgstr "شمارهٔ مالیاتی عربستان باید %(length)s رقم داشته باشد."
+
+#: zatca.py
+msgid "A Saudi VAT number must start with 3."
+msgstr "شمارهٔ مالیاتی عربستان باید با 3 شروع شود."
+
+#: zatca.py
+msgid "A Saudi VAT number must end with 3."
+msgstr "شمارهٔ مالیاتی عربستان باید به 3 ختم شود."
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "فقط از رقم‌های لاتین، عربی‌هندی یا فارسی و جداکننده‌های تاریخ استفاده کنید."
 

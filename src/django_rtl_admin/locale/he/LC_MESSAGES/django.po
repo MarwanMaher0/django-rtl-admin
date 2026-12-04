@@ -252,6 +252,23 @@ msgstr "מספר המס של %(country)s חייב להסתיים ברצף %(suff
 msgid "The tax number country must be SA, AE, BH, OM or EG."
 msgstr "קוד המדינה של מספר המס חייב להיות SA, AE, BH, OM או EG."
 
+#: zatca.py
+msgid "Use only digits and spaces in a Saudi VAT number."
+msgstr "במספר המס הסעודי יש להשתמש בספרות וברווחים בלבד."
+
+#: zatca.py
+#, python-format
+msgid "A Saudi VAT number must contain %(length)s digits."
+msgstr "מספר המס הסעודי חייב להכיל %(length)s ספרות."
+
+#: zatca.py
+msgid "A Saudi VAT number must start with 3."
+msgstr "מספר המס הסעודי חייב להתחיל ברצף 3."
+
+#: zatca.py
+msgid "A Saudi VAT number must end with 3."
+msgstr "מספר המס הסעודי חייב להסתיים ברצף 3."
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "יש להשתמש רק בספרות לטיניות, ערביות־הודיות או פרסיות ובסימני הפרדה לתאריך."
 

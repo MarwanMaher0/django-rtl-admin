@@ -11,7 +11,7 @@ Load the library in each Django template that uses it:
 {% load rtl_admin %}
 ```
 
-The library contains 30 filters and 10 tags. Examples below assume it is loaded
+The library contains 32 filters and 10 tags. Examples below assume it is loaded
 and that variables come from the template context. Number examples use numeric
 values or numeric strings; date/time examples use Python date, datetime, or time
 objects. See [Configuration](configuration.md) for shared defaults and the
@@ -385,6 +385,22 @@ Each line is escaped before the join, so HTML in the input stays inert;
 `{% autoescape off %}` disables escaping. Values that are not mappings render
 empty. See [Postal addresses](address.md) for the mapping keys, the national
 line orders and the generic fallback.
+
+### `zatca_qr`
+
+Builds the Base64 ZATCA (Fatoora) phase 1 TLV payload for a simplified tax
+invoice from a dict or object with `seller_name`, `vat_number`, `timestamp`,
+`total` and `vat` fields. The output is pure Base64 — ASCII with no
+HTML-special characters — so it is marked safe and needs no escaping; the
+seller name goes into the payload as written. Missing fields or invalid
+values render as an empty string. No QR image is rendered: pass the payload
+text to a QR library.
+
+```django
+{{ invoice|zatca_qr }}
+```
+
+See [ZATCA QR payloads](zatca.md) for the encoder, decoder and admin helper.
 
 ### `ordinal_ar`
 

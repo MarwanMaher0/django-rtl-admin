@@ -506,6 +506,23 @@ msgstr "يجب أن ينتهي الرقم الضريبي في %(country)s بـ%(
 msgid "The tax number country must be SA, AE, BH, OM or EG."
 msgstr "يجب أن يكون رمز دولة الرقم الضريبي SA أو AE أو BH أو OM أو EG."
 
+#: zatca.py
+msgid "Use only digits and spaces in a Saudi VAT number."
+msgstr "استخدم الأرقام والمسافات فقط في رقم التسجيل الضريبي السعودي."
+
+#: zatca.py
+#, python-format
+msgid "A Saudi VAT number must contain %(length)s digits."
+msgstr "يجب أن يتكوّن رقم التسجيل الضريبي السعودي من %(length)s خانة."
+
+#: zatca.py
+msgid "A Saudi VAT number must start with 3."
+msgstr "يجب أن يبدأ رقم التسجيل الضريبي السعودي بـ3."
+
+#: zatca.py
+msgid "A Saudi VAT number must end with 3."
+msgstr "يجب أن ينتهي رقم التسجيل الضريبي السعودي بـ3."
+
 msgid "Use only Latin, Arabic-Indic or Persian digits and date separators."
 msgstr "استخدم فقط الأرقام اللاتينية أو العربية الهندية أو الفارسية وفواصل التاريخ."
 
