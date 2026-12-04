@@ -653,3 +653,21 @@ msgstr "لا تخلط بين الحروف العربية واللاتينية ف
 #, python-format
 msgid "The plate contains a letter not used on %(country)s plates."
 msgstr "تحتوي اللوحة على حرف غير مستخدم في لوحات %(country)s."
+
+#: bilingual.py
+#, python-format
+msgid "%(field)s (Arabic)"
+msgstr "%(field)s (العربية)"
+
+#: bilingual.py
+#, python-format
+msgid "%(field)s (English)"
+msgstr "%(field)s (الإنجليزية)"
+
+#: bilingual.py
+msgid "The Arabic value is required."
+msgstr "القيمة العربية مطلوبة."
+
+#: bilingual.py
+msgid "The English value is required."
+msgstr "القيمة الإنجليزية مطلوبة."

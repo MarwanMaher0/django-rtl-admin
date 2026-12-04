@@ -423,3 +423,22 @@ msgstr "حروف عربی و لاتین را در یک پلاک ترکیب نک�
 #, python-format
 msgid "The plate contains a letter not used on %(country)s plates."
 msgstr "پلاک شامل حرفی است که در پلاک‌های %(country)s استفاده نمی‌شود."
+
+#: bilingual.py
+# TRANSLATORS: translated without a native reviewer; please verify the wording.
+#, python-format
+msgid "%(field)s (Arabic)"
+msgstr "%(field)s (عربی)"
+
+#: bilingual.py
+#, python-format
+msgid "%(field)s (English)"
+msgstr "%(field)s (انگلیسی)"
+
+#: bilingual.py
+msgid "The Arabic value is required."
+msgstr "مقدار عربی الزامی است."
+
+#: bilingual.py
+msgid "The English value is required."
+msgstr "مقدار انگلیسی الزامی است."

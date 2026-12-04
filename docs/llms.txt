@@ -24,6 +24,7 @@
 - [Configuration](https://marwanmaher0.github.io/django-rtl-admin/configuration/): all RTL_ADMIN settings and defaults.
 - [Template tags and filters](https://marwanmaher0.github.io/django-rtl-admin/template-tags/): bidi, formatting, direction, assets, and language helpers.
 - [BidiSafeAdminMixin](https://marwanmaher0.github.io/django-rtl-admin/admin-mixin/): changelist and read-only field isolation, sorting, exclusions, and security behavior.
+- [Bilingual fields](https://marwanmaher0.github.io/django-rtl-admin/bilingual/): BilingualField contributes plain migration-stable <name>_ar and <name>_en columns with an active-language fallback descriptor; bilingual() and |bilingual pick the active language; BilingualAdminMixin groups pairs with dir/lang attributes, required-side validation, search/list_display expansion, and logical ordering; rtl_admin.E007 checks configuration and name clashes.
 - [Python API](https://marwanmaher0.github.io/django-rtl-admin/api/): bidi and locale-formatting functions.
 - [Arabic slugs](https://marwanmaher0.github.io/django-rtl-admin/slugs/): django_rtl_admin.slugs.arabic_slugify generates Unicode or romanized Latin URL slugs; ArabicSlugField can populate an empty model field and handle collisions globally or within a scope. The older package-root arabic_slugify is unchanged.
 - [Normalized Arabic search](https://marwanmaher0.github.io/django-rtl-admin/search/): ArabicSearchMixin, arabic_search_fields, normalize_arabic, arabic_search_expression, a PostgreSQL pg_trgm functional index, and a normalized shadow column.
@@ -32,7 +33,7 @@
 - [Vehicle plates](https://marwanmaher0.github.io/django-rtl-admin/plates/): Saudi (SA) and Egyptian (EG) 17-letter vehicle registration plate normalization, formatting, PlateField/PlateFormField, the plate template filter, and system check rtl_admin.E006.
 - [ZATCA QR payloads](https://marwanmaher0.github.io/django-rtl-admin/zatca/): phase 1 TLV Base64 QR payloads for Saudi simplified tax invoices, Saudi VAT number validation, and VAT arithmetic checks.
 - [Stock admin RTL defects](https://marwanmaher0.github.io/django-rtl-admin/rtl-defects/): source-level before/after details and limitations.
-- [System checks](https://marwanmaher0.github.io/django-rtl-admin/system-checks/): rtl_admin.E001 through E006 and W001 through W008 for configuration, admin and model field checks.
+- [System checks](https://marwanmaher0.github.io/django-rtl-admin/system-checks/): rtl_admin.E001 through E007 and W001 through W008 for configuration, admin and model field checks.
 - [Translations](https://marwanmaher0.github.io/django-rtl-admin/translations/): shipped locales and contribution workflow.
 - [Changelog](https://marwanmaher0.github.io/django-rtl-admin/changelog/): release history.
 - [Full documentation for language models](https://marwanmaher0.github.io/django-rtl-admin/llms-full.txt)

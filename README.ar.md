@@ -645,3 +645,40 @@ class Vehicle(models.Model):
 `"EG"`. راجع
 [لوحات المركبات](https://marwanmaher0.github.io/django-rtl-admin/ar/plates/)
 للاطّلاع على جداول الحروف الرسمية للسعودية (`SA`) ومصر (`EG`).
+
+## الحقول ثنائية اللغة (العربية والإنجليزية)
+
+خزّن أزواج العربية والإنجليزية في عمودَين عاديَّين مستقرَّين في الترحيلات
+(`<name>_ar` و`<name>_en`) تحت اسم منطقي واحد باستخدام `BilingualField`
+والدالة `bilingual()` ومرشّح القالب `|bilingual` والمزيج `BilingualAdminMixin`:
+
+```python
+from django.contrib import admin
+from django.db import models
+
+from django_rtl_admin import BilingualAdminMixin, BilingualField
+
+
+class Product(models.Model):
+    title = BilingualField("Title", max_length=200, required="ar")
+    description = BilingualField(field_class=models.TextField, required=None)
+
+    def __str__(self):
+        return self.title
+
+
+@admin.register(Product)
+class ProductAdmin(BilingualAdminMixin, admin.ModelAdmin):
+    list_display = ("title",)
+    search_fields = ("title",)
+    ordering = ("title",)
+```
+
+تعيد قراءة `product.title` قيمة اللغة النشطة ثم تتراجع إلى العمود الآخر عند
+الفراغ ثم إلى `""`. يجمّع `BilingualAdminMixin` كل زوج في صف نموذج واحد بالسمات
+`dir="rtl" lang="ar"` و`dir="ltr" lang="en"`، ويفرض الجانب المطلوب برسالة تحقق
+مترجمة، ويوسّع الأسماء المنطقية في `search_fields` و`list_display` و`ordering`.
+ويكشف فحص النظام `rtl_admin.E007` القيم غير الصالحة للخيار `required` وتعارض
+أسماء الحقول. وفي القوالب استخدم
+`{{ product.title_ar|bilingual:product.title_en }}`. راجع
+[الحقول ثنائية اللغة](https://marwanmaher0.github.io/django-rtl-admin/ar/bilingual/).

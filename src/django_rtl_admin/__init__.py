@@ -7,6 +7,9 @@ Public API::
         ArabicSearchMixin,
         ArabicSlugField,
         BidiSafeAdminMixin,
+        BilingualAdminMixin,
+        BilingualField,
+        bilingual,
         RomanizedNameMixin,
         WrongLayoutSearchMixin,
         detect_wrong_layout,
@@ -131,6 +134,7 @@ from .bidi import (
     strip_isolates,
     text_direction,
 )
+from .bilingual import BilingualField, bilingual
 from .conf import DEFAULTS, rtl_settings
 from .formatting import (
     arabic_search_regex,
@@ -220,6 +224,7 @@ if TYPE_CHECKING:
     # Resolved lazily at runtime (see ``__getattr__``); imported here so type
     # checkers see the real objects rather than whatever ``__getattr__`` returns.
     from .actions import export_as_csv, make_csv_export_action
+    from .bilingual import BilingualAdminMixin
     from .filters import ArabicInitialListFilter, arabic_initial_filter
     from .hijri_filters import HijriDateListFilter, hijri_date_filter
     from .keyboard import WrongLayoutSearchMixin, detect_wrong_layout, swap_layout
@@ -231,6 +236,7 @@ __version__ = "0.2.0"
 _LAZY = {
     "ArabicInitialListFilter": ".filters",
     "BidiSafeAdminMixin": ".mixins",
+    "BilingualAdminMixin": ".bilingual",
     "HijriDateListFilter": ".hijri_filters",
     "RomanizedNameMixin": ".romanize",
     "WrongLayoutSearchMixin": ".keyboard",
@@ -268,6 +274,8 @@ __all__ = [
     "ArabicSearchMixin",
     "ArabicSlugField",
     "BidiSafeAdminMixin",
+    "BilingualAdminMixin",
+    "BilingualField",
     "BusinessDayFieldMixin",
     "BusinessDayValidator",
     "HijriDate",
@@ -304,6 +312,7 @@ __all__ = [
     "arabic_slugify",
     "arabic_sort_expression",
     "arabic_sort_key",
+    "bilingual",
     "business_days_between",
     "check_vat_consistency",
     "current_direction",

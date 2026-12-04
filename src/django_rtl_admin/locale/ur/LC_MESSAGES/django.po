@@ -418,3 +418,22 @@ msgstr "ایک ہی نمبر پلیٹ میں عربی اور لاطینی حرو
 #, python-format
 msgid "The plate contains a letter not used on %(country)s plates."
 msgstr "نمبر پلیٹ میں ایسا حرف شامل ہے جو %(country)s کی پلیٹوں پر استعمال نہیں ہوتا۔"
+
+#: bilingual.py
+# TRANSLATORS: translated without a native reviewer; please verify the wording.
+#, python-format
+msgid "%(field)s (Arabic)"
+msgstr "%(field)s (عربی)"
+
+#: bilingual.py
+#, python-format
+msgid "%(field)s (English)"
+msgstr "%(field)s (انگریزی)"
+
+#: bilingual.py
+msgid "The Arabic value is required."
+msgstr "عربی قدر لازمی ہے۔"
+
+#: bilingual.py
+msgid "The English value is required."
+msgstr "انگریزی قدر لازمی ہے۔"

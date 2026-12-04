@@ -410,3 +410,22 @@ msgstr "پیتە عەرەبی و لاتینییەکان لە یەک تابلۆد
 #, python-format
 msgid "The plate contains a letter not used on %(country)s plates."
 msgstr "تابلۆکە پیتێکی تێدایە کە لە تابلۆکانی %(country)s بەکارناهێنرێت."
+
+#: bilingual.py
+# TRANSLATORS: translated without a native reviewer; please verify the wording.
+#, python-format
+msgid "%(field)s (Arabic)"
+msgstr "%(field)s (عەرەبی)"
+
+#: bilingual.py
+#, python-format
+msgid "%(field)s (English)"
+msgstr "%(field)s (ئینگلیزی)"
+
+#: bilingual.py
+msgid "The Arabic value is required."
+msgstr "نرخی عەرەبی پێویستە."
+
+#: bilingual.py
+msgid "The English value is required."
+msgstr "نرخی ئینگلیزی پێویستە."

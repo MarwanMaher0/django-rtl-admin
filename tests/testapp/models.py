@@ -1,6 +1,6 @@
 from django.db import models
 
-from django_rtl_admin import ArabicSlugField, PlateField, TaxIDValidator
+from django_rtl_admin import ArabicSlugField, BilingualField, PlateField, TaxIDValidator
 
 
 class Thing(models.Model):
@@ -177,3 +177,33 @@ class Vehicle(models.Model):
 
     def __str__(self):
         return self.plate
+
+
+class BilingualCategory(models.Model):
+    name = BilingualField(max_length=120, required="en")
+
+    class Meta:
+        app_label = "testapp"
+
+    def __str__(self):
+        return self.name
+
+
+class BilingualProduct(models.Model):
+    title = BilingualField(
+        "Title",
+        max_length=200,
+        required="ar",
+        help_text="Product title in Arabic and English.",
+    )
+    description = BilingualField(field_class=models.TextField, required=None)
+    sku = models.CharField(max_length=40, blank=True)
+    category = models.ForeignKey(
+        BilingualCategory, null=True, blank=True, on_delete=models.SET_NULL
+    )
+
+    class Meta:
+        app_label = "testapp"
+
+    def __str__(self):
+        return self.title

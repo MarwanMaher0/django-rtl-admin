@@ -1819,3 +1819,53 @@ assert format_plate(plate, country="SA", style="both") == "ا ب ح 1234 / ABJ 1
         - format_plate
         - PlateField
         - PlateFormField
+
+## الحقول ثنائية اللغة { #bilingual-fields }
+
+تجمع الوحدة `django_rtl_admin.bilingual` عمودَين للعربية (`<name>_ar`)
+والإنجليزية (`<name>_en`) تحت اسم منطقي واحد مع الإبقاء على عمودَي Django
+العاديَّين والمستقرَّين في الترحيلات:
+
+- يضيف `BilingualField` عمودَين عاديَّين من نوع `models.CharField` أو
+  `models.TextField` (`<name>_ar` و`<name>_en`) عبر `contribute_to_class()`،
+  ويثبّت واصفًا للقراءة فقط من نوع `BilingualDescriptor` يعيد قيمة اللغة النشطة
+  ثم اللغة الأخرى ثم `""`.
+- تطبّق الدالة `bilingual(value_ar, value_en, *, language=None)` قواعد
+  الاختيار والتراجع نفسها خارج النماذج. وفي القوالب استخدم
+  `{{ obj.title_ar|bilingual:obj.title_en }}`.
+- يجمّع `BilingualAdminMixin` كل زوج في صف نموذج واحد مُسمّى بالسمات
+  `dir="rtl" lang="ar"` و`dir="ltr" lang="en"`، ويفرض الجانب المطلوب
+  (`required="ar"` أو `required="en"`) برسالة تحقق مترجمة، ويوسّع الأسماء
+  المنطقية في `search_fields` و`list_display` و`list_display_links`
+  و`sortable_by` و`exclude` و`ordering`.
+- يتحقق فحص النظام `rtl_admin.E007` من قيمة `required` ويكتشف تعارض أسماء
+  الحقول.
+
+```python
+from django.db import models
+
+from django_rtl_admin import BilingualField, bilingual
+
+
+class Product(models.Model):
+    title = BilingualField("Title", max_length=200, required="ar")
+
+
+assert bilingual("كتاب", "Book", language="ar") == "كتاب"
+assert bilingual("", "Book", language="ar") == "Book"
+```
+
+راجع [الحقول ثنائية اللغة](bilingual.md) لأمثلة النماذج والقوالب ولوحة الإدارة
+بالتفصيل.
+
+::: django_rtl_admin.bilingual
+    options:
+      heading_level: 3
+      members:
+        - BilingualField
+        - BilingualDescriptor
+        - bilingual
+        - BilingualAdminMixin
+        - get_bilingual_fields
+        - check_bilingual_model
+        - check_bilingual_models

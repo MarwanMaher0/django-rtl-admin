@@ -116,6 +116,10 @@ EXPECTED_MSGIDS = {
     "A vehicle plate must contain 1 to 4 digits.",
     "Do not mix Arabic and Latin letters in one plate.",
     "The plate contains a letter not used on %(country)s plates.",
+    "%(field)s (Arabic)",
+    "%(field)s (English)",
+    "The Arabic value is required.",
+    "The English value is required.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

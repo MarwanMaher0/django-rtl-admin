@@ -410,3 +410,22 @@ msgstr "بىر نومۇر تاختىسىدا ئەرەبچە ۋە لاتىنچە 
 #, python-format
 msgid "The plate contains a letter not used on %(country)s plates."
 msgstr "نومۇر تاختىسىدا %(country)s تاختىلىرىدا ئىشلىتىلمەيدىغان ھەرپ بار."
+
+#: bilingual.py
+# TRANSLATORS: translated without a native reviewer; please verify the wording.
+#, python-format
+msgid "%(field)s (Arabic)"
+msgstr "%(field)s (ئەرەبچە)"
+
+#: bilingual.py
+#, python-format
+msgid "%(field)s (English)"
+msgstr "%(field)s (ئىنگلىزچە)"
+
+#: bilingual.py
+msgid "The Arabic value is required."
+msgstr "ئەرەبچە قىممەت كىرگۈزۈش شەرت."
+
+#: bilingual.py
+msgid "The English value is required."
+msgstr "ئىنگلىزچە قىممەت كىرگۈزۈش شەرت."

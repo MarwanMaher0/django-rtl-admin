@@ -1,20 +1,20 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E006 and W001 through W008 for invalid settings, model field, romanization and Arabic search and vehicle plate fields, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E007 and W001 through W008 for invalid settings, model field, romanization, Arabic search, vehicle plate and bilingual fields, app order, and language-switcher configuration.
 ---
 
 # System checks
 
-The package can report five error IDs and eight warning IDs. Run the checks
+The package can report seven error IDs and eight warning IDs. Run the checks
 with Django's standard command:
 
 ```sh
 python manage.py check
 ```
 
-E001 through E006 are Django `Error` objects; W001 through W008 are `Warning`
+E001 through E007 are Django `Error` objects; W001 through W008 are `Warning`
 objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
-`RTLAdminConfig.ready()` registers the nine check functions in the checks
+`RTLAdminConfig.ready()` registers the ten check functions in the checks
 module. E004 and E006 are model field checks instead: Django calls
 `ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
@@ -30,6 +30,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E004` | `ArabicSlugField.populate_from` names a field missing from the model. | Use the model field name (e.g. `populate_from="title"`), or omit `populate_from` for a manual slug. See [Arabic slugs](slugs.md#arabic-slug-field). |
 | `rtl_admin.E005` | Invalid `arabic_search_fields` setting or entry. | Use a sequence of text field paths, optionally prefixed with `^` or `=`; omit `@` and lookup suffixes. |
 | `rtl_admin.E006` | `PlateField.country` is not `"SA"` or `"EG"`. | Set `country="SA"` or `country="EG"`. See [Vehicle plates](plates.md#model-and-form-fields). |
+| `rtl_admin.E007` | A `BilingualField` sets `required` to something other than `"ar"`, `"en"`, or `None`, or its logical or generated `<name>_ar` / `<name>_en` column clashes with an existing model field. | Set `required` to `"ar"`, `"en"`, or `None`, and rename or remove the clashing field. See [Bilingual fields](bilingual.md#system-check). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -144,6 +145,32 @@ class Vehicle(models.Model):
 
 See [Vehicle plates](plates.md) for the Saudi and Egyptian letter tables and
 field behavior.
+
+## `rtl_admin.E007`: invalid `BilingualField` { #rtl_admine007-invalid-bilingual-field }
+
+`check_bilingual_fields` inspects every installed model that declares a
+`BilingualField` and emits an E007 error when:
+
+- `required` is not `"ar"`, `"en"`, or `None` (booleans, integers, empty
+  strings, and other language codes are all rejected).
+- The logical attribute name or either contributed column (`<name>_ar`,
+  `<name>_en`) clashes with another field on the same model or an ancestor
+  model, whether declared before or after the `BilingualField`.
+
+Fix the `required` argument or remove the clashing column:
+
+```python
+from django.db import models
+
+from django_rtl_admin import BilingualField
+
+
+class Product(models.Model):
+    title = BilingualField("Title", max_length=200, required="ar")
+```
+
+See [Bilingual fields](bilingual.md) for `BilingualField` and
+`BilingualAdminMixin` usage.
 
 ## `rtl_admin.W001`: app order
 

@@ -403,3 +403,22 @@ msgstr "אין לערבב אותיות ערביות ולטיניות בלוחי�
 #, python-format
 msgid "The plate contains a letter not used on %(country)s plates."
 msgstr "הלוחית מכילה אות שאינה בשימוש בלוחיות %(country)s."
+
+#: bilingual.py
+# TRANSLATORS: translated without a native reviewer; please verify the wording.
+#, python-format
+msgid "%(field)s (Arabic)"
+msgstr "%(field)s (ערבית)"
+
+#: bilingual.py
+#, python-format
+msgid "%(field)s (English)"
+msgstr "%(field)s (אנגלית)"
+
+#: bilingual.py
+msgid "The Arabic value is required."
+msgstr "הערך בערבית הוא שדה חובה."
+
+#: bilingual.py
+msgid "The English value is required."
+msgstr "הערך באנגלית הוא שדה חובה."

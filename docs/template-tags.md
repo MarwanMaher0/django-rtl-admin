@@ -11,7 +11,7 @@ Load the library in each Django template that uses it:
 {% load rtl_admin %}
 ```
 
-The library contains 32 filters and 10 tags. Examples below assume it is loaded
+The library contains 34 filters and 10 tags. Examples below assume it is loaded
 and that variables come from the template context. Number examples use numeric
 values or numeric strings; date/time examples use Python date, datetime, or time
 objects. See [Configuration](configuration.md) for shared defaults and the
@@ -123,6 +123,25 @@ Words are separated by Unicode whitespace, so a Persian word that contains a
 ZWNJ counts as one word. The spacing between the words that are kept is not
 changed. The ellipsis is not counted. Bidi controls, isolation, escaping,
 safe values, and invalid arguments are handled as in `bidi_truncatechars`.
+
+### `bilingual`
+
+Pick the Arabic or English value for Django's active language, falling back to
+the other side when the preferred value is empty or whitespace-only, and to
+`""` when both are empty:
+
+```django
+{{ product.title_ar|bilingual:product.title_en }}
+{{ title_pair|bilingual }}
+{{ title_dict|bilingual }}
+```
+
+Accepts two values piped together, a 2-tuple/list `(value_ar, value_en)`, or a
+mapping `{"ar": ..., "en": ...}`. Under autoescape, the chosen value is escaped
+with `conditional_escape()`: already-safe strings stay safe, while an unsafe
+fallback is always escaped even if the first argument was marked safe. Inside
+`{% autoescape off %}`, the chosen value is returned unescaped. See
+[Bilingual fields](bilingual.md#bilingual-filter).
 
 ## Locale-aware formatting filters
 

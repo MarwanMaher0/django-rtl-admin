@@ -1844,3 +1844,53 @@ assert format_plate(plate, country="SA", style="both") == "ا ب ح 1234 / ABJ 1
         - format_plate
         - PlateField
         - PlateFormField
+
+## Bilingual fields { #bilingual-fields }
+
+`django_rtl_admin.bilingual` pairs Arabic (`<name>_ar`) and English
+(`<name>_en`) columns behind one logical model attribute while keeping plain,
+migration-stable Django columns:
+
+- `BilingualField` contributes ordinary `models.CharField` or
+  `models.TextField` columns (`<name>_ar`, `<name>_en`) via
+  `contribute_to_class()` and installs a read-only `BilingualDescriptor` that
+  resolves the active language, then the other side, then `""`.
+- `bilingual(value_ar, value_en, *, language=None)` applies the same
+  active-language fallback outside a model. In templates, use
+  `{{ obj.title_ar|bilingual:obj.title_en }}`.
+- `BilingualAdminMixin` groups each pair into one labelled admin form row with
+  `dir="rtl" lang="ar"` and `dir="ltr" lang="en"`, enforces `required="ar"` /
+  `required="en"` with a translated validation message, and expands logical
+  names in `search_fields`, `list_display`, `list_display_links`,
+  `sortable_by`, `exclude`, and `ordering`.
+- System check `rtl_admin.E007` validates `required` and detects field name
+  clashes.
+
+```python
+from django.db import models
+
+from django_rtl_admin import BilingualField, bilingual
+
+
+class Product(models.Model):
+    title = BilingualField("Title", max_length=200, required="ar")
+
+
+assert bilingual("كتاب", "Book", language="ar") == "كتاب"
+assert bilingual("", "Book", language="ar") == "Book"
+```
+
+See [Bilingual fields](bilingual.md) for full model, template, and admin
+examples.
+
+::: django_rtl_admin.bilingual
+    options:
+      heading_level: 3
+      members:
+        - BilingualField
+        - BilingualDescriptor
+        - bilingual
+        - BilingualAdminMixin
+        - get_bilingual_fields
+        - check_bilingual_model
+        - check_bilingual_models

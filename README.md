@@ -867,6 +867,45 @@ unsupported `PlateField` `country` is reported by system check
 [Vehicle plates](https://marwanmaher0.github.io/django-rtl-admin/plates/) for
 the official Saudi (`SA`) and Egyptian (`EG`) 17-letter tables.
 
+### Bilingual (Arabic/English) model fields
+
+Store Arabic and English pairs as plain, migration-stable `<name>_ar` and
+`<name>_en` columns with one logical attribute using `BilingualField`, the
+`bilingual()` helper, the `|bilingual` template filter, and
+`BilingualAdminMixin`:
+
+```python
+from django.contrib import admin
+from django.db import models
+
+from django_rtl_admin import BilingualAdminMixin, BilingualField
+
+
+class Product(models.Model):
+    title = BilingualField("Title", max_length=200, required="ar")
+    description = BilingualField(field_class=models.TextField, required=None)
+
+    def __str__(self):
+        return self.title
+
+
+@admin.register(Product)
+class ProductAdmin(BilingualAdminMixin, admin.ModelAdmin):
+    list_display = ("title",)
+    search_fields = ("title",)
+    ordering = ("title",)
+```
+
+Reading `product.title` resolves the active language, falls back to the other
+column when empty, and returns `""` when both are empty. `BilingualAdminMixin`
+groups each pair into one labelled admin row with `dir="rtl" lang="ar"` and
+`dir="ltr" lang="en"`, enforces the required side with a translated validation
+message, and expands logical names in `search_fields`, `list_display`, and
+`ordering`. System check `rtl_admin.E007` catches invalid `required` values and
+field name clashes. In templates, use
+`{{ product.title_ar|bilingual:product.title_en }}`. See
+[Bilingual fields](https://marwanmaher0.github.io/django-rtl-admin/bilingual/).
+
 ---
 
 ## What you get
@@ -1236,6 +1275,7 @@ from django_rtl_admin import (
 | `rtl_admin.E004` | An `ArabicSlugField` names a missing source field in `populate_from`. See the [model field guide](https://marwanmaher0.github.io/django-rtl-admin/slugs/). |
 | `rtl_admin.E005` | Invalid `arabic_search_fields` setting or path. Use text field paths, optionally prefixed with `^` or `=`; `@` and lookup suffixes are not supported. |
 | `rtl_admin.E006` | A `PlateField` declares a `country` other than `"SA"` or `"EG"`. See [Vehicle plates](https://marwanmaher0.github.io/django-rtl-admin/plates/). |
+| `rtl_admin.E007` | A `BilingualField` sets `required` to something other than `"ar"`, `"en"`, or `None`, or its logical or generated `<name>_ar` / `<name>_en` column clashes with an existing model field. See [Bilingual fields](https://marwanmaher0.github.io/django-rtl-admin/bilingual/). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

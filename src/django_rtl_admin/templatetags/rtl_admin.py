@@ -27,6 +27,7 @@ from .. import bidi as bidi_module
 from .. import calendar as calendar_module
 from .. import romanize as romanize_module
 from .. import workweek as workweek_module
+from ..bilingual import bilingual as pick_bilingual
 from ..conf import rtl_settings
 from ..nationalid import national_id_display
 from ..truncate import truncate_text
@@ -133,6 +134,38 @@ def bidi_truncatewords(value: Any, arg: Any, autoescape: bool = True) -> Any:
     and wrapped in ``FSI``...``PDI`` like ``bidi_truncatechars``.
     """
     return _truncate(value, arg, "words", " \u2026", autoescape)
+
+
+@register.filter(name="bilingual", needs_autoescape=True)
+def bilingual_filter(value: Any, arg: Any = None, autoescape: bool = True) -> str:
+    """Pick the Arabic or English value for the active language, with fallback.
+
+    Supports three forms:
+
+    - ``{{ obj.title_ar|bilingual:obj.title_en }}`` — Arabic value piped with
+      the English fallback as the filter argument.
+    - ``{{ pair|bilingual }}`` — a 2-tuple/list ``(value_ar, value_en)``.
+    - ``{{ mapping|bilingual }}`` — a mapping ``{"ar": ..., "en": ...}``.
+
+    When ``autoescape`` is on, the chosen value is escaped with
+    ``conditional_escape`` (preserving ``SafeString`` values without marking an
+    unsafe fallback safe).  When ``autoescape`` is off, the chosen value is
+    returned unescaped.
+    """
+    if arg is None and isinstance(value, Mapping):
+        chosen = pick_bilingual(value.get("ar"), value.get("en"))
+    elif (
+        arg is None
+        and isinstance(value, SequenceABC)
+        and not isinstance(value, (str, bytes, bytearray))
+        and len(value) == 2
+    ):
+        chosen = pick_bilingual(value[0], value[1])
+    else:
+        chosen = pick_bilingual(value, arg)
+    if autoescape:
+        return conditional_escape(chosen)
+    return chosen
 
 
 # ---------------------------------------------------------------------------

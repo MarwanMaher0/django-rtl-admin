@@ -24,6 +24,22 @@ All notable changes to this project are documented here. The format follows
   and system check `rtl_admin.E006` reports any `PlateField` `country` other
   than `"SA"` or `"EG"`. Documented in `docs/plates.md` and
   `docs/plates.ar.md`.
+- **Bilingual (Arabic/English) model fields, template helper, and admin mixin.**
+  New `django_rtl_admin.bilingual` module exporting `BilingualField`,
+  `bilingual()`, and lazy `BilingualAdminMixin` from the package root.
+  `BilingualField` contributes plain, migration-stable `<name>_ar` and
+  `<name>_en` (`CharField` or `TextField`) columns through
+  `contribute_to_class()` and installs a read-only descriptor resolving active
+  language → other column → `""`. `bilingual(value_ar, value_en)` and the new
+  `|bilingual` template filter in `{% load rtl_admin %}` apply the same
+  fallback with safe autoescaping. `BilingualAdminMixin` groups each pair into
+  one labelled admin form row with `dir="rtl" lang="ar"` and
+  `dir="ltr" lang="en"`, enforces `required="ar"` / `required="en"` with
+  translated validation messages across all six shipped locales, expands
+  logical names in `search_fields`, `list_display`, `list_display_links`,
+  `sortable_by`, and `exclude`, and supports logical-name `ordering`. System
+  check `rtl_admin.E007` reports invalid `required` values and field name
+  clashes. Documented in `docs/bilingual.md` and `docs/bilingual.ar.md`.
 - **Arabic URL slugs on models.** `django_rtl_admin.slugs.arabic_slugify()`
   generates Unicode slugs or Latin slugs using the simple romanization scheme.
   The opt-in `ArabicSlugField` populates a blank slug from a source field and

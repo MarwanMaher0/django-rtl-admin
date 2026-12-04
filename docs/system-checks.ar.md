@@ -1,20 +1,20 @@
 ---
 title: فحوصات النظام | django-rtl-admin
-description: شخّص أخطاء rtl_admin.E001 إلى E006 وتحذيرات W001 إلى W008 المرتبطة بالإعدادات وحقول النماذج والرومنة والبحث العربي ولوحات المركبات وترتيب التطبيقات وإعداد مبدّل اللغة.
+description: شخّص أخطاء rtl_admin.E001 إلى E007 وتحذيرات W001 إلى W008 المرتبطة بالإعدادات وحقول النماذج والرومنة والبحث العربي ولوحات المركبات والحقول ثنائية اللغة وترتيب التطبيقات وإعداد مبدّل اللغة.
 ---
 
 # فحوصات النظام { #system-checks }
 
-قد تصدر الحزمة خمسة معرّفات للأخطاء وثمانية للتحذيرات. شغّل الفحوصات بأمر
+قد تصدر الحزمة سبعة معرّفات للأخطاء وثمانية للتحذيرات. شغّل الفحوصات بأمر
 Django المعتاد:
 
 ```sh
 python manage.py check
 ```
 
-تمثّل E001 إلى E006 كائنات `Error` في Django، وتمثّل W001 إلى W008 كائنات
+تمثّل E001 إلى E007 كائنات `Error` في Django، وتمثّل W001 إلى W008 كائنات
 `Warning`؛ وتبدأ المعرّفات جميعًا بـ`rtl_admin` لا `django_rtl_admin`. تسجّل
-`RTLAdminConfig.ready()` دوال الفحص التسع في وحدة الفحوصات. أما E004 وE006 فيصدران
+`RTLAdminConfig.ready()` دوال الفحص العشر في وحدة الفحوصات. أما E004 وE006 فيصدران
 عن فحص حقول في نموذج البيانات: يستدعي Django الطريقتين `ArabicSlugField.check()`
 و`PlateField.check()` عند فحص النموذج.
 
@@ -30,6 +30,7 @@ python manage.py check
 | `rtl_admin.E004` | يشير `ArabicSlugField.populate_from` إلى حقل غير موجود في النموذج. | استخدم اسم حقل النموذج (مثل `populate_from="title"`)، أو احذف `populate_from` لإدخال المعرّف يدويًا. راجع [معرّفات الروابط العربية](slugs.md#arabic-slug-field). |
 | `rtl_admin.E005` | قيمة `arabic_search_fields` أو أحد مداخلها غير صالح. | حدّد تسلسلًا من المسارات التي تنتهي بحقول نصية، ببادئة `^` أو `=` أو دونها؛ لا تستخدم `@` أو لواحق الاستعلام. |
 | `rtl_admin.E006` | قيمة `PlateField.country` ليست `"SA"` ولا `"EG"`. | اضبط `country="SA"` أو `country="EG"`. راجع [لوحات المركبات](plates.md#model-and-form-fields). |
+| `rtl_admin.E007` | يضبط `BilingualField` الخيار `required` على قيمة غير `"ar"` أو `"en"` أو `None`، أو يتعارض اسمه المنطقي أو أحد العمودين `<name>_ar` / `<name>_en` مع حقل موجود في النموذج. | اضبط `required` على `"ar"` أو `"en"` أو `None`، وأعِد تسمية الحقل المتعارض أو احذفه. راجع [الحقول ثنائية اللغة](bilingual.md#system-check). |
 | `rtl_admin.W001` | تطبيق لوحة إدارة RTL مُدرج بعد تطبيق الإدارة المرفق مع Django. | ضع `django_rtl_admin` قبل `django.contrib.admin`. |
 | `rtl_admin.W002` | يحتوي `RTL_ADMIN` على مفاتيح غير مدعومة. | صحّح المفاتيح التي أُبلغ عنها أو احذفها. |
 | `rtl_admin.W003` | المبدّل مفعّل ولا يمكن توليد عنوان `set_language`. | أضف مسار نقطة نهاية اللغة في Django أو عطّل المبدّل. |
@@ -141,6 +142,32 @@ class Vehicle(models.Model):
 
 راجع [لوحات المركبات](plates.md) للاطّلاع على جداول حروف السعودية ومصر وسلوك
 الحقل.
+
+## `rtl_admin.E007`: تعريف غير صالح في `BilingualField` { #rtl_admine007-invalid-bilingual-field }
+
+يفحص `check_bilingual_fields` كل نموذج مثبّت يعرّف `BilingualField` ويصدر خطأ
+E007 عندما:
+
+- لا تكون قيمة `required` إحدى القيم `"ar"` أو `"en"` أو `None` (تُرفض القيم
+  المنطقية والأعداد الصحيحة والسلاسل الفارغة ورموز اللغات الأخرى).
+- يتعارض الاسم المنطقي أو أحد العمودين المُضافين (`<name>_ar` و`<name>_en`) مع
+  حقل آخر في النموذج نفسه أو في نموذج أب، سواء عُرّف قبل `BilingualField` أو
+  بعده.
+
+صحّح وسيط `required` أو أزِل العمود المتعارض:
+
+```python
+from django.db import models
+
+from django_rtl_admin import BilingualField
+
+
+class Product(models.Model):
+    title = BilingualField("Title", max_length=200, required="ar")
+```
+
+راجع [الحقول ثنائية اللغة](bilingual.md) لمعرفة طريقة استخدام `BilingualField`
+و`BilingualAdminMixin`.
 
 ## `rtl_admin.W001`: ترتيب التطبيقات { #rtl_adminw001-app-order }
 
@@ -327,7 +354,7 @@ RTL_ADMIN = {
 }
 ```
 
-يتجاوز هذا W003 وW004 وW007 وW008 ويمنع ظهور النموذج وسكربته. تظل E001 وE002 وE003 وE004 وE005 وW001 وW002
+يتجاوز هذا W003 وW004 وW007 وW008 ويمنع ظهور النموذج وسكربته. تظل E001 وE002 وE003 وE004 وE005 وE006 وE007 وW001 وW002
 وW005 وW006 تعمل. يمكن أن يحدث W003 وW004 معًا، ويظلان يعملان حتى عند ضبط لغة
 واحدة فقط، رغم أن النموذج يختفي في تلك الحالة.
 

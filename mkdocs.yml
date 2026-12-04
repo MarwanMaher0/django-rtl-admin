@@ -43,6 +43,7 @@ nav:
       - Template tags and filters: template-tags.md
       - BidiSafeAdminMixin: admin-mixin.md
       - Normalized Arabic search: search.md
+      - Bilingual fields: bilingual.md
       - Arabic name romanization: romanize.md
       - Arabic slugs: slugs.md
       - System checks: system-checks.md
@@ -87,6 +88,7 @@ plugins:
             Template tags and filters: وسوم القوالب ومرشحاتها
             BidiSafeAdminMixin: المزيج BidiSafeAdminMixin
             Normalized Arabic search: البحث العربي بعد التطبيع
+            Bilingual fields: الحقول ثنائية اللغة
             Arabic name romanization: رومنة الأسماء العربية
             Arabic slugs: معرّفات الروابط العربية
             System checks: فحوصات النظام

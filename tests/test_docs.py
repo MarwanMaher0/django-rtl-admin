@@ -17,6 +17,7 @@ TRANSLATED = (
     "template-tags",
     "admin-mixin",
     "search",
+    "bilingual",
     "romanize",
     "slugs",
     "api",

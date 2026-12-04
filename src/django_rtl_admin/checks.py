@@ -10,6 +10,7 @@ from django.conf import settings
 from django.core.checks import Error, Warning, register
 from django.utils.functional import Promise
 
+from .bilingual import check_bilingual_models
 from .calendar import is_valid_first_day_of_week, is_valid_weekend_days
 from .conf import CHOICES, SETTINGS_KEY, rtl_settings
 from .romanize import check_romanized_admin
@@ -375,3 +376,11 @@ def check_arabic_search_fields(
         if app_configs is None or model._meta.app_config in app_configs
         for issue in check_arabic_search_admin(model_admin)
     ]
+
+
+@register()
+def check_bilingual_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Validate ``BilingualField`` declarations on installed models (``rtl_admin.E007``)."""
+    return check_bilingual_models(app_configs)
