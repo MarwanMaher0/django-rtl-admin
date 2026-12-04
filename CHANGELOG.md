@@ -40,6 +40,14 @@ All notable changes to this project are documented here. The format follows
   `sortable_by`, and `exclude`, and supports logical-name `ordering`. System
   check `rtl_admin.E007` reports invalid `required` values and field name
   clashes. Documented in `docs/bilingual.md` and `docs/bilingual.ar.md`.
+- **Bilingual fields keep declaration order and expand overridden admin hooks.**
+  The two columns of a `BilingualField` now sit at the field's declaration
+  position (also in abstract bases) instead of after later fields.
+  `BilingualAdminMixin` expands logical names returned by overridden
+  `get_ordering`, `get_exclude`, `get_readonly_fields`, `get_fields`,
+  `get_fieldsets`, `get_search_fields`, `get_list_display`,
+  `get_list_display_links` and `get_sortable_by`; a logical name in
+  `readonly_fields` makes both columns read-only.
 - **Arabic URL slugs on models.** `django_rtl_admin.slugs.arabic_slugify()`
   generates Unicode slugs or Latin slugs using the simple romanization scheme.
   The opt-in `ArabicSlugField` populates a blank slug from a source field and

@@ -134,7 +134,7 @@ order) and adds the following behavior:
   labelled admin `.form-row`, whether `fields`/`fieldsets` are auto-generated
   or list the logical name (`"title"`) or both column names. Listing a logical
   name in `exclude` excludes both columns; listing it in `readonly_fields`
-  keeps the logical descriptor as a read-only field.
+  makes both columns read-only, so a POST cannot change them.
 - **Explicit direction, language, and labels.** The Arabic input receives
   `dir="rtl" lang="ar"` with the translated label `"%(field)s (Arabic)"`; the
   English input receives `dir="ltr" lang="en"` with `"%(field)s (English)"`.
@@ -150,6 +150,14 @@ order) and adds the following behavior:
   values remain visible and individually sortable. Logical names in `ordering`
   (ascending `"title"` or descending `"-title"`) pass Django's admin checks and
   sort by `<name>_ar` first in Arabic and `<name>_en` first in English.
+- **Overridden hooks and declaration order.** Logical names returned by
+  your own `get_ordering`, `get_exclude`, `get_readonly_fields`, `get_fields`,
+  `get_fieldsets`, `get_search_fields`, `get_list_display`,
+  `get_list_display_links`, or `get_sortable_by` are expanded too, with or
+  without calling `super()`; the hooks stay ordinary bound methods. The two
+  columns of a `BilingualField` sit at the field's declaration position in
+  `_meta.fields`, migrations, and the default admin form, including in
+  abstract base models.
 
 ## System check { #system-check }
 

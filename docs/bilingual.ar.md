@@ -134,7 +134,7 @@ class ProductAdmin(BilingualAdminMixin, BidiSafeAdminMixin, admin.ModelAdmin):
   `.form-row` واحد مُسمّى في نموذج لوحة الإدارة، سواء وُلّدت `fields`/`fieldsets`
   تلقائيًا أو ذكرت الاسم المنطقي (`"title"`) أو اسمَي العمودين معًا. ويستبعد
   إدراج الاسم المنطقي في `exclude` كلا العمودين، بينما يُبقيه إدراجه في
-  `readonly_fields` واصفًا للقراءة فقط.
+  `readonly_fields` جعل العمودَين للقراءة فقط فلا يغيّرهما طلب POST.
 - **تحديد الاتجاه واللغة والتسميات صراحةً.** يحصل حقل العربية على
   `dir="rtl" lang="ar"` مع التسمية المترجمة `"%(field)s (Arabic)"`، ويحصل حقل
   الإنجليزية على `dir="ltr" lang="en"` مع `"%(field)s (English)"`.
@@ -150,6 +150,13 @@ class ProductAdmin(BilingualAdminMixin, BidiSafeAdminMixin, admin.ModelAdmin):
   وقابلًا للفرز على حدة. وتجتاز الأسماء المنطقية في `ordering` (تصاعديًا
   `"title"` أو تنازليًا `"-title"`) فحوصات لوحة إدارة Django، وتفرز بحسب
   `<name>_ar` أولًا في العربية وبحسب `<name>_en` أولًا في الإنجليزية.
+- **الدوال المعاد تعريفها وترتيب التصريح.** تتوسّع كذلك الأسماء المنطقية
+  التي تعيدها دوالك `get_ordering` و`get_exclude` و`get_readonly_fields`
+  و`get_fields` و`get_fieldsets` و`get_search_fields` و`get_list_display`
+  و`get_list_display_links` و`get_sortable_by`، سواء استدعت `super()` أو لم
+  تستدعه، وتبقى هذه الدوال طرائق مرتبطة عادية. ويقع عمودا `BilingualField`
+  في موضع تصريح الحقل داخل `_meta.fields` والترحيلات ونموذج لوحة الإدارة
+  الافتراضي، بما في ذلك النماذج الأساسية المجرّدة.
 
 ## فحص النظام { #system-check }
 

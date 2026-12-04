@@ -636,7 +636,8 @@ def test_admin_mixin_grouping_fieldsets_exclude_and_readonly():
     assert ma_half.get_fields(request) == ["title_ar", "sku"]
 
     ma_ro = ReadonlyLogicalAdmin(BilingualProduct, site)
-    assert ma_ro.get_fields(request) == ["title", "sku"]
+    assert ma_ro.get_readonly_fields(request) == ("title_ar", "title_en")
+    assert ma_ro.get_fields(request) == [("title_ar", "title_en"), "sku"]
 
 
 def test_admin_mixin_check_allows_logical_ordering_and_rejects_unknown():

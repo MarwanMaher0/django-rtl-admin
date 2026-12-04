@@ -24,8 +24,10 @@ with a translated validation message, and let ``search_fields``,
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from types import FunctionType
 from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 from django.apps import apps
@@ -279,6 +281,10 @@ class BilingualField:
         self.db_index = db_index
         self.default = default
         self.editable = editable
+        # Reserve two consecutive creation counters so the generated columns sort
+        # at this declaration's position among the model's other fields.
+        self.creation_counter = models.Field.creation_counter
+        models.Field.creation_counter += 2
 
     def _build_column(self, *, blank: bool, owner_tag: tuple[str, str]) -> models.Field[Any, Any]:
         kwargs: dict[str, Any] = {
@@ -290,6 +296,7 @@ class BilingualField:
         if self.max_length is not None:
             kwargs["max_length"] = self.max_length
         column: models.Field[Any, Any] = self.field_class(**kwargs)
+        column.creation_counter = self.creation_counter + (0 if owner_tag[1] == "ar" else 1)
         setattr(column, _BILINGUAL_OWNER_ATTR, owner_tag)
         return column
 
@@ -484,8 +491,25 @@ class BilingualAdminMixin(_Base):
     - Enforces ``required="ar"`` / ``required="en"`` with a translated
       validation message on the required side.
     - Expands logical bilingual names in ``search_fields``, ``list_display``,
-      ``list_display_links``, ``sortable_by``, ``exclude``, and ``ordering``.
+      ``list_display_links``, ``sortable_by``, ``exclude``, ``readonly_fields``,
+      and ``ordering``, including the values returned by ``get_*`` hooks that a
+      subclass overrides.  A logical name in ``readonly_fields`` makes both
+      columns read-only.
     """
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        # An overridden hook that returns a logical name would bypass the mixin's
+        # expansion.  Wrap such hooks on the class (they stay ordinary bound
+        # methods, as Django's admin checks expect) and expand their result.
+        for name in _EXPANDING_HOOKS:
+            owner = next((k for k in cls.__mro__ if name in k.__dict__), None)
+            if owner is None or owner is BilingualAdminMixin:
+                continue
+            func = owner.__dict__[name]
+            if not isinstance(func, FunctionType) or getattr(func, _HOOK_WRAPPED_ATTR, False):
+                continue
+            setattr(cls, name, _wrap_hook(name, func))
 
     def _bilingual_specs(self) -> dict[str, _BilingualSpec]:
         return get_bilingual_fields(self.model)
@@ -619,51 +643,78 @@ class BilingualAdminMixin(_Base):
 
         return grouped
 
-    def get_exclude(
-        self, request: HttpRequest, obj: Any = None
-    ) -> list[str] | tuple[str, ...] | None:
-        excluded = super().get_exclude(request, obj)
-        if excluded is None:
-            return None
+    def _expand_pairs(self, names: Sequence[Any]) -> tuple[Any, ...]:
+        """Replace each logical bilingual name with its two columns."""
         specs = self._bilingual_specs()
-        if not specs:
-            return excluded
-        expanded: list[str] = []
-        for name in excluded:
-            spec = specs.get(name)
+        expanded: list[Any] = []
+        for name in names:
+            spec = specs.get(name) if isinstance(name, str) else None
             if spec is not None:
                 expanded.extend((spec.ar_field_name, spec.en_field_name))
             else:
                 expanded.append(name)
         return tuple(dict.fromkeys(expanded))
 
-    def get_fields(self, request: HttpRequest, obj: Any = None) -> list[Any]:
-        fields = super().get_fields(request, obj)
+    def _expand_exclude(self, excluded: Any) -> Any:
+        if excluded is None or not self._bilingual_specs():
+            return excluded
+        return self._expand_pairs(excluded)
+
+    def _expand_readonly(self, readonly: Any) -> Any:
+        if not readonly or not self._bilingual_specs():
+            return readonly
+        return self._expand_pairs(readonly)
+
+    def get_exclude(
+        self, request: HttpRequest, obj: Any = None
+    ) -> list[str] | tuple[str, ...] | None:
+        return cast(
+            "list[str] | tuple[str, ...] | None",
+            self._expand_exclude(super().get_exclude(request, obj)),
+        )
+
+    def get_readonly_fields(
+        self, request: HttpRequest, obj: Any = None
+    ) -> list[str] | tuple[str, ...]:
+        return cast(
+            "list[str] | tuple[str, ...]",
+            self._expand_readonly(super().get_readonly_fields(request, obj)),
+        )
+
+    def _group_for_request(
+        self, fields: Sequence[Any], request: HttpRequest, obj: Any
+    ) -> list[Any]:
         readonly = set(self.get_readonly_fields(request, obj))
         excluded = set(self.get_exclude(request, obj) or ())
         return self._group_fields(fields, readonly=readonly, excluded=excluded)
 
-    def get_fieldsets(self, request: HttpRequest, obj: Any = None) -> list[tuple[Any, Any]]:
-        fieldsets = super().get_fieldsets(request, obj)
-        specs = self._bilingual_specs()
-        if not specs:
+    def _group_fieldsets(
+        self, fieldsets: Sequence[Any], request: HttpRequest, obj: Any
+    ) -> list[tuple[Any, Any]]:
+        if not self._bilingual_specs():
             return list(fieldsets)
-        readonly = set(self.get_readonly_fields(request, obj))
-        excluded = set(self.get_exclude(request, obj) or ())
         result: list[tuple[Any, Any]] = []
         for title, opts in fieldsets:
             new_opts: dict[str, Any] = dict(opts)
             if "fields" in new_opts:
-                new_opts["fields"] = self._group_fields(
-                    new_opts["fields"], readonly=readonly, excluded=excluded
-                )
+                new_opts["fields"] = self._group_for_request(new_opts["fields"], request, obj)
             result.append((title, new_opts))
         return result
+
+    def get_fields(self, request: HttpRequest, obj: Any = None) -> list[Any]:
+        return self._group_for_request(super().get_fields(request, obj), request, obj)
+
+    def get_fieldsets(self, request: HttpRequest, obj: Any = None) -> list[tuple[Any, Any]]:
+        return self._group_fieldsets(super().get_fieldsets(request, obj), request, obj)
 
     # -- changelist search, display, and ordering --------------------------
 
     def get_search_fields(self, request: HttpRequest) -> list[str] | tuple[str, ...]:
-        fields = super().get_search_fields(request)
+        return cast(
+            "list[str] | tuple[str, ...]", self._expand_search(super().get_search_fields(request))
+        )
+
+    def _expand_search(self, fields: Any) -> Any:
         if not fields:
             return fields
         expanded: list[str] = []
@@ -718,21 +769,26 @@ class BilingualAdminMixin(_Base):
     def get_list_display_links(
         self, request: HttpRequest, list_display: _ListDisplay
     ) -> _ListDisplay:
-        links = super().get_list_display_links(request, list_display)
-        if links is None:
-            return links
-        return self._expand_display_sequence(links)
+        return cast(
+            "_ListDisplay",
+            self._expand_optional_display(super().get_list_display_links(request, list_display)),
+        )
 
     def get_sortable_by(self, request: HttpRequest) -> _ListDisplay:
-        sortable = super().get_sortable_by(request)
-        if sortable is None:
-            return sortable
-        return self._expand_display_sequence(sortable)
+        return cast("_ListDisplay", self._expand_optional_display(super().get_sortable_by(request)))
+
+    def _expand_optional_display(self, entries: Any) -> Any:
+        return None if entries is None else self._expand_display_sequence(entries)
 
     def get_ordering(
         self, request: HttpRequest
     ) -> list[str | Combinable] | tuple[str | Combinable, ...]:
-        ordering = super().get_ordering(request)
+        return cast(
+            "list[str | Combinable] | tuple[str | Combinable, ...]",
+            self._expand_ordering(super().get_ordering(request)),
+        )
+
+    def _expand_ordering(self, ordering: Any) -> Any:
         if not ordering:
             return ordering
         first, _second = _language_order()
@@ -758,3 +814,53 @@ class BilingualAdminMixin(_Base):
             if term not in expanded:
                 expanded.append(term)
         return tuple(expanded)
+
+
+# Hooks whose overridden results are expanded by ``BilingualAdminMixin.__init_subclass__``.
+_EXPANDING_HOOKS = (
+    "get_exclude",
+    "get_readonly_fields",
+    "get_fields",
+    "get_fieldsets",
+    "get_search_fields",
+    "get_list_display",
+    "get_list_display_links",
+    "get_sortable_by",
+    "get_ordering",
+)
+_HOOK_WRAPPED_ATTR = "_rtl_admin_bilingual_wrapped"
+
+
+def _expand_hook_result(
+    admin_obj: Any, name: str, result: Any, args: tuple[Any, ...], kwargs: dict[str, Any]
+) -> Any:
+    """Expand logical bilingual names in ``result`` returned by the ``name`` hook."""
+    if name == "get_exclude":
+        return admin_obj._expand_exclude(result)
+    if name == "get_readonly_fields":
+        return admin_obj._expand_readonly(result)
+    if name == "get_search_fields":
+        return admin_obj._expand_search(result)
+    if name == "get_ordering":
+        return admin_obj._expand_ordering(result)
+    if name in ("get_fields", "get_fieldsets"):
+        request = args[0] if args else kwargs.get("request")
+        obj = args[1] if len(args) > 1 else kwargs.get("obj")
+        if name == "get_fields":
+            return admin_obj._group_for_request(result, request, obj)
+        return admin_obj._group_fieldsets(result, request, obj)
+    # get_list_display, get_list_display_links, get_sortable_by
+    if not admin_obj._bilingual_specs():
+        return result
+    return admin_obj._expand_optional_display(result)
+
+
+def _wrap_hook(name: str, func: Callable[..., Any]) -> Callable[..., Any]:
+    """Return ``func`` (an overridden admin hook) with its result expanded."""
+
+    @functools.wraps(func)
+    def hook(self: Any, *args: Any, **kwargs: Any) -> Any:
+        return _expand_hook_result(self, name, func(self, *args, **kwargs), args, kwargs)
+
+    setattr(hook, _HOOK_WRAPPED_ATTR, True)
+    return hook
