@@ -8,6 +8,22 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Saudi (`SA`) and Egyptian (`EG`) vehicle registration plates.** New
+  pure-Python `django_rtl_admin.plates` module exported from the package root
+  with no new runtime dependencies and no raw SQL: `normalize_plate(value, *,
+  country="SA")` returns a frozen `Plate(country, letters, latin_letters,
+  digits, display)` dataclass accepting Arabic or Latin letters from each
+  country's documented 17-letter set, ASCII, Arabic-Indic and Persian digits,
+  letters before or after digits, and arbitrary spaces, dashes, tatweel or bidi
+  controls; `format_plate(value, country, style)` formats `"arabic"`, `"latin"`
+  or `"both"`; `PlateField` (a `CharField` subclass) stores one canonical form
+  and normalizes ORM exact/iexact/contains/icontains lookups so Arabic and
+  Latin queries find the same row; `PlateFormField` validates input with
+  translated error messages across all six shipped locales; `{% load rtl_admin %}`
+  adds the `|plate` filter rendering a bidi-safe `<span>` with `dir` and `lang`;
+  and system check `rtl_admin.E006` reports any `PlateField` `country` other
+  than `"SA"` or `"EG"`. Documented in `docs/plates.md` and
+  `docs/plates.ar.md`.
 - **Arabic URL slugs on models.** `django_rtl_admin.slugs.arabic_slugify()`
   generates Unicode slugs or Latin slugs using the simple romanization scheme.
   The opt-in `ArabicSlugField` populates a blank slug from a source field and

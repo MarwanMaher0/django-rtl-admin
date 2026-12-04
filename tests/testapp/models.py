@@ -1,6 +1,6 @@
 from django.db import models
 
-from django_rtl_admin import ArabicSlugField, TaxIDValidator
+from django_rtl_admin import ArabicSlugField, PlateField, TaxIDValidator
 
 
 class Thing(models.Model):
@@ -165,3 +165,15 @@ class SlugPreview(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Vehicle(models.Model):
+    label = models.CharField(max_length=100, blank=True)
+    plate = PlateField(country="SA")
+    egypt_plate = PlateField(country="EG", blank=True, null=True)
+
+    class Meta:
+        app_label = "testapp"
+
+    def __str__(self):
+        return self.plate

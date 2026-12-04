@@ -1,6 +1,6 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E005 and W001 through W008 for invalid settings, model field, romanization and Arabic search fields, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E006 and W001 through W008 for invalid settings, model field, romanization and Arabic search and vehicle plate fields, app order, and language-switcher configuration.
 ---
 
 # System checks
@@ -12,11 +12,11 @@ with Django's standard command:
 python manage.py check
 ```
 
-E001 through E005 are Django `Error` objects; W001 through W008 are `Warning`
+E001 through E006 are Django `Error` objects; W001 through W008 are `Warning`
 objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
 `RTLAdminConfig.ready()` registers the nine check functions in the checks
-module. E004 is a model field check instead: Django calls
-`ArabicSlugField.check()` when checking the model.
+module. E004 and E006 are model field checks instead: Django calls
+`ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
 The checks that inspect configuration read raw settings rather than the runtime
 configuration accessor, so invalid configuration is reported without those
@@ -29,6 +29,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E003` | `RTL_ADMIN_WEEKEND` is not a mapping, names a country outside the built-in table, or holds a malformed weekend value. | Map a built-in country code to weekday numbers `0` (Monday) to `6` (Sunday), or remove the entry. |
 | `rtl_admin.E004` | `ArabicSlugField.populate_from` names a field missing from the model. | Use the model field name (e.g. `populate_from="title"`), or omit `populate_from` for a manual slug. See [Arabic slugs](slugs.md#arabic-slug-field). |
 | `rtl_admin.E005` | Invalid `arabic_search_fields` setting or entry. | Use a sequence of text field paths, optionally prefixed with `^` or `=`; omit `@` and lookup suffixes. |
+| `rtl_admin.E006` | `PlateField.country` is not `"SA"` or `"EG"`. | Set `country="SA"` or `country="EG"`. See [Vehicle plates](plates.md#model-and-form-fields). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -122,6 +123,27 @@ E005 gives a different message and hint for each of these configuration errors:
 | Traversal through a non-relation | `title__name` or `title__icontains` | Stop at `title`; `__` follows relations, not lookup suffixes. |
 
 For working examples of all three match modes, see the [Arabic search guide](search.md).
+
+## `rtl_admin.E006`: invalid plate country { #rtl_admine006-invalid-plate-country }
+
+`PlateField.check()` emits an E006 error when a model declares a `PlateField`
+whose `country` option is anything other than `"SA"` or `"EG"` (after trimming
+and uppercasing).
+
+Set `country` to one of the two supported codes:
+
+```python
+from django.db import models
+
+from django_rtl_admin import PlateField
+
+
+class Vehicle(models.Model):
+    plate = PlateField(country="SA")
+```
+
+See [Vehicle plates](plates.md) for the Saudi and Egyptian letter tables and
+field behavior.
 
 ## `rtl_admin.W001`: app order
 

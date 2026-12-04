@@ -1814,3 +1814,33 @@ assert [strip_isolates(line) for line in lines] == ["12 شارع النيل", "�
 In templates use `{{ address|address_lines:"SA" }}` (optionally
 `"SA,en"` for English labels). See [Postal addresses](address.md) for the
 line orders, the generic fallback, error codes and the filter's escaping.
+
+## Vehicle plates { #vehicle-plates }
+
+`django_rtl_admin.plates` normalizes, stores, searches and displays Saudi
+Arabia (`SA`) and Egypt (`EG`) vehicle registration plates in pure Python with
+no new runtime dependency and no raw SQL. See [Vehicle plates](plates.md) for
+the complete 17-letter tables, sources, admin integration and template filter.
+
+```python
+from django_rtl_admin import format_plate, normalize_plate
+
+plate = normalize_plate("1234-abj", country="SA")
+assert plate.display == "ا ب ح 1234"
+assert format_plate(plate, country="SA", style="latin") == "ABJ 1234"
+assert format_plate(plate, country="SA", style="both") == "ا ب ح 1234 / ABJ 1234"
+```
+
+::: django_rtl_admin.plates
+    options:
+      heading_level: 3
+      members:
+        - Plate
+        - SA_ARABIC_TO_LATIN
+        - SA_LATIN_TO_ARABIC
+        - EG_ARABIC_TO_LATIN
+        - EG_LATIN_TO_ARABIC
+        - normalize_plate
+        - format_plate
+        - PlateField
+        - PlateFormField

@@ -93,6 +93,11 @@ Public API::
         previous_business_day,
         BusinessDayValidator,
         BusinessDayFieldMixin,
+        Plate,
+        PlateField,
+        PlateFormField,
+        normalize_plate,
+        format_plate,
     )
 
 The admin mixin, filters and CSV export actions are imported lazily: this package is
@@ -171,6 +176,13 @@ from .phones import (
     format_phone_display,
     normalize_phone,
     validate_phone,
+)
+from .plates import (
+    Plate,
+    PlateField,
+    PlateFormField,
+    format_plate,
+    normalize_plate,
 )
 from .romanize import romanize_arabic
 from .search import ArabicSearchMixin, arabic_search_expression, normalize_arabic
@@ -269,6 +281,9 @@ __all__ = [
     "NationalIDInfo",
     "NationalIDValidator",
     "PhoneNumberField",
+    "Plate",
+    "PlateField",
+    "PlateFormField",
     "PostalCodeValidator",
     "RomanizedNameMixin",
     "SaudiShortAddress",
@@ -306,6 +321,7 @@ __all__ = [
     "format_number",
     "format_percent",
     "format_phone_display",
+    "format_plate",
     "format_time",
     "format_timedelta",
     "from_hijri",
@@ -328,6 +344,7 @@ __all__ = [
     "normalize_national_id",
     "normalize_numeric_input",
     "normalize_phone",
+    "normalize_plate",
     "normalize_tax_id",
     "number_to_arabic_words",
     "numbering_system",

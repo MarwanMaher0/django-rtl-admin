@@ -616,3 +616,32 @@ class PersonAdmin(RomanizedNameMixin, BidiSafeAdminMixin, admin.ModelAdmin):
 عمودًا محسوبًا للقراءة فقط بعنوان `<field> (Latin)` في قائمة السجلات ونموذج
 التعديل، مع التحقق من صحة أسماء الحقول عبر فحص النظام `rtl_admin.E002`. راجع
 [رومنة الأسماء العربية](https://marwanmaher0.github.io/django-rtl-admin/ar/romanize/).
+
+## تطبيع لوحات المركبات السعودية والمصرية والبحث فيها
+
+استخدم `PlateField` (فئة فرعية من `CharField`) و`PlateFormField`
+و`normalize_plate()` و`format_plate()` لتخزين صيغة عربية قياسية واحدة للوحة
+بحيث تطابق الاستعلامات وبحث لوحة الإدارة الحروف العربية أو اللاتينية والأرقام
+العربية الهندية أو الفارسية وأي ترتيب أو مسافات:
+
+```python
+from django.db import models
+
+from django_rtl_admin import PlateField, format_plate, normalize_plate
+
+plate = normalize_plate("1234-abj", country="SA")
+assert plate.display == "ا ب ح 1234"
+assert format_plate(plate, country="SA", style="both") == "ا ب ح 1234 / ABJ 1234"
+
+
+class Vehicle(models.Model):
+    plate = PlateField(country="SA")
+```
+
+في القوالب، يعرض `{{ vehicle.plate|plate }}` و`{{ vehicle.plate|plate:"latin" }}`
+و`{{ vehicle.plate|plate:"SA,both" }}` وسم `<span>` آمنًا ثنائي الاتجاه يحمل
+السمتين `dir` و`lang` حتى لا ينقلب ترتيب الحروف والأرقام في صفحات RTL. كما
+يبلّغ فحص النظام `rtl_admin.E006` عن أي `PlateField` بدولة غير `"SA"` أو
+`"EG"`. راجع
+[لوحات المركبات](https://marwanmaher0.github.io/django-rtl-admin/ar/plates/)
+للاطّلاع على جداول الحروف الرسمية للسعودية (`SA`) ومصر (`EG`).

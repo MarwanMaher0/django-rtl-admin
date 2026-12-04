@@ -1788,3 +1788,34 @@ assert [strip_isolates(line) for line in lines] == ["12 شارع النيل", "�
 في القوالب استخدم `{{ address|address_lines:"SA" }}` (أو `"SA,en"` للتسميات
 الإنجليزية). راجع [العناوين البريدية](address.md) للاطّلاع على ترتيبات الأسطر
 والتراجع العام ورموز الأخطاء وتهريب المرشّح.
+
+## لوحات المركبات { #vehicle-plates }
+
+تتولى الوحدة `django_rtl_admin.plates` تطبيع لوحات تسجيل المركبات في المملكة
+العربية السعودية (`SA`) ومصر (`EG`) وتخزينها والبحث فيها وعرضها بلغة Python
+خالصة دون أي اعتماديات تشغيل جديدة ودون استعلامات SQL خام. راجع
+[لوحات المركبات](plates.md) للاطّلاع على جداول الحروف السبعة عشر ومصادرها
+والتكامل مع لوحة الإدارة ومرشّح القوالب.
+
+```python
+from django_rtl_admin import format_plate, normalize_plate
+
+plate = normalize_plate("1234-abj", country="SA")
+assert plate.display == "ا ب ح 1234"
+assert format_plate(plate, country="SA", style="latin") == "ABJ 1234"
+assert format_plate(plate, country="SA", style="both") == "ا ب ح 1234 / ABJ 1234"
+```
+
+::: django_rtl_admin.plates
+    options:
+      heading_level: 3
+      members:
+        - Plate
+        - SA_ARABIC_TO_LATIN
+        - SA_LATIN_TO_ARABIC
+        - EG_ARABIC_TO_LATIN
+        - EG_LATIN_TO_ARABIC
+        - normalize_plate
+        - format_plate
+        - PlateField
+        - PlateFormField

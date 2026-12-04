@@ -22,7 +22,7 @@ from django.utils.safestring import SafeData, mark_safe
 from django.utils.translation import get_language, get_language_info
 from django.utils.translation import gettext as _
 
-from .. import address, formatting, ibans, ordinals, phones, taxids, words, zatca
+from .. import address, formatting, ibans, ordinals, phones, plates, taxids, words, zatca
 from .. import bidi as bidi_module
 from .. import calendar as calendar_module
 from .. import romanize as romanize_module
@@ -449,6 +449,24 @@ def phone_display(
     if not formatted:
         return mark_safe("")
     return bidi_module.mark_isolated(formatted, direction="ltr", autoescape=autoescape)
+
+
+@register.filter(name="plate", is_safe=True, needs_autoescape=True)
+def plate(value: Any, options: Any = None, autoescape: bool = True) -> SafeString:
+    """Format a Saudi or Egyptian vehicle plate inside a bidi-safe ``<span>``.
+
+    ``{{ vehicle.plate|plate }}`` formats a Saudi plate in Arabic script inside
+    a ``<span dir="rtl" lang="ar">`` so letters and digits do not reorder in
+    RTL pages. Pass a country (``"SA"`` or ``"EG"``), a style (``"arabic"``,
+    ``"latin"`` or ``"both"``), or both separated by a comma — for example
+    ``{{ vehicle.plate|plate:"EG" }}``, ``{{ vehicle.plate|plate:"latin" }}``
+    or ``{{ vehicle.plate|plate:"SA,both" }}``.
+
+    ``None`` and blank strings render empty. Values that cannot be parsed as a
+    valid plate are still wrapped in a bidi-safe ``<span>``, escaped when
+    autoescaping is on.
+    """
+    return plates._render_plate(value, options, autoescape=autoescape)
 
 
 @register.filter(name="address_lines", is_safe=True, needs_autoescape=True)

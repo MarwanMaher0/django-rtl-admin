@@ -838,6 +838,35 @@ In templates, use `{{ person.name_ar|romanize }}` or
 startup by system check `rtl_admin.E002`. See
 [Arabic name romanization](https://marwanmaher0.github.io/django-rtl-admin/romanize/).
 
+### Normalize, store and search Saudi and Egyptian vehicle plates
+
+Use `PlateField` (a `CharField` subclass), `PlateFormField`, `normalize_plate()`,
+and `format_plate()` to store one canonical Arabic plate form so lookups and
+admin search match Arabic or Latin letters, Arabic-Indic or Persian digits, and
+any ordering or spacing:
+
+```python
+from django.db import models
+
+from django_rtl_admin import PlateField, format_plate, normalize_plate
+
+plate = normalize_plate("1234-abj", country="SA")
+assert plate.display == "ا ب ح 1234"
+assert format_plate(plate, country="SA", style="both") == "ا ب ح 1234 / ABJ 1234"
+
+
+class Vehicle(models.Model):
+    plate = PlateField(country="SA")
+```
+
+In templates, `{{ vehicle.plate|plate }}`, `{{ vehicle.plate|plate:"latin" }}`
+and `{{ vehicle.plate|plate:"SA,both" }}` render a bidi-safe `<span>` with
+`dir` and `lang` so letters and digits do not reorder in RTL pages. An
+unsupported `PlateField` `country` is reported by system check
+`rtl_admin.E006`. See
+[Vehicle plates](https://marwanmaher0.github.io/django-rtl-admin/plates/) for
+the official Saudi (`SA`) and Egyptian (`EG`) 17-letter tables.
+
 ---
 
 ## What you get
@@ -1032,6 +1061,7 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 | `national_id_display` | `{{ value\|national_id_display:"AE" }}` | Display a national ID for `SA`, `EG`, or `AE` in left-to-right isolation. |
 | `iban_display` | `{{ beneficiary.iban\|iban_display }}` | Group a valid IBAN into four-character blocks inside Unicode LTR isolation (`U+2066`..`U+2069`). |
 | `tax_id_display` | `{{ taxpayer.tax_number\|tax_id_display:"EG" }}` | Group a valid tax number into three-digit blocks inside Unicode LTR isolation. |
+| `plate` | `{{ vehicle.plate\|plate }}`, `{{ vehicle.plate\|plate:"EG,both" }}` | Format a Saudi (`SA`) or Egyptian (`EG`) vehicle plate inside a bidi-safe `<span>` with `dir` and `lang`. |
 | `address_lines` | `{{ customer.address\|address_lines:"SA" }}`, `{{ customer.address\|address_lines:"SA,en" }}` | Postal address lines in the country's national order, escaped and joined with `<br>`; the optional suffix sets the label language. |
 | `zatca_qr` | `{{ invoice\|zatca_qr }}` | Base64 ZATCA phase 1 TLV payload from a dict or object with the five invoice fields; pure Base64 output, autoescape-safe. |
 | `ordinal_ar` | `{{ n\|ordinal_ar }}`, `{{ n\|ordinal_ar:"f,indef" }}` | Arabic ordinal words (`الثالث`, `ثالثة`); the argument sets the gender (`m`, `f`) and definiteness (`def`, `indef`). |
@@ -1164,6 +1194,11 @@ from django_rtl_admin import (
     previous_business_day,
     BusinessDayValidator,
     BusinessDayFieldMixin,
+    Plate,
+    PlateField,
+    PlateFormField,
+    normalize_plate,
+    format_plate,
     rtl_settings,
 )
 ```
@@ -1200,6 +1235,7 @@ from django_rtl_admin import (
 | `rtl_admin.E003` | `RTL_ADMIN_WEEKEND` is not a mapping, names a country outside the built-in table, or holds a malformed weekend value. |
 | `rtl_admin.E004` | An `ArabicSlugField` names a missing source field in `populate_from`. See the [model field guide](https://marwanmaher0.github.io/django-rtl-admin/slugs/). |
 | `rtl_admin.E005` | Invalid `arabic_search_fields` setting or path. Use text field paths, optionally prefixed with `^` or `=`; `@` and lookup suffixes are not supported. |
+| `rtl_admin.E006` | A `PlateField` declares a `country` other than `"SA"` or `"EG"`. See [Vehicle plates](https://marwanmaher0.github.io/django-rtl-admin/plates/). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

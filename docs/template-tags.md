@@ -368,6 +368,26 @@ Invalid values are not normalized, regrouped, or isolated; they are always
 HTML-escaped, even if marked safe or used with autoescape off. `None` renders
 empty. See [Tax numbers](api.md#tax-numbers) for supported formats and form fields.
 
+### `plate`
+
+Format a Saudi (`SA`) or Egyptian (`EG`) vehicle registration plate inside a
+bidi-safe `<span>` carrying `dir` and `lang` attributes so letters and digits
+never reorder inside RTL or bilingual pages:
+
+```django
+{{ vehicle.plate|plate }}
+{{ vehicle.plate|plate:"latin" }}
+{{ vehicle.plate|plate:"SA,both" }}
+{{ vehicle.egypt_plate|plate:"EG,both" }}
+```
+
+The optional argument accepts a country (`"SA"` or `"EG"`), a style
+(`"arabic"`, `"latin"` or `"both"`), or both separated by a comma (defaults:
+`"SA"` and `"arabic"`, or the country of a `Plate` object). `None` and blank
+strings render empty; unrecognized text is wrapped in
+`<span class="rtl-admin-plate" dir="auto">`, escaped under autoescape and
+unescaped inside `{% autoescape off %}`. See [Vehicle plates](plates.md).
+
 ### `address_lines`
 
 Format a mapping of address parts as postal address lines in the country's

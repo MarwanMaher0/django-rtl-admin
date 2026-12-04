@@ -24,6 +24,7 @@ TRANSLATED = (
     "translations",
     "rtl-defects",
     "workweek",
+    "plates",
 )
 
 

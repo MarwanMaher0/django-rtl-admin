@@ -383,3 +383,38 @@ msgstr "یہ تاریخ اختتامِ ہفتہ یا سرکاری چھٹی ہے�
 #, python-format
 msgid "populate_from refers to missing field '%(field)s'."
 msgstr "populate_from میں جس فیلڈ '%(field)s' کا حوالہ دیا گیا ہے وہ موجود نہیں ہے۔"
+
+# TRANSLATORS: Vehicle plate validation messages below were translated without
+# a native reviewer; please verify the wording.
+#: plates.py
+msgid "The plate country must be SA or EG."
+msgstr "نمبر پلیٹ کا ملکی کوڈ SA یا EG ہونا چاہیے۔"
+
+#: plates.py
+msgid "Enter a valid vehicle plate number."
+msgstr "گاڑی کا درست نمبر پلیٹ درج کریں۔"
+
+#: plates.py
+msgid "Use only plate letters, digits, spaces or dashes."
+msgstr "صرف پلیٹ کے حروف، ہندسے، خالی جگہیں یا ڈیش استعمال کریں۔"
+
+#: plates.py
+msgid "Letters and digits must form two separate groups."
+msgstr "حروف اور ہندسوں کو دو الگ گروپ بنانے چاہئیں۔"
+
+#: plates.py
+msgid "A vehicle plate must contain 1 to 3 letters."
+msgstr "گاڑی کی نمبر پلیٹ میں 1 سے 3 حروف ہونے چاہئیں۔"
+
+#: plates.py
+msgid "A vehicle plate must contain 1 to 4 digits."
+msgstr "گاڑی کی نمبر پلیٹ میں 1 سے 4 ہندسے ہونے چاہئیں۔"
+
+#: plates.py
+msgid "Do not mix Arabic and Latin letters in one plate."
+msgstr "ایک ہی نمبر پلیٹ میں عربی اور لاطینی حروف کو نہ ملائیں۔"
+
+#: plates.py
+#, python-format
+msgid "The plate contains a letter not used on %(country)s plates."
+msgstr "نمبر پلیٹ میں ایسا حرف شامل ہے جو %(country)s کی پلیٹوں پر استعمال نہیں ہوتا۔"

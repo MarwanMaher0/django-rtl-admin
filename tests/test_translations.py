@@ -108,6 +108,14 @@ EXPECTED_MSGIDS = {
     "Last Hijri month",
     "This Hijri year",
     "populate_from refers to missing field '%(field)s'.",
+    "The plate country must be SA or EG.",
+    "Enter a valid vehicle plate number.",
+    "Use only plate letters, digits, spaces or dashes.",
+    "Letters and digits must form two separate groups.",
+    "A vehicle plate must contain 1 to 3 letters.",
+    "A vehicle plate must contain 1 to 4 digits.",
+    "Do not mix Arabic and Latin letters in one plate.",
+    "The plate contains a letter not used on %(country)s plates.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings
