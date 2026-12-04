@@ -176,6 +176,47 @@ msgstr "شماره تلفن‌های این منطقه مجاز نیستند."
 msgid "Also searched for “%(term)s” using the other keyboard layout."
 msgstr "«%(term)s» با چیدمان دیگر صفحه‌کلید نیز جست‌وجو شد."
 
+msgid "arabic_search_fields must be a sequence of field names."
+msgstr "مقدار arabic_search_fields باید دنباله‌ای از نام فیلدها باشد."
+
+msgid "Use a list or tuple, such as ('title',)."
+msgstr "از یک فهرست یا تاپل استفاده کنید، مانند ('title',)."
+
+#, python-format
+msgid "Entry %(entry)s in arabic_search_fields is not a string."
+msgstr "عضو %(entry)s در arabic_search_fields از نوع رشته نیست."
+
+msgid "Replace this entry with a field path written as a string."
+msgstr "به‌جای این عضو، مسیر یک فیلد را به‌صورت رشته بنویسید."
+
+#, python-format
+msgid "The @ prefix is not supported in arabic_search_fields: %(entry)s."
+msgstr "پیشوند @ در arabic_search_fields پشتیبانی نمی‌شود: %(entry)s."
+
+msgid "Use ^ for a prefix match, = for an exact match, or no prefix for a substring match."
+msgstr "برای تطبیق ابتدای متن از ^ و برای تطبیق دقیق از = استفاده کنید. برای تطبیق بخشی از متن پیشوندی نگذارید."
+
+#, python-format
+msgid "Unknown field %(field)s on %(model)s in arabic_search_fields entry %(entry)s."
+msgstr "در عضو %(entry)s از arabic_search_fields، فیلد %(field)s در مدل %(model)s ناشناخته است."
+
+msgid "Check the field name on the indicated model."
+msgstr "نام فیلد را در مدل مشخص‌شده بررسی کنید."
+
+#, python-format
+msgid "Entry %(entry)s in arabic_search_fields ends at a non-text field."
+msgstr "مسیر %(entry)s در arabic_search_fields به یک فیلد غیرمتنی ختم می‌شود."
+
+msgid "Choose a CharField or TextField on this model or a related model."
+msgstr "در این مدل یا یکی از مدل‌های مرتبط، فیلدی از نوع CharField یا TextField انتخاب کنید."
+
+#, python-format
+msgid "Entry %(entry)s in arabic_search_fields crosses non-relation field %(field)s."
+msgstr "مسیر %(entry)s در arabic_search_fields از فیلد %(field)s می‌گذرد که از نوع رابطه نیست."
+
+msgid "Use __ only to follow relations, not to append a lookup to a text field."
+msgstr "از __ فقط برای دنبال کردن رابطه‌ها استفاده کنید، نه برای افزودن شرط جست‌وجو به یک فیلد متنی."
+
 # TRANSLATORS: National ID validation messages below were translated without
 # a native reviewer; please verify the wording.
 msgid "Use only digits, spaces or dashes in a national ID."

@@ -56,6 +56,16 @@ jobs:
       matrix:
         session: ${{ fromJSON(needs.matrix.outputs.sessions) }}
 
+    services:
+      postgres:
+        # An empty image skips the service in every other cell.
+        image: ${{ matrix.session == 'tests(py3.12-django5.2)' && 'postgres:16' || '' }}
+        env:
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -67,6 +77,18 @@ jobs:
 
       - name: Run the cell (coverage table goes to the job summary)
         run: uvx nox -s "${{ matrix.session }}"
+
+      - name: Run search tests on PostgreSQL
+        if: matrix.session == 'tests(py3.12-django5.2)'
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: postgres
+          PGPASSWORD: test
+        run: |
+          python=.nox/tests-py3-12-django5-2/bin/python
+          uv pip install --python "$python" 'psycopg[binary]>=3.1.8'
+          "$python" -m pytest --ds=tests.settings_postgresql tests/test_search.py
 
       - name: Upload the coverage report
         if: matrix.session == env.COVERAGE_SESSION

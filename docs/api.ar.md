@@ -69,6 +69,39 @@ assert re.fullmatch(pattern, "أَحْمَدُ 1446")
 `get_search_results()` لمفردات البحث التي تحتوي على حرف عربي أو رقم عربي هندي
 أو فارسي.
 
+## البحث العربي بعد التطبيع { #normalized-arabic-search }
+
+تُنتج `normalize_arabic()` مفتاح بحث في Python، وتُنتج `arabic_search_expression(field_name)`
+تعبيرًا في Django ORM يطبّق الاستبدالات الافتراضية نفسها على حقل نصي. يُبقي التعبير
+قيمة SQL ‏`NULL` كما هي، أما دالة Python فتعيد `""` عند تمرير `None`. يفترض المثال وجود نموذج `Book` بحقل نصي اسمه `title`. طبّق التطبيع على طرفَي المقارنة عند البحث
+عن نص أدخله المستخدم:
+
+```python
+from django_rtl_admin import arabic_search_expression, normalize_arabic
+
+assert normalize_arabic("مَكْتَبَة ١٢") == "مكتبه 12"
+assert normalize_arabic("مَكْتَبَة ۱۲", digits="keep") == "مكتبه ۱۲"
+assert normalize_arabic(None) == ""
+books = Book.objects.alias(search_key=arabic_search_expression("title"))
+matches = books.filter(search_key__icontains=normalize_arabic("مكتبة ۱۲"))
+```
+
+تأخذ دالة Python الوسائط المسماة `strip_tashkeel` و`strip_tatweel` و`fold_hamza`
+و`fold_ta_marbuta` و`fold_alef_maqsura` (كلها `True` افتراضيًا)، إضافةً إلى
+`digits` (`"ascii"` افتراضيًا، أو `"keep"`). تُحذف علامات المدّة والهمزة المنفصلة
+(U+0653–U+0655) إذا فُعّل `fold_hamza` أو `strip_tashkeel`، ولا تبقى إلا بتعطيل
+الخيارين معًا. وتبقى الحركات الأخرى عند ضبط `strip_tashkeel=False`. يستخدم التعبير
+والمزيج القيم الافتراضية؛ للبحث بقواعد مخصّصة، طبّق الخيارات نفسها على المفتاح
+المخزّن وعبارة البحث.
+
+للبحث في لوحة الإدارة، ضع `ArabicSearchMixin` قبل `admin.ModelAdmin`. في
+`arabic_search_fields`، يستخدم `title` المطابقة الجزئية (`icontains`)، و`^author`
+مطابقة البداية (`istartswith`)، و`=publisher__name` مطابقة القيمة كاملةً (`iexact`).
+تجري المقارنة بعد التطبيع، لا بالتعبير النمطي `iregex`. استخدم `__` لعبور العلاقات
+فقط، لا لإضافة لواحق الاستعلام. البادئة `@` غير مدعومة. راجع [دليل البحث العربي](search.md)
+لقواعد التطبيع و[التوافق مع إصدارات SQLite](search.md#database-expression) وتعريف الفهرس
+وطريقة تخزين المفتاح في عمود مستقل.
+
 ## استعادة نص كُتب بتخطيط لوحة المفاتيح الخطأ { #keyboard-layouts }
 
 تعيد `swap_layout(text, *, source="auto", target="auto")` النص الذي كانت ستنتجه

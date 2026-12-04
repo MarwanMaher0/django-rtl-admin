@@ -163,6 +163,47 @@ msgstr "ژمارە تەلەفۆنەکانی ئەم ناوچەیە ڕێگەپێد
 msgid "Also searched for “%(term)s” using the other keyboard layout."
 msgstr "بە ڕیزبەندییەکەی دیکەی تەختەکلیل، گەڕان بۆ «%(term)s»یش کرا."
 
+msgid "arabic_search_fields must be a sequence of field names."
+msgstr "دەبێت arabic_search_fields زنجیرەیەک لە ناوی خانەکان بێت."
+
+msgid "Use a list or tuple, such as ('title',)."
+msgstr "لیستێک یان تاپڵێک بەکاربهێنە، وەک ('title',)."
+
+#, python-format
+msgid "Entry %(entry)s in arabic_search_fields is not a string."
+msgstr "بڕگەی %(entry)s لە arabic_search_fields زنجیرەی پیت نییە."
+
+msgid "Replace this entry with a field path written as a string."
+msgstr "لە جیاتی ئەم بڕگەیە، ڕێڕەوی خانەیەک بە شێوەی زنجیرەی پیت بنووسە."
+
+#, python-format
+msgid "The @ prefix is not supported in arabic_search_fields: %(entry)s."
+msgstr "لە arabic_search_fields پشتگیری لە پێشگری @ ناکرێت: %(entry)s."
+
+msgid "Use ^ for a prefix match, = for an exact match, or no prefix for a substring match."
+msgstr "بۆ هاوتاکردنی سەرەتای دەق ^ و بۆ هاوتاکردنی تەواو = بەکاربهێنە؛ بۆ هاوتاکردنی بەشێک لە دەق هیچ پێشگرێک بەکارمەهێنە."
+
+#, python-format
+msgid "Unknown field %(field)s on %(model)s in arabic_search_fields entry %(entry)s."
+msgstr "لە بڕگەی %(entry)s لە arabic_search_fields، خانەی %(field)s لە مۆدێلی %(model)s نەناسراوە."
+
+msgid "Check the field name on the indicated model."
+msgstr "ناوی خانەکە لە مۆدێلە دیاریکراوەکە بپشکنە."
+
+#, python-format
+msgid "Entry %(entry)s in arabic_search_fields ends at a non-text field."
+msgstr "بڕگەی %(entry)s لە arabic_search_fields بە خانەیەک کۆتایی دێت کە دەقی نییە."
+
+msgid "Choose a CharField or TextField on this model or a related model."
+msgstr "خانەیەک لە جۆری CharField یان TextField لەم مۆدێلە یان لە مۆدێلێکی پەیوەندیدار هەڵبژێرە."
+
+#, python-format
+msgid "Entry %(entry)s in arabic_search_fields crosses non-relation field %(field)s."
+msgstr "بڕگەی %(entry)s لە arabic_search_fields بە خانەی %(field)s تێدەپەڕێت، کە خانەی پەیوەندی نییە."
+
+msgid "Use __ only to follow relations, not to append a lookup to a text field."
+msgstr "تەنها بۆ بەدواداچوونی پەیوەندییەکان __ بەکاربهێنە، نەک بۆ زیادکردنی مەرجی گەڕان بە خانەیەکی دەقی."
+
 # TRANSLATORS: National ID validation messages below were translated without
 # a native reviewer; please verify the wording.
 msgid "Use only digits, spaces or dashes in a national ID."

@@ -12,6 +12,20 @@ pip install django-rtl-admin
 أضف `django_rtl_admin` قبل `django.contrib.admin` في `INSTALLED_APPS`، ثم اتبع
 [دليل البدء السريع](https://marwanmaher0.github.io/django-rtl-admin/ar/quick-start/).
 
+## البحث العربي في حقول محددة
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `ArabicSearchMixin` | في `arabic_search_fields`، يبحث `title` في أي موضع (`icontains`)، ويطابق `^author` بداية الاسم (`istartswith`)، ويطابق `=publisher__name` اسم الناشر كاملًا (`iexact`)، بعد تطبيع النص في الحالات الثلاث. |
+| `normalize_arabic` | وحّد كتابة عبارة البحث في Python؛ مثلًا يتحوّل `مَكْتَبَة ١٢` إلى `مكتبه 12` دون تغيير العنوان الأصلي. |
+| `arabic_search_expression` | طبّق قواعد التطبيع الافتراضية على عمود نصي في استعلام Django أو في فهرس على تعبير. |
+
+ضع `ArabicSearchMixin` قبل `admin.ModelAdmin`. مثلًا، مع `^author` يجد البحث عن
+`احمد` اسم `أحمد شوقي`، لا `محمد أحمد`. ويمكن إضافة حقول `search_fields` المعتادة
+أو الاكتفاء بالحقول العربية. يُبلّغ فحص النظام `rtl_admin.E005` عن الإعداد غير
+الصالح، مثل بادئة `@` أو لاحقة استعلام أو مسار لا ينتهي بحقل نصّي.
+راجع [دليل البحث العربي](https://marwanmaher0.github.io/django-rtl-admin/ar/search/) لفهرسة البحث الجزئي في PostgreSQL أو تخزين مفتاح البحث في عمود مستقل.
+
 ## البحث بتخطيط لوحة المفاتيح الآخر
 
 إذا نسي القارئ تبديل لوحة المفاتيح وكتب `lvpfh` وهو يقصد `مرحبا`، يمكن البحث

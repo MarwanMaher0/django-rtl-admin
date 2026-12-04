@@ -67,6 +67,14 @@ All notable changes to this project are documented here. The format follows
   new `docs/zatca.md` / `docs/zatca.ar.md` guide. Phase 2 cryptographic
   stamping and reporting are out of scope.
 
+- **Normalized Arabic search.** `ArabicSearchMixin` adds `arabic_search_fields`
+  to a `ModelAdmin` without requiring `search_fields`. A plain path uses
+  normalized `icontains` (`مكتبه 12` finds `مَكْتَبَة ١٢`); `^author` matches
+  the start of the name (`istartswith`), and `=publisher__name` matches the
+  whole name (`iexact`). The stored text is unchanged. Use `normalize_arabic()`
+  in Python and `arabic_search_expression()` for ORM queries or a PostgreSQL
+  trigram index. System check `rtl_admin.E005` explains how to fix invalid
+  field lists, prefixes, and paths.
 - **Arabic personal name romanization.** New pure-Python
   `django_rtl_admin.romanize` module exporting `romanize_arabic(text, *, scheme="icao")`
   and `RomanizedNameMixin` from the package root. Arabic presentation forms

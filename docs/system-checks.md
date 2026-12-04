@@ -1,21 +1,22 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E004 and W001 through W008 for configuration, model field, admin and language-switcher issues.
+description: Diagnose rtl_admin.E001 through E005 and W001 through W008 for invalid settings, model field, romanization and Arabic search fields, app order, and language-switcher configuration.
 ---
 
 # System checks
 
-The package can report four error IDs and eight warning IDs. Run the checks
+The package can report five error IDs and eight warning IDs. Run the checks
 with Django's standard command:
 
 ```sh
 python manage.py check
 ```
 
-E001 through E004 are Django `Error` objects; W001 through W008 are `Warning`
-objects. Their prefix is `rtl_admin`. `RTLAdminConfig.ready()` registers the
-eight check functions in the checks module. E004 is a model field check
-instead: Django calls `ArabicSlugField.check()` when checking the model.
+E001 through E005 are Django `Error` objects; W001 through W008 are `Warning`
+objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
+`RTLAdminConfig.ready()` registers the nine check functions in the checks
+module. E004 is a model field check instead: Django calls
+`ArabicSlugField.check()` when checking the model.
 
 The checks that inspect configuration read raw settings rather than the runtime
 configuration accessor, so invalid configuration is reported without those
@@ -27,6 +28,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E002` | A `ModelAdmin` declares an unknown, non-concrete, or malformed `romanized_fields` entry, or an unsupported `romanize_scheme`. | Set `romanized_fields` to a sequence of concrete model field names and `romanize_scheme` to `"icao"` or `"simple"`. |
 | `rtl_admin.E003` | `RTL_ADMIN_WEEKEND` is not a mapping, names a country outside the built-in table, or holds a malformed weekend value. | Map a built-in country code to weekday numbers `0` (Monday) to `6` (Sunday), or remove the entry. |
 | `rtl_admin.E004` | `ArabicSlugField.populate_from` names a field missing from the model. | Use the model field name (e.g. `populate_from="title"`), or omit `populate_from` for a manual slug. See [Arabic slugs](slugs.md#arabic-slug-field). |
+| `rtl_admin.E005` | Invalid `arabic_search_fields` setting or entry. | Use a sequence of text field paths, optionally prefixed with `^` or `=`; omit `@` and lookup suffixes. |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -106,6 +108,20 @@ At runtime an invalid entry is ignored with a logged warning, so this check
 is what tells you a typo never took effect. Country codes outside the table
 are not configurable on purpose: they share the documented fallback weekend.
 See [Business days](workweek.md#rtl-admin-weekend) for the helper API.
+## `rtl_admin.E005`: invalid `arabic_search_fields` { #arabic-search-field-check }
+
+E005 gives a different message and hint for each of these configuration errors:
+
+| Problem | Example | Fix |
+| --- | --- | --- |
+| The setting is not a sequence of entries | `arabic_search_fields = "title"` | Use `("title",)` for one field. |
+| A member is not a string | `("title", 42)` | Remove the number or replace it with a field path in quotes. |
+| Unsupported full-text prefix | `@title` | Use `title` for substring, `^title` for prefix, or `=title` for exact matching. |
+| Unknown field | `publisher__nmae` | Check the field name on the related model: `publisher__name`. |
+| Final field is not text | `price` (a decimal) or `publisher` (a relation) | End the path at a `CharField` or `TextField`, such as `publisher__name`. |
+| Traversal through a non-relation | `title__name` or `title__icontains` | Stop at `title`; `__` follows relations, not lookup suffixes. |
+
+For working examples of all three match modes, see the [Arabic search guide](search.md).
 
 ## `rtl_admin.W001`: app order
 
@@ -296,14 +312,14 @@ RTL_ADMIN = {
 ```
 
 This skips W003, W004, W007, and W008 and suppresses the form and its script. E001,
-E002, W001, W002, W005, and W006 still run. W003 and W004 can occur together, and they
+E002, E003, W001, W002, W005, and W006 still run. W003 and W004 can occur together, and they
 still run with only one configured language even though the form hides in that
 case.
 
 ## What a clean result does not guarantee
 
 The checks do not validate `USE_I18N`, request/CSRF template context,
-asset delivery, Babel availability, mixin attributes,
-or effective template inheritance.
+asset delivery, Babel availability, or effective template inheritance. Checks
+cover the romanization and Arabic search field options above, not every mixin attribute.
 Use [Template tags and filters](template-tags.md) for rendering requirements and
 [Admin mixin](admin-mixin.md) for column isolation and its opt-outs.

@@ -69,6 +69,40 @@ The [admin mixin](admin-mixin.md#arabic-search-folding) uses this helper in
 `get_search_results()` for terms containing an Arabic letter or an Arabic-Indic
 or Persian digit.
 
+## Normalized Arabic search { #normalized-arabic-search }
+
+`normalize_arabic()` produces a search key in Python; `arabic_search_expression(field_name)`
+produces an ORM expression for the same default substitutions on a text field.
+The expression leaves SQL `NULL` as `NULL`; the Python helper returns `""` for `None`.
+The following query assumes a `Book` model with a text field called `title`.
+Normalize both sides when comparing user input to stored text:
+
+```python
+from django_rtl_admin import arabic_search_expression, normalize_arabic
+
+assert normalize_arabic("مَكْتَبَة ١٢") == "مكتبه 12"
+assert normalize_arabic("مَكْتَبَة ۱۲", digits="keep") == "مكتبه ۱۲"
+assert normalize_arabic(None) == ""
+books = Book.objects.alias(search_key=arabic_search_expression("title"))
+matches = books.filter(search_key__icontains=normalize_arabic("مكتبة ۱۲"))
+```
+
+The Python helper takes keyword-only `strip_tashkeel`, `strip_tatweel`,
+`fold_hamza`, `fold_ta_marbuta`, and `fold_alef_maqsura` (all `True` by default),
+plus `digits` (`"ascii"` by default, or `"keep"`). Combining maddah and hamza
+marks (U+0653–U+0655) are removed if `fold_hamza` or `strip_tashkeel` is on;
+to keep them, turn both off. With `strip_tashkeel=False`, other harakat are
+preserved. The expression and mixin use the defaults; for custom rules, use
+the same options on a stored key and its input.
+
+For admin search, put `ArabicSearchMixin` before `admin.ModelAdmin`. In
+`arabic_search_fields`, `title` uses normalized `icontains`, `^author` uses
+normalized `istartswith`, and `=publisher__name` uses normalized `iexact`.
+Use `__` for relationships, not lookup suffixes. `@` is unsupported. These
+lookups compare text, not `iregex` patterns. See [Normalized Arabic search](search.md)
+for the rules, [SQLite compatibility](search.md#database-expression), index definition,
+and a stored-column alternative.
+
 ## Recover text typed with the wrong keyboard layout { #keyboard-layouts }
 
 `swap_layout(text, *, source="auto", target="auto")` returns what the same

@@ -201,6 +201,11 @@ keep Django's exact stock SQL. Use `arabic_search_regex` from `django_rtl_admin`
 in custom queries; see the
 [Python API](https://marwanmaher0.github.io/django-rtl-admin/api/#arabic-search-folding).
 
+For normalized search on **selected fields**, use `ArabicSearchMixin` with
+`arabic_search_fields`. For example, `^author` lets `احمد` find `أحمد شوقي`
+but not `محمد أحمد`. The [Arabic search guide](https://marwanmaher0.github.io/django-rtl-admin/search/)
+shows all three match modes and how to index a title or store its search key.
+
 ### Search with the other keyboard layout
 
 If a reader types `lvpfh` while looking for `مرحبا`, the admin can search for
@@ -1057,11 +1062,13 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 from django_rtl_admin import (
     ArabicInitialListFilter,
     ArabicSlugField,
+    ArabicSearchMixin,
     BidiSafeAdminMixin,
     WrongLayoutSearchMixin,
     detect_wrong_layout,
     swap_layout,
     arabic_initial_filter,
+    arabic_search_expression,
     arabic_search_regex,
     arabic_slugify,
     arabic_sort_key,
@@ -1081,6 +1088,7 @@ from django_rtl_admin import (
     is_rtl_language,
     current_direction,
     numbering_system,
+    normalize_arabic,
     normalize_numeric_input,
     transliterate_digits,
     format_number,
@@ -1160,6 +1168,14 @@ from django_rtl_admin import (
 )
 ```
 
+### Normalized Arabic search
+
+| API | Use |
+| --- | --- |
+| `ArabicSearchMixin` | In `arabic_search_fields`, use `title` for normalized `icontains`, `^author` for `istartswith`, or `=publisher__name` for `iexact`. Ordinary `search_fields` are optional. |
+| `normalize_arabic` | Build the search term in Python: `مَكْتَبَة ١٢` becomes `مكتبه 12`. |
+| `arabic_search_expression` | Apply the default normalization to a text column in a Django query or functional index. |
+
 ### `BidiSafeAdminMixin`
 
 | Attribute | Default | What it does |
@@ -1183,6 +1199,7 @@ from django_rtl_admin import (
 | `rtl_admin.E002` | A `ModelAdmin` declares an unknown, non-concrete, or malformed `romanized_fields` entry. |
 | `rtl_admin.E003` | `RTL_ADMIN_WEEKEND` is not a mapping, names a country outside the built-in table, or holds a malformed weekend value. |
 | `rtl_admin.E004` | An `ArabicSlugField` names a missing source field in `populate_from`. See the [model field guide](https://marwanmaher0.github.io/django-rtl-admin/slugs/). |
+| `rtl_admin.E005` | Invalid `arabic_search_fields` setting or path. Use text field paths, optionally prefixed with `^` or `=`; `@` and lookup suffixes are not supported. |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

@@ -163,6 +163,47 @@ msgstr "بۇ رايوندىكى تېلېفون نومۇرلىرىغا رۇخسە
 msgid "Also searched for “%(term)s” using the other keyboard layout."
 msgstr "يەنە باشقا كۇنۇپكا تاختىسى ئورۇنلاشتۇرۇشى بىلەن «%(term)s» ئىزدەلدى."
 
+msgid "arabic_search_fields must be a sequence of field names."
+msgstr "arabic_search_fields مەيدان ناملىرىدىن تۈزۈلگەن بىر تەرتىپلىك قاتار بولۇشى كېرەك."
+
+msgid "Use a list or tuple, such as ('title',)."
+msgstr "تىزىملىك ياكى tuple ئىشلىتىڭ، مەسىلەن ('title',)."
+
+#, python-format
+msgid "Entry %(entry)s in arabic_search_fields is not a string."
+msgstr "arabic_search_fields ئىچىدىكى %(entry)s تۈر ھەرپ تىزمىسى ئەمەس."
+
+msgid "Replace this entry with a field path written as a string."
+msgstr "بۇ تۈرنىڭ ئورنىغا مەيدان يولىنى ھەرپ تىزمىسى شەكلىدە يېزىڭ."
+
+#, python-format
+msgid "The @ prefix is not supported in arabic_search_fields: %(entry)s."
+msgstr "arabic_search_fields ئىچىدە @ ئالدى قوشۇلغۇچىسىنى ئىشلىتىشكە بولمايدۇ: %(entry)s."
+
+msgid "Use ^ for a prefix match, = for an exact match, or no prefix for a substring match."
+msgstr "تېكىستنىڭ بېشىغا ماسلاشتۇرۇش ئۈچۈن ^، پۈتۈن تېكىستكە دەل ماسلاشتۇرۇش ئۈچۈن = ئىشلىتىڭ؛ تېكىستنىڭ بىر قىسمىغا ماسلاشتۇرۇش ئۈچۈن ئالدى قوشۇلغۇچى ئىشلەتمەڭ."
+
+#, python-format
+msgid "Unknown field %(field)s on %(model)s in arabic_search_fields entry %(entry)s."
+msgstr "arabic_search_fields ئىچىدىكى %(entry)s يولىدا %(model)s مودېلىنىڭ %(field)s مەيدانى نامەلۇم."
+
+msgid "Check the field name on the indicated model."
+msgstr "كۆرسىتىلگەن مودېلدىكى مەيدان نامىنى تەكشۈرۈڭ."
+
+#, python-format
+msgid "Entry %(entry)s in arabic_search_fields ends at a non-text field."
+msgstr "arabic_search_fields ئىچىدىكى %(entry)s يولى تېكىست تىپىدا بولمىغان مەيداندا ئاخىرلىشىدۇ."
+
+msgid "Choose a CharField or TextField on this model or a related model."
+msgstr "بۇ مودېل ياكى ئۇنىڭغا باغلانغان مودېلدىن CharField ياكى TextField تىپىدىكى مەيداننى تاللاڭ."
+
+#, python-format
+msgid "Entry %(entry)s in arabic_search_fields crosses non-relation field %(field)s."
+msgstr "arabic_search_fields ئىچىدىكى %(entry)s يولى مۇناسىۋەت مەيدانى بولمىغان %(field)s مەيدانىدىن ئۆتىدۇ."
+
+msgid "Use __ only to follow relations, not to append a lookup to a text field."
+msgstr "__ نى پەقەت مۇناسىۋەت بويىچە مېڭىش ئۈچۈن ئىشلىتىڭ، تېكىست مەيدانىغا ئىزدەش شەرتى قوشۇش ئۈچۈن ئىشلەتمەڭ."
+
 # TRANSLATORS: National ID validation messages below were translated without
 # a native reviewer; please verify the wording.
 msgid "Use only digits, spaces or dashes in a national ID."

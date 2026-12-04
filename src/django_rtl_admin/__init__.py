@@ -4,6 +4,7 @@ Public API::
 
     from django_rtl_admin import (
         ArabicInitialListFilter,
+        ArabicSearchMixin,
         ArabicSlugField,
         BidiSafeAdminMixin,
         RomanizedNameMixin,
@@ -11,7 +12,9 @@ Public API::
         detect_wrong_layout,
         romanize_arabic,
         swap_layout,
+        normalize_arabic,
         arabic_initial_filter,
+        arabic_search_expression,
         arabic_search_regex,
         arabic_slugify,
         arabic_sort_expression,
@@ -170,6 +173,7 @@ from .phones import (
     validate_phone,
 )
 from .romanize import romanize_arabic
+from .search import ArabicSearchMixin, arabic_search_expression, normalize_arabic
 from .slugs import ArabicSlugField
 from .taxids import (
     TaxIDField,
@@ -249,6 +253,7 @@ __all__ = [
     "PDI",
     "RLI",
     "ArabicInitialListFilter",
+    "ArabicSearchMixin",
     "ArabicSlugField",
     "BidiSafeAdminMixin",
     "BusinessDayFieldMixin",
@@ -279,6 +284,7 @@ __all__ = [
     "add_business_days",
     "amount_to_arabic_words",
     "arabic_initial_filter",
+    "arabic_search_expression",
     "arabic_search_regex",
     "arabic_slugify",
     "arabic_sort_expression",
@@ -317,6 +323,7 @@ __all__ = [
     "mark_isolated_runs",
     "national_id_display",
     "next_business_day",
+    "normalize_arabic",
     "normalize_iban",
     "normalize_national_id",
     "normalize_numeric_input",
