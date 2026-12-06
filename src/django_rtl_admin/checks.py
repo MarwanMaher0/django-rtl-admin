@@ -13,6 +13,7 @@ from django.utils.functional import Promise
 from .bilingual import check_bilingual_models
 from .calendar import is_valid_first_day_of_week, is_valid_weekend_days
 from .conf import CHOICES, SETTINGS_KEY, rtl_settings
+from .duplicates import check_duplicate_admin
 from .romanize import check_romanized_admin
 from .search import check_arabic_search_admin
 from .workweek import WEEKEND_SETTINGS_KEY, WEEKENDS, parse_weekend
@@ -384,3 +385,22 @@ def check_bilingual_fields(
 ) -> list[CheckMessage]:
     """Validate ``BilingualField`` declarations on installed models (``rtl_admin.E007``)."""
     return check_bilingual_models(app_configs)
+
+
+@register()
+def check_duplicate_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Check the text fields configured for duplicate reports."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    return [
+        issue
+        for site in list(all_sites)
+        for model, model_admin in site._registry.items()
+        if app_configs is None or model._meta.app_config in app_configs
+        for issue in check_duplicate_admin(model_admin)
+    ]

@@ -1782,6 +1782,46 @@ the `|romanize` template filter, `RomanizedNameMixin`, and the
         - RomanizedNameMixin
         - check_romanized_admin
 
+## Finding possible duplicate names { #duplicate-finder }
+
+Import `name_key`, `name_similarity`, `find_duplicates`, and
+`DuplicateFinderAdminMixin` from `django_rtl_admin` or
+`django_rtl_admin.duplicates`.
+
+| API | Result |
+| --- | --- |
+| `name_key(value: str \| None) -> str` | A heuristic comparison key for a name spelling. `None` and empty input produce `""`. |
+| `name_similarity(a, b) -> float` | Normalized Levenshtein similarity between the two names' keys, from `0.0` to `1.0`. If either key is empty, the score is `0.0`. This standalone helper does not require a shared prefix. |
+| `find_duplicates(queryset, fields, *, threshold=0.85, limit=500)` | A `list[DuplicateGroup]` from the first `limit` rows of the queryset. Pass a queryset of model instances and a sequence of direct text field names. |
+| `DuplicateFinderAdminMixin` | Adds a read-only admin action. Configure `duplicate_fields`, `duplicate_threshold`, and `duplicate_limit` on the `ModelAdmin`. |
+
+```python
+from django_rtl_admin import name_key, name_similarity
+
+assert name_key(None) == ""
+assert name_key("عبد الرحمن") == name_key("Abdulrahman")
+assert name_similarity("مُحَمَّد", "Mohammed") == 1.0
+assert name_similarity("مُحَمَّد", None) == 0.0
+```
+
+The result types `DuplicateGroup` and `DuplicateMatch` are available from
+`django_rtl_admin.duplicates`. `DuplicateGroup.matches` is a
+`tuple[DuplicateMatch, ...]`. Each match has `obj` (the model instance) and
+`score` (the highest score of any direct, qualifying link to another row).
+There is no group score.
+
+The scan compares non-empty keys across configured fields, using the first two
+characters of a key (or the whole shorter key) to restrict comparisons. The
+threshold is inclusive and must be between `0.0` and `1.0`. Groups are connected components,
+so not every pair in a group necessarily reaches the threshold. Results follow
+queryset scan order; an unordered, unsliced queryset is ordered by `pk`. The
+`limit` must be nonnegative and is applied in SQL before iteration. A limit of
+`0` returns no groups. Use an explicit ordering before slicing a queryset
+if the subset matters. No records are written.
+
+See the [duplicate finder guide](duplicates.md) for setup, matching rules, and
+limitations. The comparison key is not a legal transcription or an identifier.
+
 ## Postal addresses { #postal-addresses }
 
 `django_rtl_admin.address` formats and validates postal addresses for nine

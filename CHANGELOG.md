@@ -48,6 +48,16 @@ All notable changes to this project are documented here. The format follows
   `get_fieldsets`, `get_search_fields`, `get_list_display`,
   `get_list_display_links` and `get_sortable_by`; a logical name in
   `readonly_fields` makes both columns read-only.
+- **Possible duplicate names across Arabic and Latin spellings.**
+  `name_key()`, `name_similarity()`, and `find_duplicates()` compare name aliases
+  across direct text fields, grouping connected matches from a bounded queryset
+  scan. The keys preserve vowel cues that distinguish names like محمد and محمود,
+  and candidate selection handles leading digraph variants such as `kh`/`k`.
+  The opt-in `DuplicateFinderAdminMixin` adds **Find possible duplicates**,
+  a read-only action with match scores and record links, model and per-object
+  change checks, and a hard limit of 500 rows. `rtl_admin.E009` reports invalid
+  `duplicate_fields` configurations. No data is changed and no dependencies are
+  added. See `docs/duplicates.md` and `docs/duplicates.ar.md`.
 - **Arabic URL slugs on models.** `django_rtl_admin.slugs.arabic_slugify()`
   generates Unicode slugs or Latin slugs using the simple romanization scheme.
   The opt-in `ArabicSlugField` populates a blank slug from a source field and

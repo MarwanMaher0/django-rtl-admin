@@ -1221,6 +1221,10 @@ from django_rtl_admin import (
     ordinal_display,
     romanize_arabic,
     RomanizedNameMixin,
+    DuplicateFinderAdminMixin,
+    find_duplicates,
+    name_key,
+    name_similarity,
     export_as_csv,
     make_csv_export_action,
     truncate_text,
@@ -1250,6 +1254,16 @@ from django_rtl_admin import (
 | `normalize_arabic` | Build the search term in Python: `مَكْتَبَة ١٢` becomes `مكتبه 12`. |
 | `arabic_search_expression` | Apply the default normalization to a text column in a Django query or functional index. |
 
+### Finding possible duplicate names
+
+| API | Use |
+| --- | --- |
+| `DuplicateFinderAdminMixin` | Put the mixin before `admin.ModelAdmin`, set `duplicate_fields = ("name", "name_ar")`, and run **Find possible duplicates** on selected rows. The read-only action checks model and per-object change permissions and scans at most 500 rows. |
+| `find_duplicates` | Scan a queryset for possible matches across Arabic and Latin name fields, with no automatic merging or edits. |
+| `name_key`, `name_similarity` | Compare individual spellings in Python; even a perfect score is not proof of identity. |
+
+See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin/duplicates/) for setup and matching limits.
+
 ### `BidiSafeAdminMixin`
 
 | Attribute | Default | What it does |
@@ -1276,6 +1290,7 @@ from django_rtl_admin import (
 | `rtl_admin.E005` | Invalid `arabic_search_fields` setting or path. Use text field paths, optionally prefixed with `^` or `=`; `@` and lookup suffixes are not supported. |
 | `rtl_admin.E006` | A `PlateField` declares a `country` other than `"SA"` or `"EG"`. See [Vehicle plates](https://marwanmaher0.github.io/django-rtl-admin/plates/). |
 | `rtl_admin.E007` | A `BilingualField` sets `required` to something other than `"ar"`, `"en"`, or `None`, or its logical or generated `<name>_ar` / `<name>_en` column clashes with an existing model field. See [Bilingual fields](https://marwanmaher0.github.io/django-rtl-admin/bilingual/). |
+| `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. Use a sequence of direct `CharField` or `TextField` names. |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

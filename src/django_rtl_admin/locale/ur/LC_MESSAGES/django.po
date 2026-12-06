@@ -92,6 +92,40 @@ msgstr "دو لسانی انتظامیہ / دائیں سے بائیں"
 msgid "Export selected rows as CSV"
 msgstr "منتخب قطاروں کو CSV کے طور پر برآمد کریں"
 
+#: duplicates.py
+msgid "Find possible duplicates"
+msgstr "ممکنہ مکرر ریکارڈ تلاش کریں"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "No possible duplicates were found."
+msgstr "کوئی ممکنہ مکرر ریکارڈ نہیں ملا۔"
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Records compared: %(count)s (limit: %(limit)s)."
+msgstr "موازنہ کیے گئے ریکارڈز کی تعداد: %(count)s (حد: %(limit)s)۔"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Matches are suggestions. Review each record before making changes."
+msgstr "مماثل ریکارڈ محض تجاویز ہیں۔ تبدیلیاں کرنے سے پہلے ہر ریکارڈ کا جائزہ لیں۔"
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Duplicate group %(number)s"
+msgstr "مکرر ریکارڈز کا گروہ %(number)s"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Record"
+msgstr "ریکارڈ"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity"
+msgstr "مماثلت"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity is the best score against another record in the group."
+msgstr "مماثلت کا اسکور اسی گروہ کے کسی دوسرے ریکارڈ سے موازنے میں حاصل ہونے والا سب سے زیادہ اسکور ہے۔"
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "کسی کاروائی کے لیے یہ شے منتخب کریں - {}"

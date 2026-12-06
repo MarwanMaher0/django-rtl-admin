@@ -682,3 +682,13 @@ class ProductAdmin(BilingualAdminMixin, admin.ModelAdmin):
 أسماء الحقول. وفي القوالب استخدم
 `{{ product.title_ar|bilingual:product.title_en }}`. راجع
 [الحقول ثنائية اللغة](https://marwanmaher0.github.io/django-rtl-admin/ar/bilingual/).
+
+## البحث عن السجلات المحتمل تكرارها
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `DuplicateFinderAdminMixin` | ضع المزيج قبل `admin.ModelAdmin` واضبط `duplicate_fields = ("name", "name_ar")`، ثم شغّل إجراء **البحث عن التكرارات المحتملة** على السجلات المحدّدة. الإجراء للقراءة فقط، ويتحقّق من صلاحية تعديل النموذج وكل سجل، ويفحص ٥٠٠ سجل على الأكثر. |
+| `find_duplicates` | افحص `QuerySet` بحثًا عن سجلات تتشابه أسماؤها المكتوبة بحروف عربية أو لاتينية، دون دمج السجلات أو تعديلها. |
+| `name_key` و`name_similarity` | قارن صيغ كتابة الأسماء في Python؛ تطابق المفتاحين لا يثبت أن الاسمين يعودان للشخص نفسه. |
+
+راجع [دليل البحث عن التكرارات المحتملة](https://marwanmaher0.github.io/django-rtl-admin/ar/duplicates/) لطريقة التفعيل وحدود المقارنة.

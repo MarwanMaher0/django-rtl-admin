@@ -1,20 +1,20 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E007 and W001 through W008 for invalid settings, model field, romanization, Arabic search, vehicle plate and bilingual fields, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E009 (E008 is not used) and W001 through W008 for invalid settings, model field, romanization, Arabic search, vehicle plate, bilingual and duplicate finder fields, app order, and language-switcher configuration.
 ---
 
 # System checks
 
-The package can report seven error IDs and eight warning IDs. Run the checks
+The package can report eight error IDs and eight warning IDs. Run the checks
 with Django's standard command:
 
 ```sh
 python manage.py check
 ```
 
-E001 through E007 are Django `Error` objects; W001 through W008 are `Warning`
+E001 through E007 and E009 are Django `Error` objects; W001 through W008 are `Warning`
 objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
-`RTLAdminConfig.ready()` registers the ten check functions in the checks
+`RTLAdminConfig.ready()` registers the eleven check functions in the checks
 module. E004 and E006 are model field checks instead: Django calls
 `ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
@@ -31,6 +31,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E005` | Invalid `arabic_search_fields` setting or entry. | Use a sequence of text field paths, optionally prefixed with `^` or `=`; omit `@` and lookup suffixes. |
 | `rtl_admin.E006` | `PlateField.country` is not `"SA"` or `"EG"`. | Set `country="SA"` or `country="EG"`. See [Vehicle plates](plates.md#model-and-form-fields). |
 | `rtl_admin.E007` | A `BilingualField` sets `required` to something other than `"ar"`, `"en"`, or `None`, or its logical or generated `<name>_ar` / `<name>_en` column clashes with an existing model field. | Set `required` to `"ar"`, `"en"`, or `None`, and rename or remove the clashing field. See [Bilingual fields](bilingual.md#system-check). |
+| `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. | Use a sequence of direct `CharField` or `TextField` names, such as `("name",)` for one field. See [Finding possible duplicate names](duplicates.md#admin-action). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -360,8 +361,8 @@ RTL_ADMIN = {
 }
 ```
 
-This skips W003, W004, W007, and W008 and suppresses the form and its script. E001,
-E002, E003, W001, W002, W005, and W006 still run. W003 and W004 can occur together, and they
+This skips W003, W004, W007, and W008 and suppresses the form and its script.
+It does not disable other checks. W003 and W004 can occur together, and they
 still run with only one configured language even though the form hides in that
 case.
 
@@ -369,6 +370,6 @@ case.
 
 The checks do not validate `USE_I18N`, request/CSRF template context,
 asset delivery, Babel availability, or effective template inheritance. Checks
-cover the romanization and Arabic search field options above, not every mixin attribute.
+cover the field options above, not every mixin attribute.
 Use [Template tags and filters](template-tags.md) for rendering requirements and
 [Admin mixin](admin-mixin.md) for column isolation and its opt-outs.

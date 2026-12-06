@@ -84,6 +84,40 @@ msgstr "ئىككى تىللىق / ئوڭدىن سولغا باشقۇرۇش"
 msgid "Export selected rows as CSV"
 msgstr "تاللانغان قۇرلارنى CSV شەكلىدە چىقىرىش"
 
+#: duplicates.py
+msgid "Find possible duplicates"
+msgstr "تەكرار بولۇشى مۇمكىن بولغان خاتىرىلەرنى ئىزدەش"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "No possible duplicates were found."
+msgstr "تەكرار بولۇشى مۇمكىن بولغان ھېچقانداق خاتىرە تېپىلمىدى."
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Records compared: %(count)s (limit: %(limit)s)."
+msgstr "سېلىشتۇرۇلغان خاتىرىلەرنىڭ سانى: %(count)s (يۇقىرى چەك: %(limit)s)."
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Matches are suggestions. Review each record before making changes."
+msgstr "ماس كەلگەن خاتىرىلەر پەقەت تەكلىپ خالاس. ئۆزگەرتىشتىن بۇرۇن ھەر بىر خاتىرىنى تەكشۈرۈڭ."
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Duplicate group %(number)s"
+msgstr "تەكرار خاتىرىلەر گۇرۇپپىسى %(number)s"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Record"
+msgstr "خاتىرە"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity"
+msgstr "ئوخشاشلىق"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity is the best score against another record in the group."
+msgstr "ئوخشاشلىق نومۇرى گۇرۇپپىدىكى باشقا خاتىرە بىلەن سېلىشتۇرغاندا ئېرىشىلگەن ئەڭ يۇقىرى نومۇردۇر."
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "مەشغۇلات ئۈچۈن ئوبيېكت تاللىنىدۇ-{}"

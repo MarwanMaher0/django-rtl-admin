@@ -77,6 +77,40 @@ msgstr "إدارة ثنائية اللغة / من اليمين إلى اليسا
 msgid "Export selected rows as CSV"
 msgstr "تصدير الصفوف المحددة بصيغة CSV"
 
+#: duplicates.py
+msgid "Find possible duplicates"
+msgstr "البحث عن التكرارات المحتملة"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "No possible duplicates were found."
+msgstr "لم يُعثر على سجلات يُحتمل تكرارها."
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Records compared: %(count)s (limit: %(limit)s)."
+msgstr "عدد السجلات التي جرت مقارنتها: %(count)s (الحد الأقصى: %(limit)s)."
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Matches are suggestions. Review each record before making changes."
+msgstr "التطابقات المقترحة ليست مؤكدة. راجع كل سجل قبل إجراء أي تغييرات."
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Duplicate group %(number)s"
+msgstr "مجموعة التكرارات %(number)s"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Record"
+msgstr "السجل"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity"
+msgstr "التشابه"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity is the best score against another record in the group."
+msgstr "درجة التشابه هي أعلى نتيجة لمقارنة السجل بسجل آخر في المجموعة."
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "تحديد هذا العنصر لتنفيذ إجراء - {}"

@@ -45,6 +45,7 @@ nav:
       - Normalized Arabic search: search.md
       - Bilingual fields: bilingual.md
       - Arabic name romanization: romanize.md
+      - Finding possible duplicate names: duplicates.md
       - Arabic slugs: slugs.md
       - System checks: system-checks.md
       - ZATCA QR payloads: zatca.md
@@ -90,6 +91,7 @@ plugins:
             Normalized Arabic search: البحث العربي بعد التطبيع
             Bilingual fields: الحقول ثنائية اللغة
             Arabic name romanization: رومنة الأسماء العربية
+            Finding possible duplicate names: البحث عن السجلات المحتمل تكرارها
             Arabic slugs: معرّفات الروابط العربية
             System checks: فحوصات النظام
             ZATCA QR payloads: حمولات رمز QR (ZATCA)

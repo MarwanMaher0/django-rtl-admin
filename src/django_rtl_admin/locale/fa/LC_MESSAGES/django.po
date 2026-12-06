@@ -82,6 +82,40 @@ msgstr "مدیریت دوزبانه / راست‌به‌چپ"
 msgid "Export selected rows as CSV"
 msgstr "خروجی گرفتن از ردیف‌های انتخاب‌شده به صورت CSV"
 
+#: duplicates.py
+msgid "Find possible duplicates"
+msgstr "یافتن موارد تکراری احتمالی"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "No possible duplicates were found."
+msgstr "هیچ مورد تکراری احتمالی پیدا نشد."
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Records compared: %(count)s (limit: %(limit)s)."
+msgstr "تعداد رکوردهای مقایسه‌شده: %(count)s (حداکثر: %(limit)s)."
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Matches are suggestions. Review each record before making changes."
+msgstr "موارد مشابه فقط پیشنهاد هستند. پیش از اعمال تغییرات، هر رکورد را بررسی کنید."
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Duplicate group %(number)s"
+msgstr "گروه موارد تکراری %(number)s"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Record"
+msgstr "رکورد"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity"
+msgstr "شباهت"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity is the best score against another record in the group."
+msgstr "شباهت بالاترین امتیازی است که از مقایسه با رکوردی دیگر در همان گروه به دست می‌آید."
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "انتخاب این شیء برای انجام یک اقدام - {}"

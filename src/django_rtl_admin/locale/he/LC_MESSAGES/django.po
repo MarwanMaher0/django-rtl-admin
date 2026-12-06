@@ -77,6 +77,40 @@ msgstr "ממשק דו-לשוני / מימין לשמאל"
 msgid "Export selected rows as CSV"
 msgstr "ייצוא השורות שנבחרו כ-CSV"
 
+#: duplicates.py
+msgid "Find possible duplicates"
+msgstr "איתור כפילויות אפשריות"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "No possible duplicates were found."
+msgstr "לא נמצאו כפילויות אפשריות."
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Records compared: %(count)s (limit: %(limit)s)."
+msgstr "מספר הרשומות שהושוו: %(count)s (מגבלה: %(limit)s)."
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Matches are suggestions. Review each record before making changes."
+msgstr "ההתאמות הן בגדר הצעה בלבד. יש לבדוק כל רשומה לפני ביצוע שינויים."
+
+#: templates/django_rtl_admin/duplicate_report.html
+#, python-format
+msgid "Duplicate group %(number)s"
+msgstr "קבוצת כפילויות %(number)s"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Record"
+msgstr "רשומה"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity"
+msgstr "דמיון"
+
+#: templates/django_rtl_admin/duplicate_report.html
+msgid "Similarity is the best score against another record in the group."
+msgstr "ציון הדמיון הוא הגבוה ביותר שהתקבל בהשוואה לרשומה אחרת בקבוצה."
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "בחירת אובייקט זה עבור פעולה - {}"

@@ -1,0 +1,56 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{{ changelist_url }}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>{% blocktranslate %}Records compared: {{ count }} (limit: {{ limit }}).{% endblocktranslate %}</p>
+  {% if groups %}
+    <p>{% translate "Matches are suggestions. Review each record before making changes." %}</p>
+    <p id="similarity-help">{% translate "Similarity is the best score against another record in the group." %}</p>
+    {# Reuse Django's changelist width and scroll rules without a form. #}
+    <div id="changelist">
+      <div id="changelist-form">
+        {% for group in groups %}
+          <section class="module" aria-labelledby="duplicate-group-{{ forloop.counter|unlocalize }}">
+            <h2 id="duplicate-group-{{ forloop.counter|unlocalize }}">{% blocktranslate with number=forloop.counter %}Duplicate group {{ number }}{% endblocktranslate %}</h2>
+            <div class="results">
+              <table aria-labelledby="duplicate-group-{{ forloop.counter|unlocalize }}" aria-describedby="similarity-help">
+                <thead>
+                  <tr>
+                    <th scope="col">{% translate "Record" %}</th>
+                    {% for label in field_labels %}<th scope="col"><bdi>{{ label|capfirst }}</bdi></th>{% endfor %}
+                    <th scope="col">{% translate "Similarity" %}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for match in group %}
+                    <tr>
+                      <th scope="row"><a href="{{ match.url }}"><bdi>{{ match.label|force_escape }}</bdi></a></th>
+                      {% for value in match.values %}<td><bdi>{{ value|default_if_none:""|force_escape }}</bdi></td>{% endfor %}
+                      <td><bdi>{{ match.score|floatformat:2 }}</bdi></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <p>{% translate "No possible duplicates were found." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

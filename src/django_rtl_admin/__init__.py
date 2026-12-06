@@ -10,6 +10,10 @@ Public API::
         BilingualAdminMixin,
         BilingualField,
         bilingual,
+        DuplicateFinderAdminMixin,
+        find_duplicates,
+        name_key,
+        name_similarity,
         RomanizedNameMixin,
         WrongLayoutSearchMixin,
         detect_wrong_layout,
@@ -103,9 +107,10 @@ Public API::
         format_plate,
     )
 
-The admin mixin, filters and CSV export actions are imported lazily: this package is
-imported while ``INSTALLED_APPS`` is still being populated, and reaching into
-``django.contrib.admin`` that early would trip ``AppRegistryNotReady``.
+The admin mixins, duplicate finder, filters and CSV export actions are imported
+lazily: this package is imported while ``INSTALLED_APPS`` is still being
+populated, and reaching into ``django.contrib.admin`` that early would trip
+``AppRegistryNotReady``.
 """
 
 from typing import TYPE_CHECKING
@@ -225,6 +230,7 @@ if TYPE_CHECKING:
     # checkers see the real objects rather than whatever ``__getattr__`` returns.
     from .actions import export_as_csv, make_csv_export_action
     from .bilingual import BilingualAdminMixin
+    from .duplicates import DuplicateFinderAdminMixin, find_duplicates, name_key, name_similarity
     from .filters import ArabicInitialListFilter, arabic_initial_filter
     from .hijri_filters import HijriDateListFilter, hijri_date_filter
     from .keyboard import WrongLayoutSearchMixin, detect_wrong_layout, swap_layout
@@ -237,6 +243,7 @@ _LAZY = {
     "ArabicInitialListFilter": ".filters",
     "BidiSafeAdminMixin": ".mixins",
     "BilingualAdminMixin": ".bilingual",
+    "DuplicateFinderAdminMixin": ".duplicates",
     "HijriDateListFilter": ".hijri_filters",
     "RomanizedNameMixin": ".romanize",
     "WrongLayoutSearchMixin": ".keyboard",
@@ -244,8 +251,11 @@ _LAZY = {
     "swap_layout": ".keyboard",
     "arabic_initial_filter": ".filters",
     "export_as_csv": ".actions",
+    "find_duplicates": ".duplicates",
     "hijri_date_filter": ".hijri_filters",
     "make_csv_export_action": ".actions",
+    "name_key": ".duplicates",
+    "name_similarity": ".duplicates",
 }
 
 
@@ -278,6 +288,7 @@ __all__ = [
     "BilingualField",
     "BusinessDayFieldMixin",
     "BusinessDayValidator",
+    "DuplicateFinderAdminMixin",
     "HijriDate",
     "HijriDateField",
     "HijriDateListFilter",
@@ -320,6 +331,7 @@ __all__ = [
     "detect_wrong_layout",
     "encode_zatca_qr",
     "export_as_csv",
+    "find_duplicates",
     "format_address",
     "format_currency",
     "format_date",
@@ -346,6 +358,8 @@ __all__ = [
     "make_csv_export_action",
     "mark_isolated",
     "mark_isolated_runs",
+    "name_key",
+    "name_similarity",
     "national_id_display",
     "next_business_day",
     "normalize_arabic",
