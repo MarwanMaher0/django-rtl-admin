@@ -145,19 +145,78 @@ def test_blocking_keeps_equal_keys_even_across_fields_and_short_keys():
         ("Ghalib", "Galib"),
     ],
 )
-def test_blocking_folds_leading_digraphs_without_changing_the_score(digraph, single):
+def test_leading_digraph_spellings_match_at_the_default_threshold(digraph, single):
     # Compare the longer spelling second to exercise lookup in both spellings' common block.
     first = Contact.objects.create(name=single)
     second = Contact.objects.create(name=digraph)
     rows = Contact.objects.order_by("pk")
     score = name_similarity(digraph, single)
-    assert score == 0.75
-    assert find_duplicates(rows, ("name",)) == []
-    (group,) = find_duplicates(rows, ("name",), threshold=score)
+    assert 0.85 <= score < 1.0
+    (group,) = find_duplicates(rows, ("name",))
     assert [(match.obj, match.score) for match in group.matches] == [
         (first, score),
         (second, score),
     ]
+
+
+@pytest.mark.parametrize(
+    ("digraph", "single"),
+    [
+        ("Khaled", "Kaled"),
+        ("Ashraf", "Asraf"),
+        ("Mokhtar", "Moktar"),
+        ("Thamer", "Tamer"),
+        ("Sherif", "Serif"),
+        ("Dhiab", "Diab"),
+        ("Ghada", "Gada"),
+        ("Fadhl", "Fadl"),
+        ("خالد", "Kaled"),
+        ("ثامر", "Tamer"),
+        ("غادة", "Gada"),
+    ],
+)
+def test_digraph_spellings_score_at_least_the_default_threshold(digraph, single):
+    assert name_similarity(digraph, single) >= 0.85
+    assert name_similarity(single, digraph) == name_similarity(digraph, single)
+
+
+@pytest.mark.parametrize(
+    ("arabic", "latin"),
+    [
+        ("كريم", "Karim"),
+        ("وليد", "Walid"),
+        ("سمير", "Samir"),
+        ("نبيل", "Nabil"),
+        ("منير", "Munir"),
+        ("مريم", "Maryam"),
+    ],
+)
+def test_medial_ya_matches_the_latin_spelling_at_the_default_threshold(arabic, latin):
+    assert name_similarity(arabic, latin) >= 0.85
+    assert name_similarity(latin, arabic) == name_similarity(arabic, latin)
+
+
+@pytest.mark.django_db
+def test_medial_ya_pairs_group_at_the_default_threshold():
+    pairs = [("كريم", "Karim"), ("وليد", "Walid"), ("مريم", "Maryam")]
+    for arabic, latin in pairs:
+        Contact.objects.create(name=arabic)
+        Contact.objects.create(name=latin)
+    groups = find_duplicates(Contact.objects.order_by("pk"), ("name",))
+    assert len(groups) == len(pairs)
+    assert all(len(group.matches) == 2 for group in groups)
+
+
+@pytest.mark.parametrize("other", ["Omar", "عمر", "Amr"])
+def test_omar_and_amr_with_a_silent_waw_do_not_match(other):
+    assert name_similarity("عمرو", other) < 0.85
+    assert name_similarity("عمر", "عمرو") < 0.85
+    assert name_similarity("Omar", "عمرو") < 0.85
+
+
+@pytest.mark.parametrize("latin", ["Amro", "Amru", "Amrou", "Omro"])
+def test_amr_with_a_silent_waw_matches_latin_spellings_of_it(latin):
+    assert name_similarity("عمرو", latin) == 1.0
 
 
 @pytest.mark.django_db
@@ -168,7 +227,7 @@ def test_repeated_keys_keep_exact_and_fuzzy_direct_scores():
     late = Contact.objects.create(name="Khaled Z")
     (group,) = find_duplicates(Contact.objects.order_by("pk"), ("name",), threshold=0.75)
     assert [match.obj for match in group.matches] == [early, first, same_key, late]
-    assert [match.score for match in group.matches] == [0.75, 1.0, 1.0, 0.8]
+    assert [match.score for match in group.matches] == [0.95, 1.0, 1.0, 0.8]
 
 
 @pytest.mark.django_db

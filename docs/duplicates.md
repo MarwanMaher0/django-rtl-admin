@@ -53,10 +53,14 @@ for smaller reviews. Rows outside the selection or scan limit are not compared.
 2. Keys are compared only within a block. To select a block, fold a leading
    `kh`, `sh`, `th`, `dh`, or `gh` to `k`, `s`, `t`, `d`, or `g`, then take the
    first two characters (or the whole result if shorter). This lets `Khaled`
-   and `Kaled` be compared, but keeps their original keys for scoring.
-   The score is `1 - edit_distance / max_key_length`, using Levenshtein distance.
-   A score exactly equal to the threshold qualifies. The default is `0.85`;
-   `Khaled` and `Kaled` score `0.75` and only qualify at `0.75` or lower.
+   and `Kaled` be compared.
+   The score is `1 - edit_distance / max_key_length`, using Levenshtein distance
+   in which dropping a marker `i` costs `0.5`, so `كريم` and `Karim` (keys `krim`
+   and `krm`) score `0.88`. When two keys differ by `kh`/`k`, `sh`/`s`, `th`/`t`,
+   `dh`/`d` or `gh`/`g`, the score of the folded keys times `0.95` is used if it
+   is higher, so `Khaled` and `Kaled` score `0.95`. A score exactly equal to the
+   threshold qualifies. The default is `0.85`. `عمرو` (Amr, with its silent waw)
+   keeps its own key `amrw`, so it does not match `عمر` (Omar).
 3. Qualifying pairs link records into groups. If A links to B and B links to C,
    all three appear together even if A and C do not qualify as a pair. The score
    beside a record is its strongest direct link, not a score for the group.

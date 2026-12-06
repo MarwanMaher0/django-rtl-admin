@@ -76,6 +76,13 @@ _VOWELS = re.compile(r"([aeiouyw]+)")
 _FRONT_VOWEL = re.compile(r"[ae][iy]|ee|ii")
 _ROUND_VOWEL = re.compile(r"[ouw]")
 _DIGRAPHS = ("kh", "sh", "th", "dh", "gh")
+_COLLAPSE_DIGRAPH = re.compile(r"([kstdg])h")
+_AMR = re.compile(r"[ao]mr(?:o|u|ou|w)")
+# Marker vowels are a weak cue: Latin spellings often omit the medial "i" that
+# Arabic ya writes (Karim/كريم), so dropping one costs half an edit.
+_SOFT_COST = {"i": 0.5}
+# A digraph that matches only after folding (Khaled/Kaled) scores a little lower.
+_DIGRAPH_FACTOR = 0.95
 
 
 def _phonetic_word(word: str) -> str:
@@ -149,6 +156,9 @@ def name_key(value: str | None) -> str:
         if word in _PARTICLES:
             continue
         if _ARABIC.search(word):
+            if word == "عمرو":  # The silent waw keeps Amr apart from Omar (عمر).
+                parts.append("amrw")
+                continue
             if word.startswith("عبدال"):
                 parts.append("abd")
                 word = word[3:]
@@ -156,6 +166,9 @@ def name_key(value: str | None) -> str:
                 word = word.removeprefix("ال").removesuffix("ه")
             word = romanize_arabic(word, scheme="simple").lower().replace("-", "")
         else:
+            if _AMR.fullmatch(word):
+                parts.append("amrw")
+                continue
             article = _ASSIMILATED_ARTICLE.fullmatch(word)
             if article and index + 1 < len(words) and words[index + 1].startswith(article[1]):
                 continue
@@ -171,26 +184,48 @@ def name_key(value: str | None) -> str:
     return _DOUBLES.sub(r"\1", "".join(parts))
 
 
+def _edit_score(a: str, b: str) -> float:
+    if len(a) < len(b):
+        a, b = b, a
+    previous = [0.0]
+    for right in b:
+        previous.append(previous[-1] + _SOFT_COST.get(right, 1.0))
+    for left in a:
+        skip = _SOFT_COST.get(left, 1.0)
+        current = [previous[0] + skip]
+        for j, right in enumerate(b, 1):
+            current.append(
+                min(
+                    previous[j] + skip,
+                    current[-1] + _SOFT_COST.get(right, 1.0),
+                    previous[j - 1] + (left != right),
+                )
+            )
+        previous = current
+    return 1.0 - previous[-1] / len(a)
+
+
 def _key_similarity(a: str, b: str) -> float:
     if not a or not b:
         return 0.0
     if a == b:
         return 1.0
-    if len(a) < len(b):
-        a, b = b, a
-    previous = list(range(len(b) + 1))
-    for i, left in enumerate(a, 1):
-        current = [i]
-        for j, right in enumerate(b, 1):
-            current.append(min(previous[j] + 1, current[-1] + 1, previous[j - 1] + (left != right)))
-        previous = current
-    return 1.0 - previous[-1] / len(a)
+    score = _edit_score(a, b)
+    folded_a = _COLLAPSE_DIGRAPH.sub(r"\1", a)
+    folded_b = _COLLAPSE_DIGRAPH.sub(r"\1", b)
+    if (folded_a, folded_b) != (a, b):
+        score = max(score, _DIGRAPH_FACTOR * _edit_score(folded_a, folded_b))
+    return score
 
 
 def name_similarity(a: str | None, b: str | None) -> float:
     """Return 1 minus normalized Levenshtein edit distance on the two keys.
 
-    An insertion, deletion, or substitution costs one. Divide the minimum
+    An insertion, deletion, or substitution costs one, except that a marker
+    ``i`` costs half (Latin spellings often omit the medial ya). If the keys
+    differ by kh/k, sh/s, th/t, dh/d, or gh/g, the folded keys' score times
+    0.95 is used when higher. ``عمرو`` keeps its own key, so it never equals
+    ``عمر``. Divide the minimum
     cost by the longer key's length; two equal nonempty keys score 1.0. If
     either key is empty, return 0.0. The calculation is symmetric and uses
     two rows of dynamic programming storage, linear in the shorter key.
@@ -263,8 +298,8 @@ def _group_duplicates(
                 continue
             for other_key, other in block.items():
                 longer = max(len(key), len(other_key))
-                # Length difference is a lower bound on the edit distance.
-                if 1.0 - abs(len(key) - len(other_key)) / longer < threshold:
+                # Half the length difference bounds the cost: a marker "i" costs 0.5.
+                if 1.0 - abs(len(key) - len(other_key)) / (2 * longer) < threshold:
                     continue
                 score = _key_similarity(key, other_key)
                 if score >= threshold:

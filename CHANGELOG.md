@@ -58,6 +58,9 @@ All notable changes to this project are documented here. The format follows
   change checks, and a hard limit of 500 rows. `rtl_admin.E009` reports invalid
   `duplicate_fields` configurations. No data is changed and no dependencies are
   added. See `docs/duplicates.md` and `docs/duplicates.ar.md`.
+  Arabic and Latin spellings that differ only by a medial ya (`كريم`/`Karim`)
+  or a `kh`/`sh`/`th`/`dh`/`gh` digraph (`Khaled`/`Kaled`) score at least `0.85`;
+  `عمرو` (Amr) does not match `عمر` (Omar).
 - **Arabic URL slugs on models.** `django_rtl_admin.slugs.arabic_slugify()`
   generates Unicode slugs or Latin slugs using the simple romanization scheme.
   The opt-in `ArabicSlugField` populates a blank slug from a source field and
