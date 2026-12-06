@@ -569,3 +569,15 @@ msgstr "ئەرەبچە قىممەت كىرگۈزۈش شەرت."
 #: bilingual.py
 msgid "The English value is required."
 msgstr "ئىنگلىزچە قىممەت كىرگۈزۈش شەرت."
+
+#: uniqueness.py
+#, python-format
+msgid "%(model_name)s with this %(field_label)s already exists: “%(conflict)s”."
+msgstr "بۇ %(field_label)s غا ئىگە %(model_name)s ئاللىبۇرۇن مەۋجۇت: «%(conflict)s»."
+
+#: uniqueness.py
+#, python-format
+msgid ""
+"Another %(model_name)s with an equivalent %(field_label)s was saved at the "
+"same time. Choose a different value."
+msgstr "باراۋەر %(field_label)s غا ئىگە يەنە بىر %(model_name)s ئوخشاش ۋاقىتتا ساقلاندى. باشقا قىممەت تاللاڭ."

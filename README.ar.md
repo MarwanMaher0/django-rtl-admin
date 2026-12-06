@@ -702,3 +702,44 @@ class ProductAdmin(BilingualAdminMixin, admin.ModelAdmin):
 | `name_key` و`name_similarity` | قارن صيغ كتابة الأسماء في Python؛ تطابق المفتاحين لا يثبت أن الاسمين يعودان للشخص نفسه. |
 
 راجع [دليل البحث عن التكرارات المحتملة](https://marwanmaher0.github.io/django-rtl-admin/ar/duplicates/) لطريقة التفعيل وحدود المقارنة.
+## منع تكرار الأسماء العربية التي لا تختلف إلا في الإملاء
+
+يسمح `unique=True` بحفظ `محمد` و`مُحَمَّد`، أو `أحمد` و`احمد`، أو `فاطمة`
+و`فاطمه` جنبًا إلى جنب. قارن مفتاحًا مُطبَّعًا بدلًا من ذلك، في النموذج وفي
+قاعدة البيانات:
+
+```python
+from django.contrib import admin
+from django.db import models
+
+from django_rtl_admin import (
+    ArabicUniqueAdminMixin,
+    ArabicUniqueConstraint,
+    ArabicUniqueValidator,
+)
+
+
+class Author(models.Model):
+    name = models.CharField(max_length=100, validators=[ArabicUniqueValidator()])
+
+    class Meta:
+        constraints = [ArabicUniqueConstraint("name", name="author_name_arabic_unique")]
+
+    def __str__(self):
+        return self.name
+
+
+@admin.register(Author)
+class AuthorAdmin(ArabicUniqueAdminMixin, admin.ModelAdmin):
+    list_display = ("name",)
+```
+
+تتجاهل `arabic_unique_key()` التشكيل والتطويل وصور الألف والهمزة والفرق بين
+التاء المربوطة والهاء وبين الألف المقصورة والياء والأرقام الهندية وعلامات
+الاتجاه الخفية. فإضافة `مُحَمَّد` بجوار `محمد` تعرض على الحقل خطأً يذكر الإملاء
+المخزّن «محمد»، ويبقى تعديل الصف نفسه مسموحًا. ومرّر
+`scope=("tenant",)` لجعل التفرّد لكل مستأجر. القيد فهرس تفرّد دالّي مستقر عبر
+`makemigrations`، ويحوّل المزيج خطأ `IntegrityError` الناتج عن حفظين متزامنين إلى
+خطأ النموذج نفسه، ويرفض فحص النظام `rtl_admin.E010` الحقول غير النصية. راجع
+[التفرّد مع مراعاة الإملاء العربي](https://marwanmaher0.github.io/django-rtl-admin/ar/uniqueness/)
+لمعرفة ما يحسبه PostgreSQL وSQLite في SQL.

@@ -107,6 +107,10 @@ Public API::
         PlateFormField,
         normalize_plate,
         format_plate,
+        ArabicUniqueAdminMixin,
+        ArabicUniqueConstraint,
+        ArabicUniqueValidator,
+        arabic_unique_key,
     )
 
 The admin mixins, duplicate finder, filters and CSV utilities are imported
@@ -207,6 +211,12 @@ from .taxids import (
     validate_tax_id,
 )
 from .truncate import truncate_text, truncated_display
+from .uniqueness import (
+    ArabicUniqueAdminMixin,
+    ArabicUniqueConstraint,
+    ArabicUniqueValidator,
+    arabic_unique_key,
+)
 from .words import amount_to_arabic_words, number_to_arabic_words
 from .workweek import (
     BusinessDayFieldMixin,
@@ -288,6 +298,9 @@ __all__ = [
     "ArabicInitialListFilter",
     "ArabicSearchMixin",
     "ArabicSlugField",
+    "ArabicUniqueAdminMixin",
+    "ArabicUniqueConstraint",
+    "ArabicUniqueValidator",
     "BidiSafeAdminMixin",
     "BilingualAdminMixin",
     "BilingualField",
@@ -329,6 +342,7 @@ __all__ = [
     "arabic_slugify",
     "arabic_sort_expression",
     "arabic_sort_key",
+    "arabic_unique_key",
     "bilingual",
     "business_days_between",
     "check_vat_consistency",

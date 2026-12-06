@@ -562,3 +562,15 @@ msgstr "הערך בערבית הוא שדה חובה."
 #: bilingual.py
 msgid "The English value is required."
 msgstr "הערך באנגלית הוא שדה חובה."
+
+#: uniqueness.py
+#, python-format
+msgid "%(model_name)s with this %(field_label)s already exists: “%(conflict)s”."
+msgstr "%(model_name)s עם %(field_label)s זה כבר קיים: \"%(conflict)s\"."
+
+#: uniqueness.py
+#, python-format
+msgid ""
+"Another %(model_name)s with an equivalent %(field_label)s was saved at the "
+"same time. Choose a different value."
+msgstr "%(model_name)s אחר עם %(field_label)s שקול נשמר באותו זמן. יש לבחור ערך אחר."

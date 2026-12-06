@@ -17,6 +17,7 @@ from .duplicates import check_duplicate_admin
 from .imports import _check_csv_import_admin
 from .romanize import check_romanized_admin
 from .search import check_arabic_search_admin
+from .uniqueness import check_arabic_unique_models
 from .workweek import WEEKEND_SETTINGS_KEY, WEEKENDS, parse_weekend
 
 if TYPE_CHECKING:
@@ -424,3 +425,11 @@ def check_csv_import_fields(
         if app_configs is None or model._meta.app_config in app_configs
         for issue in _check_csv_import_admin(model_admin)
     ]
+
+
+@register()
+def check_arabic_unique(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Arabic uniqueness must target a text field (``rtl_admin.E010``)."""
+    return check_arabic_unique_models(app_configs)

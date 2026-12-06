@@ -1,6 +1,13 @@
 from django.db import models
 
-from django_rtl_admin import ArabicSlugField, BilingualField, PlateField, TaxIDValidator
+from django_rtl_admin import (
+    ArabicSlugField,
+    ArabicUniqueConstraint,
+    ArabicUniqueValidator,
+    BilingualField,
+    PlateField,
+    TaxIDValidator,
+)
 
 
 class Thing(models.Model):
@@ -207,3 +214,70 @@ class BilingualProduct(models.Model):
 
     def __str__(self):
         return self.title
+
+
+# -- Arabic uniqueness (tests/test_uniqueness.py, tests/e2e/test_uniqueness.py) ----
+
+
+class Publisher(models.Model):
+    """Validator and database constraint together, unique across all rows."""
+
+    name = models.CharField("name", max_length=100, validators=[ArabicUniqueValidator()])
+    city = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+        app_label = "testapp"
+        constraints = [
+            ArabicUniqueConstraint("name", name="testapp_publisher_name_arabic_unique"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Imprint(models.Model):
+    """Only the constraint, partial: unique among active imprints."""
+
+    name = models.CharField(max_length=100)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        app_label = "testapp"
+        constraints = [
+            ArabicUniqueConstraint(
+                "name",
+                condition=models.Q(is_active=True),
+                name="testapp_imprint_active_name_arabic_unique",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Tenant(models.Model):
+    name = models.CharField(max_length=100)
+
+    class Meta:
+        app_label = "testapp"
+
+    def __str__(self):
+        return self.name
+
+
+class Member(models.Model):
+    """Unique per tenant, by validator and constraint."""
+
+    tenant = models.ForeignKey(Tenant, on_delete=models.CASCADE)
+    name = models.CharField(max_length=100, validators=[ArabicUniqueValidator(scope=("tenant",))])
+
+    class Meta:
+        app_label = "testapp"
+        constraints = [
+            ArabicUniqueConstraint(
+                "name", scope=("tenant",), name="testapp_member_tenant_name_arabic_unique"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name

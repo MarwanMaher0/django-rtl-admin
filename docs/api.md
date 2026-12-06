@@ -1969,3 +1969,45 @@ examples.
         - get_bilingual_fields
         - check_bilingual_model
         - check_bilingual_models
+
+## Arabic-aware uniqueness { #arabic-aware-uniqueness }
+
+`django_rtl_admin.uniqueness` rejects values that differ from a stored one only
+by tashkeel, tatweel, alef and hamza forms, ta marbuta, alef maqsura,
+Arabic-Indic digits or invisible bidi controls:
+
+- `arabic_unique_key(value)` returns `normalize_arabic(strip_isolates(value))`
+  with the default rules; two values collide when their keys are equal.
+- `ArabicUniqueValidator(field_name=None, *, queryset=None, scope=(),
+  condition=None, instance=None, message=None, code=None)` works on a model
+  field (comparing against `_base_manager`, excluding the row being edited) or
+  on a form field given `queryset`.
+- `ArabicUniqueConstraint(field_name, *, name, scope=(), condition=None, ...)`
+  is a `UniqueConstraint` over a functional index on the key. PostgreSQL folds
+  every rule in SQL; SQLite folds the characters in `SQL_NORMALIZED_CHARS["sqlite"]`.
+  `validate()` always applies the full key in Python.
+- `ArabicUniqueAdminMixin` turns an `IntegrityError` from such a constraint into
+  a form error or an admin message instead of a server error.
+- System check `rtl_admin.E010` reports either one on a non-text field.
+
+```python
+from django_rtl_admin import arabic_unique_key
+
+assert arabic_unique_key("مُحَمَّد") == "محمد"
+assert arabic_unique_key("مدرسة ١٢") == "مدرسه 12"
+```
+
+See [Arabic-aware uniqueness](uniqueness.md) for models, forms, migrations,
+the admin and what each backend computes in SQL.
+
+::: django_rtl_admin.uniqueness
+    options:
+      heading_level: 3
+      members:
+        - arabic_unique_key
+        - ArabicUniqueValidator
+        - ArabicUniqueConstraint
+        - ArabicUniqueAdminMixin
+        - SQL_NORMALIZED_CHARS
+        - check_arabic_unique_model
+        - check_arabic_unique_models

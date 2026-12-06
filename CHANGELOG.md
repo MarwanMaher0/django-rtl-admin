@@ -8,6 +8,28 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Arabic-aware uniqueness.** New `django_rtl_admin.uniqueness` module, with
+  no new dependency and no raw SQL, exporting four names from the package root.
+  `arabic_unique_key(value)` is `normalize_arabic(strip_isolates(value))`: it
+  ignores tashkeel, tatweel, alef/hamza forms, ta marbuta versus ha, alef
+  maqsura versus ya, Arabic-Indic and Persian digits, and every Unicode bidi
+  control, so `محمد`/`مُحَمَّد` or `أحمد`/`احمد` can no longer both be saved.
+  `ArabicUniqueValidator` works on model fields (comparing against
+  `_base_manager` and excluding the row being edited) and on form fields given a
+  `queryset`, with optional `scope` (e.g. per tenant) and `condition`; its
+  translated error names the conflicting stored spelling, isolated with
+  FSI/PDI. `ArabicUniqueConstraint(field_name, *, name, scope=(), condition=None)`
+  is a `UniqueConstraint` over a functional unique index that serializes by
+  field name, so a second `makemigrations` finds no changes. PostgreSQL computes
+  the full key with one `TRANSLATE()`; SQLite folds the 24 most common
+  characters with nested `REPLACE()` (the parser stack of SQLite before 3.46
+  allows no more), listed in `uniqueness.SQL_NORMALIZED_CHARS`, and the
+  constraint's `validate()` and the validator apply the rest in Python.
+  `ArabicUniqueAdminMixin` turns an `IntegrityError` from a concurrent
+  equivalent save into a form error (or a changelist message) instead of a
+  server error. System check `rtl_admin.E010` reports either one on a non-text
+  field. New messages are translated in all six shipped locales. Documented in
+  `docs/uniqueness.md` and `docs/uniqueness.ar.md`.
 - **Saudi (`SA`) and Egyptian (`EG`) vehicle registration plates.** New
   pure-Python `django_rtl_admin.plates` module exported from the package root
   with no new runtime dependencies and no raw SQL: `normalize_plate(value, *,

@@ -1946,3 +1946,45 @@ assert bilingual("", "Book", language="ar") == "Book"
         - get_bilingual_fields
         - check_bilingual_model
         - check_bilingual_models
+
+## التفرّد مع مراعاة الإملاء العربي { #arabic-aware-uniqueness }
+
+ترفض الوحدة `django_rtl_admin.uniqueness` القيم التي لا تختلف عن قيمة مخزّنة إلا
+بالتشكيل أو التطويل أو صور الألف والهمزة أو التاء المربوطة أو الألف المقصورة أو
+الأرقام الهندية أو محارف الاتجاه الخفية:
+
+- تعيد `arabic_unique_key(value)` القيمة `normalize_arabic(strip_isolates(value))`
+  بالقواعد الافتراضية، وتتعارض قيمتان عندما يتساوى مفتاحاهما.
+- يعمل `ArabicUniqueValidator(field_name=None, *, queryset=None, scope=(),
+  condition=None, instance=None, message=None, code=None)` على حقل نموذج بيانات
+  (فيقارن عبر `_base_manager` مستبعدًا الصف قيد التعديل) أو على حقل نموذج إدخال
+  إذا مُرّر `queryset`.
+- `ArabicUniqueConstraint(field_name, *, name, scope=(), condition=None, ...)`
+  قيد `UniqueConstraint` على فهرس دالّي للمفتاح. يوحّد PostgreSQL كل القواعد في
+  SQL، ويوحّد SQLite المحارف الواردة في `SQL_NORMALIZED_CHARS["sqlite"]`. وتطبّق
+  `validate()` المفتاح الكامل في Python دائمًا.
+- يحوّل `ArabicUniqueAdminMixin` خطأ `IntegrityError` الصادر عن هذا القيد إلى
+  خطأ في النموذج أو رسالة في لوحة الإدارة بدلًا من خطأ في الخادم.
+- يبلّغ فحص النظام `rtl_admin.E010` عن أيٍّ منهما على حقل غير نصي.
+
+```python
+from django_rtl_admin import arabic_unique_key
+
+assert arabic_unique_key("مُحَمَّد") == "محمد"
+assert arabic_unique_key("مدرسة ١٢") == "مدرسه 12"
+```
+
+راجع [التفرّد مع مراعاة الإملاء العربي](uniqueness.md) لأمثلة نماذج البيانات
+ونماذج الإدخال والترحيلات ولوحة الإدارة وما يحسبه كل خادم قاعدة بيانات في SQL.
+
+::: django_rtl_admin.uniqueness
+    options:
+      heading_level: 3
+      members:
+        - arabic_unique_key
+        - ArabicUniqueValidator
+        - ArabicUniqueConstraint
+        - ArabicUniqueAdminMixin
+        - SQL_NORMALIZED_CHARS
+        - check_arabic_unique_model
+        - check_arabic_unique_models

@@ -1,20 +1,20 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E009 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual and duplicate finder fields, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E010 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder and Arabic uniqueness fields, app order, and language-switcher configuration.
 ---
 
 # System checks
 
-The package can report nine error IDs and eight warning IDs. Run the checks
+The package can report ten error IDs and eight warning IDs. Run the checks
 with Django's standard command:
 
 ```sh
 python manage.py check
 ```
 
-E001 through E009 are Django `Error` objects; W001 through W008 are
+E001 through E010 are Django `Error` objects; W001 through W008 are
 `Warning` objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
-`RTLAdminConfig.ready()` registers the twelve check functions in the checks
+`RTLAdminConfig.ready()` registers the thirteen check functions in the checks
 module. E004 and E006 are model field checks instead: Django calls
 `ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
@@ -33,6 +33,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E007` | A `BilingualField` sets `required` to something other than `"ar"`, `"en"`, or `None`, or its logical or generated `<name>_ar` / `<name>_en` column clashes with an existing model field. | Set `required` to `"ar"`, `"en"`, or `None`, and rename or remove the clashing field. See [Bilingual fields](bilingual.md#system-check). |
 | `rtl_admin.E008` | A `CsvImportAdminMixin` admin names an unknown field, a non-editable field, or a primary key in `csv_import_fields`. | Use editable model field names other than the primary key as keys. See [CSV import](imports.md#enable-import). |
 | `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. | Use a sequence of direct `CharField` or `TextField` names, such as `("name",)` for one field. See [Finding possible duplicate names](duplicates.md#admin-action). |
+| `rtl_admin.E010` | An `ArabicUniqueConstraint` or `ArabicUniqueValidator` targets a field that is not a `CharField` or `TextField`. | Point it at a text field, or remove it. See [Arabic-aware uniqueness](uniqueness.md#system-check). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -181,6 +182,34 @@ See [Bilingual fields](bilingual.md) for `BilingualField` and
 it if the field cannot be edited or is the primary key. The check does not
 validate header aliases or the import form's widgets; see the
 [CSV import guide](imports.md#enable-import) for those requirements.
+
+## `rtl_admin.E010`: Arabic uniqueness on a non-text field { #rtl_admine010-arabic-uniqueness-on-a-non-text-field }
+
+`check_arabic_unique` inspects every installed model and emits an E010 error
+when:
+
+- an `ArabicUniqueConstraint` in `Meta.constraints` names a field that is not a
+  `CharField` or `TextField` (or a subclass of either);
+- an `ArabicUniqueValidator` is in the `validators` of such a field.
+
+A constraint whose `field_name` does not exist is left to Django's
+`models.E012`. Point the constraint or the validator at a text field:
+
+```python
+from django.db import models
+
+from django_rtl_admin import ArabicUniqueConstraint, ArabicUniqueValidator
+
+
+class Author(models.Model):
+    name = models.CharField(max_length=100, validators=[ArabicUniqueValidator()])
+
+    class Meta:
+        constraints = [ArabicUniqueConstraint("name", name="author_name_arabic_unique")]
+```
+
+See [Arabic-aware uniqueness](uniqueness.md) for the key, the validator, the
+constraint and the admin mixin.
 
 ## `rtl_admin.W001`: app order
 

@@ -916,6 +916,49 @@ field name clashes. In templates, use
 `{{ product.title_ar|bilingual:product.title_en }}`. See
 [Bilingual fields](https://marwanmaher0.github.io/django-rtl-admin/bilingual/).
 
+### Stop duplicate Arabic names that differ only in spelling
+
+`unique=True` lets `محمد` and `مُحَمَّد`, `أحمد` and `احمد`, or `فاطمة` and
+`فاطمه` be saved side by side. Compare a normalized key instead, in the form
+and in the database:
+
+```python
+from django.contrib import admin
+from django.db import models
+
+from django_rtl_admin import (
+    ArabicUniqueAdminMixin,
+    ArabicUniqueConstraint,
+    ArabicUniqueValidator,
+)
+
+
+class Author(models.Model):
+    name = models.CharField(max_length=100, validators=[ArabicUniqueValidator()])
+
+    class Meta:
+        constraints = [ArabicUniqueConstraint("name", name="author_name_arabic_unique")]
+
+    def __str__(self):
+        return self.name
+
+
+@admin.register(Author)
+class AuthorAdmin(ArabicUniqueAdminMixin, admin.ModelAdmin):
+    list_display = ("name",)
+```
+
+`arabic_unique_key()` ignores tashkeel, tatweel, alef/hamza forms, ta marbuta
+versus ha, alef maqsura versus ya, Arabic-Indic digits and invisible bidi
+marks. Adding `مُحَمَّد` next to `محمد` shows
+`Author with this name already exists: “محمد”.` on the field, and editing the
+same row is allowed. Pass `scope=("tenant",)` for uniqueness per tenant. The
+constraint is a functional unique index that is stable across
+`makemigrations`; the mixin turns a concurrent-save `IntegrityError` into the
+same form error, and system check `rtl_admin.E010` rejects non-text fields. See
+[Arabic-aware uniqueness](https://marwanmaher0.github.io/django-rtl-admin/uniqueness/)
+for what PostgreSQL and SQLite compute in SQL.
+
 ---
 
 ## What you get
@@ -1252,6 +1295,10 @@ from django_rtl_admin import (
     PlateFormField,
     normalize_plate,
     format_plate,
+    arabic_unique_key,
+    ArabicUniqueValidator,
+    ArabicUniqueConstraint,
+    ArabicUniqueAdminMixin,
     rtl_settings,
 )
 ```
@@ -1301,6 +1348,7 @@ See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin
 | `rtl_admin.E006` | A `PlateField` declares a `country` other than `"SA"` or `"EG"`. See [Vehicle plates](https://marwanmaher0.github.io/django-rtl-admin/plates/). |
 | `rtl_admin.E007` | A `BilingualField` sets `required` to something other than `"ar"`, `"en"`, or `None`, or its logical or generated `<name>_ar` / `<name>_en` column clashes with an existing model field. See [Bilingual fields](https://marwanmaher0.github.io/django-rtl-admin/bilingual/). |
 | `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. Use a sequence of direct `CharField` or `TextField` names. |
+| `rtl_admin.E010` | An `ArabicUniqueConstraint` or `ArabicUniqueValidator` targets a field that is not a `CharField` or `TextField`. See [Arabic-aware uniqueness](https://marwanmaher0.github.io/django-rtl-admin/uniqueness/). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

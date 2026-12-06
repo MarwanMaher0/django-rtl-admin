@@ -1,20 +1,20 @@
 ---
 title: فحوصات النظام | django-rtl-admin
-description: شخّص أخطاء rtl_admin.E001 إلى E009 وتحذيرات W001 إلى W008 المرتبطة بالإعدادات وحقول النماذج والرومنة والبحث العربي واستيراد CSV ولوحات المركبات والحقول ثنائية اللغة والبحث عن التكرارات وترتيب التطبيقات وإعداد مبدّل اللغة.
+description: شخّص أخطاء rtl_admin.E001 إلى E010 وتحذيرات W001 إلى W008 المرتبطة بالإعدادات وحقول النماذج والرومنة والبحث العربي واستيراد CSV ولوحات المركبات والحقول ثنائية اللغة والبحث عن التكرارات والتفرّد العربي وترتيب التطبيقات وإعداد مبدّل اللغة.
 ---
 
 # فحوصات النظام { #system-checks }
 
-قد تصدر الحزمة تسعة معرّفات للأخطاء وثمانية للتحذيرات. شغّل الفحوصات بأمر
+قد تصدر الحزمة عشرة معرّفات للأخطاء وثمانية للتحذيرات. شغّل الفحوصات بأمر
 Django المعتاد:
 
 ```sh
 python manage.py check
 ```
 
-تمثّل E001 إلى E009 كائنات `Error` في Django، وتمثّل W001 إلى W008 كائنات
+تمثّل E001 إلى E010 كائنات `Error` في Django، وتمثّل W001 إلى W008 كائنات
 `Warning`؛ وتبدأ المعرّفات جميعًا بـ`rtl_admin` لا `django_rtl_admin`. تسجّل
-`RTLAdminConfig.ready()` دوال الفحص الاثنتي عشرة في وحدة الفحوصات. أما E004 وE006 فيصدران
+`RTLAdminConfig.ready()` دوال الفحص الثلاث عشرة في وحدة الفحوصات. أما E004 وE006 فيصدران
 عن فحص حقول في نموذج البيانات: يستدعي Django الطريقتين `ArabicSlugField.check()`
 و`PlateField.check()` عند فحص النموذج.
 
@@ -33,6 +33,7 @@ python manage.py check
 | `rtl_admin.E007` | يضبط `BilingualField` الخيار `required` على قيمة غير `"ar"` أو `"en"` أو `None`، أو يتعارض اسمه المنطقي أو أحد العمودين `<name>_ar` / `<name>_en` مع حقل موجود في النموذج. | اضبط `required` على `"ar"` أو `"en"` أو `None`، وأعِد تسمية الحقل المتعارض أو احذفه. راجع [الحقول ثنائية اللغة](bilingual.md#system-check). |
 | `rtl_admin.E008` | يتضمّن `csv_import_fields` في فئة إدارة تستخدم `CsvImportAdminMixin` اسم حقل غير معروف أو غير قابل للتحرير أو يمثّل المفتاح الأساسي. | استخدم أسماء حقول النموذج القابلة للتحرير مفاتيحَ في هذا الإعداد، ولا تُدرج المفتاح الأساسي. راجع [استيراد CSV](imports.md#enable-import). |
 | `rtl_admin.E009` | قيمة `duplicate_fields` أو أحد عناصرها غير صالح. | اكتب تسلسلًا من أسماء حقول `CharField` أو `TextField` الموجودة في النموذج مباشرةً، مثل `("name",)` للحقل الواحد. راجع [تفعيل البحث عن التكرارات](duplicates.md#admin-action). |
+| `rtl_admin.E010` | يستهدف `ArabicUniqueConstraint` أو `ArabicUniqueValidator` حقلًا ليس من نوع `CharField` أو `TextField`. | وجّهه إلى حقل نصي أو احذفه. راجع [التفرّد مع مراعاة الإملاء العربي](uniqueness.md#system-check). |
 | `rtl_admin.W001` | تطبيق لوحة إدارة RTL مُدرج بعد تطبيق الإدارة المرفق مع Django. | ضع `django_rtl_admin` قبل `django.contrib.admin`. |
 | `rtl_admin.W002` | يحتوي `RTL_ADMIN` على مفاتيح غير مدعومة. | صحّح المفاتيح التي أُبلغ عنها أو احذفها. |
 | `rtl_admin.W003` | المبدّل مفعّل ولا يمكن توليد عنوان `set_language`. | أضف مسار نقطة نهاية اللغة في Django أو عطّل المبدّل. |
@@ -178,6 +179,33 @@ class Product(models.Model):
 الإعداد إذا كان غير قابل للتحرير أو كان المفتاح الأساسي. لا يتحقّق هذا الفحص
 من عناوين الأعمدة المقبولة أو عناصر الإدخال في نموذج الاستيراد؛ راجع
 [دليل استيراد CSV](imports.md#enable-import) لمعرفة المتطلّبات.
+
+## `rtl_admin.E010`: تفرّد عربي على حقل غير نصي { #rtl_admine010-arabic-uniqueness-on-a-non-text-field }
+
+يفحص `check_arabic_unique` كل نموذج مثبّت ويصدر خطأ E010 عندما:
+
+- يسمّي `ArabicUniqueConstraint` في `Meta.constraints` حقلًا ليس من نوع
+  `CharField` أو `TextField` (ولا صنفًا فرعيًا من أيٍّ منهما)؛
+- يكون `ArabicUniqueValidator` ضمن `validators` لحقل كهذا.
+
+أما القيد الذي لا وجود لحقله `field_name` فيُترك لفحص Django `models.E012`. وجّه
+القيد أو المدقّق إلى حقل نصي:
+
+```python
+from django.db import models
+
+from django_rtl_admin import ArabicUniqueConstraint, ArabicUniqueValidator
+
+
+class Author(models.Model):
+    name = models.CharField(max_length=100, validators=[ArabicUniqueValidator()])
+
+    class Meta:
+        constraints = [ArabicUniqueConstraint("name", name="author_name_arabic_unique")]
+```
+
+راجع [التفرّد مع مراعاة الإملاء العربي](uniqueness.md) لمعرفة المفتاح والمدقّق
+والقيد ومزيج لوحة الإدارة.
 
 ## `rtl_admin.W001`: ترتيب التطبيقات { #rtl_adminw001-app-order }
 
@@ -364,7 +392,7 @@ RTL_ADMIN = {
 }
 ```
 
-يتجاوز هذا W003 وW004 وW007 وW008 ويمنع ظهور النموذج وسكربته. تظل E001 وE002 وE003 وE004 وE005 وE006 وE007 وE008 وE009 وW001 وW002
+يتجاوز هذا W003 وW004 وW007 وW008 ويمنع ظهور النموذج وسكربته. تظل E001 وE002 وE003 وE004 وE005 وE006 وE007 وE008 وE009 وE010 وW001 وW002
 وW005 وW006 تعمل. يمكن أن يحدث W003 وW004 معًا، ويظلان يعملان حتى عند ضبط لغة
 واحدة فقط، رغم أن النموذج يختفي في تلك الحالة.
 

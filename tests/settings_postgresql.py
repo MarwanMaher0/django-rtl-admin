@@ -1,4 +1,4 @@
-"""Run the search tests on PostgreSQL instead of the default in-memory SQLite."""
+"""Run the search and uniqueness tests on PostgreSQL instead of the default in-memory SQLite."""
 
 import os
 

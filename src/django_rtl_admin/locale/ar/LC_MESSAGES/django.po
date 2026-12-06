@@ -811,3 +811,15 @@ msgstr "القيمة العربية مطلوبة."
 #: bilingual.py
 msgid "The English value is required."
 msgstr "القيمة الإنجليزية مطلوبة."
+
+#: uniqueness.py
+#, python-format
+msgid "%(model_name)s with this %(field_label)s already exists: “%(conflict)s”."
+msgstr "%(model_name)s بهذا %(field_label)s موجود مسبقًا: «%(conflict)s»."
+
+#: uniqueness.py
+#, python-format
+msgid ""
+"Another %(model_name)s with an equivalent %(field_label)s was saved at the "
+"same time. Choose a different value."
+msgstr "حُفظ في اللحظة نفسها %(model_name)s آخر له %(field_label)s مكافئ. اختر قيمة مختلفة."

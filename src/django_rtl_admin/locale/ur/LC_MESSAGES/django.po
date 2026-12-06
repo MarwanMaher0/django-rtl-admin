@@ -577,3 +577,15 @@ msgstr "عربی قدر لازمی ہے۔"
 #: bilingual.py
 msgid "The English value is required."
 msgstr "انگریزی قدر لازمی ہے۔"
+
+#: uniqueness.py
+#, python-format
+msgid "%(model_name)s with this %(field_label)s already exists: “%(conflict)s”."
+msgstr "اس %(field_label)s کے ساتھ %(model_name)s پہلے سے موجود ہے: «%(conflict)s»۔"
+
+#: uniqueness.py
+#, python-format
+msgid ""
+"Another %(model_name)s with an equivalent %(field_label)s was saved at the "
+"same time. Choose a different value."
+msgstr "مساوی %(field_label)s والا ایک اور %(model_name)s اسی وقت محفوظ ہو گیا۔ کوئی مختلف قدر منتخب کریں۔"

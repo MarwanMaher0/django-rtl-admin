@@ -18,6 +18,7 @@ TRANSLATED = (
     "admin-mixin",
     "search",
     "bilingual",
+    "uniqueness",
     "romanize",
     "slugs",
     "api",

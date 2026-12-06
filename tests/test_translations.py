@@ -153,6 +153,9 @@ EXPECTED_MSGIDS = {
     "%(field)s (English)",
     "The Arabic value is required.",
     "The English value is required.",
+    "%(model_name)s with this %(field_label)s already exists: “%(conflict)s”.",
+    "Another %(model_name)s with an equivalent %(field_label)s was saved at the same time. "
+    "Choose a different value.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

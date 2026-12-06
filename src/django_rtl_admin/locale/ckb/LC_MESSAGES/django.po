@@ -569,3 +569,15 @@ msgstr "نرخی عەرەبی پێویستە."
 #: bilingual.py
 msgid "The English value is required."
 msgstr "نرخی ئینگلیزی پێویستە."
+
+#: uniqueness.py
+#, python-format
+msgid "%(model_name)s with this %(field_label)s already exists: “%(conflict)s”."
+msgstr "%(model_name)s بەم %(field_label)sـە پێشتر هەیە: «%(conflict)s»."
+
+#: uniqueness.py
+#, python-format
+msgid ""
+"Another %(model_name)s with an equivalent %(field_label)s was saved at the "
+"same time. Choose a different value."
+msgstr "لە هەمان کاتدا %(model_name)sێکی تر بە %(field_label)sی هاوتا پاشەکەوت کرا. بەهایەکی جیاواز هەڵبژێرە."
