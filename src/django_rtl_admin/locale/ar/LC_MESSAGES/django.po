@@ -111,6 +111,112 @@ msgstr "التشابه"
 msgid "Similarity is the best score against another record in the group."
 msgstr "درجة التشابه هي أعلى نتيجة لمقارنة السجل بسجل آخر في المجموعة."
 
+#: imports.py templates/django_rtl_admin/csv_import/change_list.html
+msgid "Import CSV"
+msgstr "استيراد CSV"
+
+#: imports.py
+msgid "Preview CSV import"
+msgstr "معاينة استيراد CSV"
+
+#: imports.py
+msgid "CSV file"
+msgstr "ملف CSV"
+
+#: imports.py
+msgid "CSV import is not configured correctly."
+msgstr "لم يُضبط استيراد CSV بشكل صحيح."
+
+#: imports.py
+msgid "Enter a valid boolean value."
+msgstr "أدخل قيمة منطقية صالحة."
+
+#: imports.py
+#, python-format
+msgid "Unknown header: %(header)s."
+msgstr "عنوان عمود غير معروف: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Repeated header: %(header)s."
+msgstr "عنوان عمود مكرّر: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Missing required header: %(header)s."
+msgstr "عنوان عمود مطلوب مفقود: %(header)s."
+
+#: imports.py
+msgid "The CSV file has no header row."
+msgstr "لا يحتوي ملف CSV على صف عناوين."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s row limit."
+msgstr "يتجاوز ملف CSV الحد الأقصى لعدد الصفوف (%(limit)s)."
+
+#: imports.py
+msgid "This row does not have the same number of cells as the header."
+msgstr "عدد خلايا هذا الصف لا يطابق عدد خلايا صف العناوين."
+
+#: imports.py
+msgid "The CSV file has no data rows."
+msgstr "لا يحتوي ملف CSV على أي صفوف بيانات."
+
+#: imports.py
+msgid "This preview has expired. Upload the file again."
+msgstr "انتهت صلاحية هذه المعاينة. ارفع الملف مرة أخرى."
+
+#: imports.py
+msgid "The database rejected the import. No rows were saved."
+msgstr "رفضت قاعدة البيانات عملية الاستيراد. لم يُحفظ أي صف."
+
+#: imports.py
+#, python-format
+msgid "CSV import complete. Created: %(created)s. Skipped: %(skipped)s."
+msgstr "اكتمل استيراد CSV. الصفوف المضافة: %(created)s. الصفوف المتخطاة: %(skipped)s."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s byte limit."
+msgstr "يتجاوز حجم ملف CSV الحد الأقصى (%(limit)s بايت)."
+
+#: imports.py
+msgid "This file could not be read as CSV."
+msgstr "تعذّرت قراءة هذا الملف بتنسيق CSV."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Choose a CSV file to preview before saving."
+msgstr "اختر ملف CSV لمعاينته قبل الحفظ."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Preview file"
+msgstr "معاينة الملف"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Row"
+msgstr "الصف"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Validation"
+msgstr "التحقّق"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Ready to import"
+msgstr "جاهز للاستيراد"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Confirm import"
+msgstr "تأكيد الاستيراد"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Upload a different file"
+msgstr "رفع ملف آخر"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Only rows without errors can be imported."
+msgstr "يمكن استيراد الصفوف الخالية من الأخطاء فقط."
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "تحديد هذا العنصر لتنفيذ إجراء - {}"

@@ -1,0 +1,85 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}
+  <link rel="stylesheet" href="{% static 'django_rtl_admin/css/csv-import.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    {% if changelist_url %}<a href="{{ changelist_url }}">{{ opts.verbose_name_plural|capfirst }}</a> &rsaquo; {% endif %}{{ title }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  {% if preview %}
+    {% if preview.header_errors %}
+      <ul class="errorlist" role="alert">
+        {% for error in preview.header_errors %}<li><bdi>{{ error }}</bdi></li>{% endfor %}
+      </ul>
+    {% elif preview.rows %}
+      <p>{% translate "Only rows without errors can be imported." %}</p>
+    {% endif %}
+    {% if preview.rows %}
+      <div class="module rtl-csv-preview" tabindex="0" role="region" aria-label="{{ title }}">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{% translate "Row" %}</th>
+              {% for header in preview.headers %}<th scope="col"><bdi>{{ header }}</bdi></th>{% endfor %}
+              <th scope="col">{% translate "Validation" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in preview.rows %}
+              <tr>
+                <th scope="row">{{ row.number }}</th>
+                {% if row.cells|length == preview.headers|length %}
+                  {% for cell in row.cells %}<td><bdi>{{ cell }}</bdi></td>{% endfor %}
+                {% else %}
+                  <td colspan="{{ preview.headers|length }}">
+                    {% for cell in row.cells %}<bdi>{{ cell }}</bdi>{% if not forloop.last %} &middot; {% endif %}{% endfor %}
+                  </td>
+                {% endif %}
+                <td>
+                  {% if row.errors %}
+                    <ul class="errorlist">
+                      {% for error in row.errors %}<li><bdi>{{ error }}</bdi></li>{% endfor %}
+                    </ul>
+                  {% elif not preview.header_errors %}
+                    {% translate "Ready to import" %}
+                  {% else %}
+                    &mdash;
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+    <form action="{{ import_url }}" method="post">
+      {% csrf_token %}
+      {% if token %}<input type="hidden" name="confirm" value="{{ token }}">{% endif %}
+      <div class="submit-row">
+        {% if token %}<button type="submit" class="button default">{% translate "Confirm import" %}</button>{% endif %}
+        <a href="{{ import_url }}">{% translate "Upload a different file" %}</a>
+      </div>
+    </form>
+  {% else %}
+    {% if import_error %}<p class="errornote" role="alert">{{ import_error }}</p>{% endif %}
+    <p>{% translate "Choose a CSV file to preview before saving." %}</p>
+    <form action="{{ import_url }}" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <fieldset class="module aligned">
+        <div class="form-row">
+          {{ form.file.errors }}
+          {{ form.file.label_tag }} {{ form.file }}
+        </div>
+      </fieldset>
+      <div class="submit-row">
+        <button type="submit" class="button default">{% translate "Preview file" %}</button>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}

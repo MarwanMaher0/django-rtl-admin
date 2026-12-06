@@ -61,6 +61,22 @@ All notable changes to this project are documented here. The format follows
   Arabic and Latin spellings that differ only by a medial ya (`كريم`/`Karim`)
   or a `kh`/`sh`/`th`/`dh`/`gh` digraph (`Khaled`/`Kaled`) score at least `0.85`;
   `عمرو` (Amr) does not match `عمر` (Omar).
+- **Arabic CSV import.** `django_rtl_admin.imports.read_arabic_csv()` detects
+  UTF-8 (with or without a BOM) or Windows-1256 and comma, semicolon, tab, or
+  Arabic comma delimiters. It returns cleaned text rows without changing digit
+  shapes. The opt-in `CsvImportAdminMixin` accepts explicit header aliases
+  through `csv_import_fields`, folds Arabic-Indic and Persian digits in mapped
+  values, and checks add permission throughout. Preview writes no records;
+  confirmation uses a signed, compressed payload that expires after 15 minutes
+  and needs no server-side cache for preview data. A per-preview signing salt is
+  stored in the session and consumed on confirmation. The payload is not
+  encrypted, and deployments may need to configure POST body limits in Django
+  and their reverse proxy. Confirmation revalidates eligible rows and logs each
+  successful creation to Django admin history in the same transaction as the
+  import. If the database rejects a write, both the records and the history
+  entries are rolled back. The default upload limits are 1,000 data rows and
+  1 MiB. System check `rtl_admin.E008` reports invalid configured model fields.
+  See `docs/imports.md` and `docs/imports.ar.md`.
 - **Arabic URL slugs on models.** `django_rtl_admin.slugs.arabic_slugify()`
   generates Unicode slugs or Latin slugs using the simple romanization scheme.
   The opt-in `ArabicSlugField` populates a blank slug from a source field and

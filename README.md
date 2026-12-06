@@ -313,6 +313,16 @@ header="verbose", bom=True, delimiter=",")` for custom columns, filenames
 different delimiter. The view permission is required. See
 [CSV export](https://marwanmaher0.github.io/django-rtl-admin/admin-mixin/#csv-export).
 
+### Import Arabic CSV files
+
+| Tool | Use it to |
+| --- | --- |
+| `CsvImportAdminMixin` | Add CSV upload to a `ModelAdmin` with explicit Arabic or English column aliases. Preview row errors before confirming valid rows; requires the add permission. |
+| `read_arabic_csv()` | Read CSV rows in Python with automatic encoding and delimiter detection (including Windows-1256 and the Arabic comma), while keeping the original digit shapes. |
+
+Both are available from `django_rtl_admin.imports`. See the
+[Arabic CSV import guide](https://marwanmaher0.github.io/django-rtl-admin/imports/).
+
 ### Filter book titles by initial
 
 Import `arabic_initial_filter` from `django_rtl_admin` and set

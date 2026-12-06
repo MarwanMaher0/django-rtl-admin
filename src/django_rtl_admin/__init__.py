@@ -90,6 +90,8 @@ Public API::
         ordinal_display,
         export_as_csv,
         make_csv_export_action,
+        CsvImportAdminMixin,
+        read_arabic_csv,
         truncate_text,
         truncated_display,
         get_weekend,
@@ -107,7 +109,7 @@ Public API::
         format_plate,
     )
 
-The admin mixins, duplicate finder, filters and CSV export actions are imported
+The admin mixins, duplicate finder, filters and CSV utilities are imported
 lazily: this package is imported while ``INSTALLED_APPS`` is still being
 populated, and reaching into ``django.contrib.admin`` that early would trip
 ``AppRegistryNotReady``.
@@ -233,6 +235,7 @@ if TYPE_CHECKING:
     from .duplicates import DuplicateFinderAdminMixin, find_duplicates, name_key, name_similarity
     from .filters import ArabicInitialListFilter, arabic_initial_filter
     from .hijri_filters import HijriDateListFilter, hijri_date_filter
+    from .imports import CsvImportAdminMixin, read_arabic_csv
     from .keyboard import WrongLayoutSearchMixin, detect_wrong_layout, swap_layout
     from .mixins import BidiSafeAdminMixin
     from .romanize import RomanizedNameMixin
@@ -243,6 +246,7 @@ _LAZY = {
     "ArabicInitialListFilter": ".filters",
     "BidiSafeAdminMixin": ".mixins",
     "BilingualAdminMixin": ".bilingual",
+    "CsvImportAdminMixin": ".imports",
     "DuplicateFinderAdminMixin": ".duplicates",
     "HijriDateListFilter": ".hijri_filters",
     "RomanizedNameMixin": ".romanize",
@@ -256,6 +260,7 @@ _LAZY = {
     "make_csv_export_action": ".actions",
     "name_key": ".duplicates",
     "name_similarity": ".duplicates",
+    "read_arabic_csv": ".imports",
 }
 
 
@@ -288,6 +293,7 @@ __all__ = [
     "BilingualField",
     "BusinessDayFieldMixin",
     "BusinessDayValidator",
+    "CsvImportAdminMixin",
     "DuplicateFinderAdminMixin",
     "HijriDate",
     "HijriDateField",
@@ -380,6 +386,7 @@ __all__ = [
     "parse_saudi_short_address",
     "parse_tax_id",
     "previous_business_day",
+    "read_arabic_csv",
     "romanize_arabic",
     "rtl_settings",
     "strip_isolates",

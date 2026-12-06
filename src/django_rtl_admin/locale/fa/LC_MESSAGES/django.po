@@ -116,6 +116,112 @@ msgstr "شباهت"
 msgid "Similarity is the best score against another record in the group."
 msgstr "شباهت بالاترین امتیازی است که از مقایسه با رکوردی دیگر در همان گروه به دست می‌آید."
 
+#: imports.py templates/django_rtl_admin/csv_import/change_list.html
+msgid "Import CSV"
+msgstr "ورود داده از CSV"
+
+#: imports.py
+msgid "Preview CSV import"
+msgstr "پیش‌نمایش ورود داده از CSV"
+
+#: imports.py
+msgid "CSV file"
+msgstr "فایل CSV"
+
+#: imports.py
+msgid "CSV import is not configured correctly."
+msgstr "تنظیمات ورود داده از CSV درست نیست."
+
+#: imports.py
+msgid "Enter a valid boolean value."
+msgstr "یک مقدار بولی معتبر وارد کنید."
+
+#: imports.py
+#, python-format
+msgid "Unknown header: %(header)s."
+msgstr "عنوان ستون ناشناخته است: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Repeated header: %(header)s."
+msgstr "عنوان ستون تکراری است: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Missing required header: %(header)s."
+msgstr "عنوان ستون الزامی وجود ندارد: %(header)s."
+
+#: imports.py
+msgid "The CSV file has no header row."
+msgstr "فایل CSV سطر عنوان ستون‌ها را ندارد."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s row limit."
+msgstr "تعداد ردیف‌های فایل CSV از حد مجاز (%(limit)s ردیف) بیشتر است."
+
+#: imports.py
+msgid "This row does not have the same number of cells as the header."
+msgstr "تعداد خانه‌های این ردیف با تعداد ستون‌ها در سطر عنوان برابر نیست."
+
+#: imports.py
+msgid "The CSV file has no data rows."
+msgstr "فایل CSV هیچ ردیفی برای داده‌ها ندارد."
+
+#: imports.py
+msgid "This preview has expired. Upload the file again."
+msgstr "مهلت این پیش‌نمایش تمام شده است. فایل را دوباره بارگذاری کنید."
+
+#: imports.py
+msgid "The database rejected the import. No rows were saved."
+msgstr "پایگاه داده ورود داده‌ها را رد کرد. هیچ ردیفی ذخیره نشد."
+
+#: imports.py
+#, python-format
+msgid "CSV import complete. Created: %(created)s. Skipped: %(skipped)s."
+msgstr "ورود داده از CSV پایان یافت. ردیف‌های ایجادشده: %(created)s. ردیف‌های نادیده گرفته‌شده: %(skipped)s."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s byte limit."
+msgstr "اندازهٔ فایل CSV از حد مجاز (%(limit)s بایت) بیشتر است."
+
+#: imports.py
+msgid "This file could not be read as CSV."
+msgstr "این فایل در قالب CSV قابل خواندن نیست."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Choose a CSV file to preview before saving."
+msgstr "یک فایل CSV انتخاب کنید تا قبل از ذخیره پیش‌نمایش آن را ببینید."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Preview file"
+msgstr "پیش‌نمایش فایل"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Row"
+msgstr "ردیف"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Validation"
+msgstr "اعتبارسنجی"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Ready to import"
+msgstr "آمادهٔ ورود"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Confirm import"
+msgstr "تأیید ورود داده‌ها"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Upload a different file"
+msgstr "بارگذاری فایل دیگر"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Only rows without errors can be imported."
+msgstr "فقط ردیف‌های بدون خطا وارد می‌شوند."
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "انتخاب این شیء برای انجام یک اقدام - {}"

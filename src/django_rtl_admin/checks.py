@@ -14,6 +14,7 @@ from .bilingual import check_bilingual_models
 from .calendar import is_valid_first_day_of_week, is_valid_weekend_days
 from .conf import CHOICES, SETTINGS_KEY, rtl_settings
 from .duplicates import check_duplicate_admin
+from .imports import _check_csv_import_admin
 from .romanize import check_romanized_admin
 from .search import check_arabic_search_admin
 from .workweek import WEEKEND_SETTINGS_KEY, WEEKENDS, parse_weekend
@@ -391,7 +392,7 @@ def check_bilingual_fields(
 def check_duplicate_fields(
     app_configs: Sequence[AppConfig] | None, **kwargs: Any
 ) -> list[CheckMessage]:
-    """Check the text fields configured for duplicate reports."""
+    """Check the text fields configured for duplicate reports (``rtl_admin.E009``)."""
     if not apps.is_installed(ADMIN_APP):
         return []
 
@@ -403,4 +404,23 @@ def check_duplicate_fields(
         for model, model_admin in site._registry.items()
         if app_configs is None or model._meta.app_config in app_configs
         for issue in check_duplicate_admin(model_admin)
+    ]
+
+
+@register()
+def check_csv_import_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Check model fields allowlisted for CSV import (``rtl_admin.E008``)."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    return [
+        issue
+        for site in list(all_sites)
+        for model, model_admin in site._registry.items()
+        if app_configs is None or model._meta.app_config in app_configs
+        for issue in _check_csv_import_admin(model_admin)
     ]

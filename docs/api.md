@@ -926,6 +926,41 @@ filename with a UTF-8 BOM by default. Each factory action gets a distinct
         - make_csv_export_action
 
 
+## CSV import { #csv-import }
+
+`read_arabic_csv(file, *, encoding=None, delimiter=None)` returns an iterator of
+`dict[str, str]` keyed by the headers in the first row. Pass a binary file or a
+text file opened with `newline=""` to preserve line endings inside quoted fields.
+
+- For binary input with `encoding=None`, a UTF-8 BOM selects UTF-8 with BOM.
+  Otherwise, decoding tries strict UTF-8 and then Windows-1256. Pass `encoding`
+  to select a codec explicitly for binary input; a text file has already been
+  decoded.
+- With `delimiter=None`, the reader looks for comma, semicolon, tab, or Arabic
+  comma (`،`). It defaults to comma for a single column and breaks detection ties
+  in the order listed. Pass `delimiter` explicitly if you know the separator.
+- The reader respects CSV quoting and strips Unicode bidi controls and
+  surrounding whitespace from headers and cells. It preserves the digits as
+  written and does not validate against a Django model or save any records.
+- Empty files yield no rows. Empty or duplicate headers, invalid CSV quoting,
+  and rows with the wrong number of cells raise `csv.Error` when read.
+
+```python
+from io import BytesIO
+
+from django_rtl_admin.imports import read_arabic_csv
+
+sample = BytesIO('العنوان;الكمية\r\n"مقدمة; الطبعة الثانية";١٢\r\n'.encode("utf-8"))
+rows = read_arabic_csv(sample, encoding="utf-8", delimiter=";")
+assert next(rows) == {"العنوان": "مقدمة; الطبعة الثانية", "الكمية": "١٢"}
+```
+
+`CsvImportAdminMixin`, also from `django_rtl_admin.imports`, adds an upload,
+preview, and confirmation flow to a `ModelAdmin`. Unlike the reader, the mixin
+converts Arabic-Indic and Eastern Arabic-Indic digits to ASCII in all mapped
+values. See [Arabic CSV import](imports.md) for field aliases, validation,
+permissions, and deployment requirements.
+
 ## Phone numbers { #phone-numbers }
 
 `normalize_phone(value, *, default_region="SA")` normalizes regional phone input

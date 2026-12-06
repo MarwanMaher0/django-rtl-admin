@@ -118,6 +118,112 @@ msgstr "ئوخشاشلىق"
 msgid "Similarity is the best score against another record in the group."
 msgstr "ئوخشاشلىق نومۇرى گۇرۇپپىدىكى باشقا خاتىرە بىلەن سېلىشتۇرغاندا ئېرىشىلگەن ئەڭ يۇقىرى نومۇردۇر."
 
+#: imports.py templates/django_rtl_admin/csv_import/change_list.html
+msgid "Import CSV"
+msgstr "CSV ئەكىرىش"
+
+#: imports.py
+msgid "Preview CSV import"
+msgstr "CSV ئەكىرىشنى ئالدىن كۆرۈش"
+
+#: imports.py
+msgid "CSV file"
+msgstr "CSV ھۆججىتى"
+
+#: imports.py
+msgid "CSV import is not configured correctly."
+msgstr "CSV ئەكىرىش توغرا تەڭشەلمىگەن."
+
+#: imports.py
+msgid "Enter a valid boolean value."
+msgstr "ئىناۋەتلىك بۇل قىممىتى كىرگۈزۈڭ."
+
+#: imports.py
+#, python-format
+msgid "Unknown header: %(header)s."
+msgstr "نامەلۇم ئىستون ماۋزۇسى: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Repeated header: %(header)s."
+msgstr "تەكرارلانغان ئىستون ماۋزۇسى: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Missing required header: %(header)s."
+msgstr "زۆرۈر ئىستون ماۋزۇسى كەم: %(header)s."
+
+#: imports.py
+msgid "The CSV file has no header row."
+msgstr "CSV ھۆججىتىدە ماۋزۇ قۇرى يوق."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s row limit."
+msgstr "CSV ھۆججىتىنىڭ قۇر سانى %(limit)s قۇرلۇق چەكتىن ئېشىپ كەتتى."
+
+#: imports.py
+msgid "This row does not have the same number of cells as the header."
+msgstr "بۇ قۇردىكى كاتەك سانى ماۋزۇ قۇرىدىكى كاتەك سانىغا ماس كەلمەيدۇ."
+
+#: imports.py
+msgid "The CSV file has no data rows."
+msgstr "CSV ھۆججىتىدە سانلىق مەلۇمات قۇرى يوق."
+
+#: imports.py
+msgid "This preview has expired. Upload the file again."
+msgstr "بۇ ئالدىن كۆرۈشنىڭ ۋاقتى ئۆتۈپ كەتتى. ھۆججەتنى قايتا يۈكلەڭ."
+
+#: imports.py
+msgid "The database rejected the import. No rows were saved."
+msgstr "ساندان ئەكىرىشنى رەت قىلدى. ھېچقانداق قۇر ساقلانمىدى."
+
+#: imports.py
+#, python-format
+msgid "CSV import complete. Created: %(created)s. Skipped: %(skipped)s."
+msgstr "CSV ئەكىرىش تاماملاندى. قوشۇلغان قۇر: %(created)s. ئاتلاپ ئۆتۈلگەن قۇر: %(skipped)s."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s byte limit."
+msgstr "CSV ھۆججىتىنىڭ چوڭلۇقى %(limit)s بايتلىق چەكتىن ئېشىپ كەتتى."
+
+#: imports.py
+msgid "This file could not be read as CSV."
+msgstr "بۇ ھۆججەتنى CSV شەكلىدە ئوقۇغىلى بولمىدى."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Choose a CSV file to preview before saving."
+msgstr "ساقلاشتىن بۇرۇن ئالدىن كۆرۈش ئۈچۈن بىر CSV ھۆججىتىنى تاللاڭ."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Preview file"
+msgstr "ھۆججەتنى ئالدىن كۆرۈش"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Row"
+msgstr "قۇر"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Validation"
+msgstr "ئىناۋەتلىكىنى تەكشۈرۈش"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Ready to import"
+msgstr "ئەكىرىشكە تەييار"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Confirm import"
+msgstr "ئەكىرىشنى جەزملەشتۈرۈش"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Upload a different file"
+msgstr "باشقا ھۆججەت يۈكلەش"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Only rows without errors can be imported."
+msgstr "پەقەت خاتالىق يوق قۇرلارنىلا ئەكىرگىلى بولىدۇ."
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "مەشغۇلات ئۈچۈن ئوبيېكت تاللىنىدۇ-{}"

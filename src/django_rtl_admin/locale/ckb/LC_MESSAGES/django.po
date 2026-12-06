@@ -118,6 +118,112 @@ msgstr "هاوشێوەیی"
 msgid "Similarity is the best score against another record in the group."
 msgstr "نمرەی هاوشێوەیی بەرزترین نمرەیە کە لە بەراوردکردن لەگەڵ تۆمارێکی دیکە لە هەمان گرووپدا بەدەست دێت."
 
+#: imports.py templates/django_rtl_admin/csv_import/change_list.html
+msgid "Import CSV"
+msgstr "هاوردەکردنی CSV"
+
+#: imports.py
+msgid "Preview CSV import"
+msgstr "پێشبینینی هاوردەکردنی CSV"
+
+#: imports.py
+msgid "CSV file"
+msgstr "پەڕگەی CSV"
+
+#: imports.py
+msgid "CSV import is not configured correctly."
+msgstr "ڕێکخستنەکانی هاوردەکردنی CSV دروست نین."
+
+#: imports.py
+msgid "Enter a valid boolean value."
+msgstr "بەهایەکی بوولی دروست بنووسە."
+
+#: imports.py
+#, python-format
+msgid "Unknown header: %(header)s."
+msgstr "سەردێڕی ستوونی نەناسراو: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Repeated header: %(header)s."
+msgstr "سەردێڕی ستوونی دووبارە: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Missing required header: %(header)s."
+msgstr "سەردێڕی ستوونی پێویست نییە: %(header)s."
+
+#: imports.py
+msgid "The CSV file has no header row."
+msgstr "پەڕگەی CSV ڕیزی سەردێڕی نییە."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s row limit."
+msgstr "ژمارەی ڕیزەکانی پەڕگەی CSV لە سنووری %(limit)s ڕیز زیاترە."
+
+#: imports.py
+msgid "This row does not have the same number of cells as the header."
+msgstr "ژمارەی خانەکانی ئەم ڕیزە لەگەڵ ژمارەی خانەکانی ڕیزی سەردێڕ یەک ناگرێتەوە."
+
+#: imports.py
+msgid "The CSV file has no data rows."
+msgstr "پەڕگەی CSV هیچ ڕیزێکی داتای تێدا نییە."
+
+#: imports.py
+msgid "This preview has expired. Upload the file again."
+msgstr "ماوەی ئەم پێشبینینە بەسەرچووە. پەڕگەکە دووبارە بار بکە."
+
+#: imports.py
+msgid "The database rejected the import. No rows were saved."
+msgstr "بنکەی دراوە هاوردەکردنەکەی ڕەت کردەوە. هیچ ڕیزێک پاشەکەوت نەکرا."
+
+#: imports.py
+#, python-format
+msgid "CSV import complete. Created: %(created)s. Skipped: %(skipped)s."
+msgstr "هاوردەکردنی CSV تەواو بوو. ڕیزی دروستکراو: %(created)s. ڕیزی تێپەڕێندراو: %(skipped)s."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s byte limit."
+msgstr "قەبارەی پەڕگەی CSV لە سنووری %(limit)s بایت زیاترە."
+
+#: imports.py
+msgid "This file could not be read as CSV."
+msgstr "ئەم پەڕگەیە وەک CSV نەخوێندرایەوە."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Choose a CSV file to preview before saving."
+msgstr "پەڕگەیەکی CSV هەڵبژێرە بۆ پێشبینین پێش پاشەکەوتکردن."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Preview file"
+msgstr "پێشبینینی پەڕگە"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Row"
+msgstr "ڕیز"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Validation"
+msgstr "پشکنینی دروستی"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Ready to import"
+msgstr "ئامادەی هاوردەکردنە"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Confirm import"
+msgstr "هاوردەکردن پشتڕاست بکەرەوە"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Upload a different file"
+msgstr "پەڕگەیەکی تر بار بکە"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Only rows without errors can be imported."
+msgstr "تەنها ڕیزە بێ هەڵەکان دەتوانرێت هاوردە بکرێن."
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "ئەم تەنە هەڵبژێرە بۆ کردارێک - {}"

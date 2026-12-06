@@ -111,6 +111,112 @@ msgstr "דמיון"
 msgid "Similarity is the best score against another record in the group."
 msgstr "ציון הדמיון הוא הגבוה ביותר שהתקבל בהשוואה לרשומה אחרת בקבוצה."
 
+#: imports.py templates/django_rtl_admin/csv_import/change_list.html
+msgid "Import CSV"
+msgstr "ייבוא CSV"
+
+#: imports.py
+msgid "Preview CSV import"
+msgstr "תצוגה מקדימה של ייבוא CSV"
+
+#: imports.py
+msgid "CSV file"
+msgstr "קובץ CSV"
+
+#: imports.py
+msgid "CSV import is not configured correctly."
+msgstr "ייבוא CSV אינו מוגדר כראוי."
+
+#: imports.py
+msgid "Enter a valid boolean value."
+msgstr "יש להזין ערך בוליאני תקין."
+
+#: imports.py
+#, python-format
+msgid "Unknown header: %(header)s."
+msgstr "כותרת עמודה לא מוכרת: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Repeated header: %(header)s."
+msgstr "כותרת עמודה כפולה: %(header)s."
+
+#: imports.py
+#, python-format
+msgid "Missing required header: %(header)s."
+msgstr "חסרה כותרת עמודה נדרשת: %(header)s."
+
+#: imports.py
+msgid "The CSV file has no header row."
+msgstr "אין שורת כותרות בקובץ ה-CSV."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s row limit."
+msgstr "קובץ ה-CSV חורג מהמגבלה של %(limit)s שורות."
+
+#: imports.py
+msgid "This row does not have the same number of cells as the header."
+msgstr "מספר התאים בשורה זו אינו תואם למספר התאים בשורת הכותרות."
+
+#: imports.py
+msgid "The CSV file has no data rows."
+msgstr "אין שורות נתונים בקובץ ה-CSV."
+
+#: imports.py
+msgid "This preview has expired. Upload the file again."
+msgstr "תוקף התצוגה המקדימה פג. יש להעלות את הקובץ מחדש."
+
+#: imports.py
+msgid "The database rejected the import. No rows were saved."
+msgstr "מסד הנתונים דחה את הייבוא. לא נשמרו שורות."
+
+#: imports.py
+#, python-format
+msgid "CSV import complete. Created: %(created)s. Skipped: %(skipped)s."
+msgstr "ייבוא ה-CSV הסתיים. שורות שנוצרו: %(created)s. שורות שדולגו: %(skipped)s."
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s byte limit."
+msgstr "קובץ ה-CSV חורג ממגבלת הגודל של %(limit)s בתים."
+
+#: imports.py
+msgid "This file could not be read as CSV."
+msgstr "לא ניתן לקרוא את הקובץ בפורמט CSV."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Choose a CSV file to preview before saving."
+msgstr "יש לבחור קובץ CSV לתצוגה מקדימה לפני השמירה."
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Preview file"
+msgstr "תצוגה מקדימה של הקובץ"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Row"
+msgstr "שורה"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Validation"
+msgstr "בדיקת תקינות"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Ready to import"
+msgstr "אפשר לייבא"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Confirm import"
+msgstr "אישור הייבוא"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Upload a different file"
+msgstr "העלאת קובץ אחר"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Only rows without errors can be imported."
+msgstr "ניתן לייבא רק שורות ללא שגיאות."
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "בחירת אובייקט זה עבור פעולה - {}"

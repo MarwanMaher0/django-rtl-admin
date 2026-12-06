@@ -126,6 +126,112 @@ msgstr "مماثلت"
 msgid "Similarity is the best score against another record in the group."
 msgstr "مماثلت کا اسکور اسی گروہ کے کسی دوسرے ریکارڈ سے موازنے میں حاصل ہونے والا سب سے زیادہ اسکور ہے۔"
 
+#: imports.py templates/django_rtl_admin/csv_import/change_list.html
+msgid "Import CSV"
+msgstr "CSV درآمد کریں"
+
+#: imports.py
+msgid "Preview CSV import"
+msgstr "CSV درآمد کا پیش منظر"
+
+#: imports.py
+msgid "CSV file"
+msgstr "CSV فائل"
+
+#: imports.py
+msgid "CSV import is not configured correctly."
+msgstr "CSV درآمد کی ترتیبات درست نہیں ہیں۔"
+
+#: imports.py
+msgid "Enter a valid boolean value."
+msgstr "درست بولیئن قدر درج کریں۔"
+
+#: imports.py
+#, python-format
+msgid "Unknown header: %(header)s."
+msgstr "کالم کا نام نامعلوم ہے: %(header)s۔"
+
+#: imports.py
+#, python-format
+msgid "Repeated header: %(header)s."
+msgstr "کالم کا یہ نام ایک سے زیادہ بار آیا ہے: %(header)s۔"
+
+#: imports.py
+#, python-format
+msgid "Missing required header: %(header)s."
+msgstr "کالم کا مطلوبہ نام موجود نہیں ہے: %(header)s۔"
+
+#: imports.py
+msgid "The CSV file has no header row."
+msgstr "CSV فائل میں کالموں کے ناموں والی قطار موجود نہیں ہے۔"
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s row limit."
+msgstr "CSV فائل میں قطاروں کی تعداد %(limit)s کی حد سے زیادہ ہے۔"
+
+#: imports.py
+msgid "This row does not have the same number of cells as the header."
+msgstr "اس قطار میں خانوں کی تعداد عنوانات والی قطار سے مختلف ہے۔"
+
+#: imports.py
+msgid "The CSV file has no data rows."
+msgstr "CSV فائل میں ڈیٹا کی کوئی قطار نہیں ہے۔"
+
+#: imports.py
+msgid "This preview has expired. Upload the file again."
+msgstr "اس پیش منظر کی مدت ختم ہو گئی ہے۔ فائل دوبارہ اپ لوڈ کریں۔"
+
+#: imports.py
+msgid "The database rejected the import. No rows were saved."
+msgstr "ڈیٹابیس نے درآمد قبول نہیں کی۔ کوئی قطار محفوظ نہیں ہوئی۔"
+
+#: imports.py
+#, python-format
+msgid "CSV import complete. Created: %(created)s. Skipped: %(skipped)s."
+msgstr "CSV درآمد مکمل ہو گئی۔ شامل کردہ قطاریں: %(created)s۔ چھوڑی گئی قطاریں: %(skipped)s۔"
+
+#: imports.py
+#, python-format
+msgid "The CSV file exceeds the %(limit)s byte limit."
+msgstr "CSV فائل کا حجم %(limit)s بائٹ کی حد سے زیادہ ہے۔"
+
+#: imports.py
+msgid "This file could not be read as CSV."
+msgstr "اس فائل کو CSV کے طور پر نہیں پڑھا جا سکا۔"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Choose a CSV file to preview before saving."
+msgstr "محفوظ کرنے سے پہلے پیش منظر دیکھنے کے لیے ایک CSV فائل منتخب کریں۔"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Preview file"
+msgstr "فائل کا پیش منظر دیکھیں"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Row"
+msgstr "قطار"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Validation"
+msgstr "درستگی کی جانچ"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Ready to import"
+msgstr "درآمد کے لیے تیار"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Confirm import"
+msgstr "درآمد کی تصدیق کریں"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Upload a different file"
+msgstr "کوئی دوسری فائل اپ لوڈ کریں"
+
+#: templates/django_rtl_admin/csv_import/import.html
+msgid "Only rows without errors can be imported."
+msgstr "صرف وہ قطاریں درآمد کی جا سکتی ہیں جن میں کوئی خرابی نہ ہو۔"
+
 #: templatetags/rtl_admin.py
 msgid "Select this object for an action - {}"
 msgstr "کسی کاروائی کے لیے یہ شے منتخب کریں - {}"
