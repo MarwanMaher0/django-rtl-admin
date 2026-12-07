@@ -661,3 +661,28 @@ msgstr "%(setting)s چوقۇم سۆز بۆلىكى ناملىرىدىن تۈزۈ
 #, python-format
 msgid "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s."
 msgstr "ئەرەبچە تەرتىپلەش ئاتلاپ ئۆتۈلدى: %(count)s قۇر ئەستە ساقلاشتىكى تەرتىپلەش چېكى %(limit)s دىن ئېشىپ كەتتى."
+
+#: names.py
+msgid "Kunya"
+msgstr "كۇنىيە"
+
+#: names.py
+msgid "Given name"
+msgstr "ئىسىم"
+
+#: names.py
+msgid "Father"
+msgstr "دادا"
+
+#: names.py
+msgid "Grandfather"
+msgstr "بوۋا"
+
+#: names.py
+msgid "Family name"
+msgstr "فامىلىيە"
+
+#: names.py
+#, python-format
+msgid "%(field)s (short)"
+msgstr "%(field)s (قىسقا)"

@@ -674,3 +674,28 @@ msgstr "%(setting)s باید دنباله‌ای از رشته‌های نام �
 #, python-format
 msgid "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s."
 msgstr "ترتیب عربی نادیده گرفته شد: %(count)s ردیف از حد مرتب‌سازی در حافظه %(limit)s فراتر است."
+
+#: names.py
+msgid "Kunya"
+msgstr "کنیه"
+
+#: names.py
+msgid "Given name"
+msgstr "نام"
+
+#: names.py
+msgid "Father"
+msgstr "پدر"
+
+#: names.py
+msgid "Grandfather"
+msgstr "پدربزرگ"
+
+#: names.py
+msgid "Family name"
+msgstr "نام خانوادگی"
+
+#: names.py
+#, python-format
+msgid "%(field)s (short)"
+msgstr "%(field)s (کوتاه)"

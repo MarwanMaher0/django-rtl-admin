@@ -903,3 +903,28 @@ msgstr "يجب أن يكون %(setting)s تسلسلًا من أسماء الحق
 #, python-format
 msgid "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s."
 msgstr "تم تخطي الترتيب العربي: %(count)s سجلًا تتجاوز حد الفرز في الذاكرة البالغ %(limit)s."
+
+#: names.py
+msgid "Kunya"
+msgstr "الكنية"
+
+#: names.py
+msgid "Given name"
+msgstr "الاسم الأول"
+
+#: names.py
+msgid "Father"
+msgstr "الأب"
+
+#: names.py
+msgid "Grandfather"
+msgstr "الجد"
+
+#: names.py
+msgid "Family name"
+msgstr "اسم العائلة"
+
+#: names.py
+#, python-format
+msgid "%(field)s (short)"
+msgstr "%(field)s (مختصر)"

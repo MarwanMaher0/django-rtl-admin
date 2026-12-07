@@ -932,6 +932,28 @@ assert sms_info("م" * 71).segments == 2
 
 See [SMS segment counting](https://marwanmaher0.github.io/django-rtl-admin/sms/).
 
+### Parse a full Arabic name into its parts
+
+Split a full Arabic name into its parts, render it back in any style, and
+transliterate it to Latin:
+
+| Tool | Use it to |
+| --- | --- |
+| `split_arabic_name(text, *, style=...)` | Split a full name into the frozen `ArabicName` parts — `kunya`, `given`, `father`, `grandfather`, `family`, `prefix`, `raw` and `ambiguous` — without guessing: anything unassigned stays in `raw` and sets `ambiguous`. |
+| `format_arabic_name(name, style)` | Render the parsed parts as `full`, `quad`, `triple`, `short` or `formal-letter`, linked parts joined with `بن` (`bin` for a Latin name). |
+| `transliterate_name(name)` / `is_laqab` / `is_nisba` | Render the same parts in Latin through `romanize_arabic`, and classify a laqab such as `عبد الله` or a nisba such as `المصري`. |
+| `ArabicNameField` / `ArabicNameAdminMixin` | Store one plain text column with a read-only `<field>_parts` attribute and a parts widget under the input, plus folded admin search and a `<field>_short` list column; `rtl_admin.E014` checks `arabic_name_fields`. |
+
+```python
+from django_rtl_admin import format_arabic_name, split_arabic_name
+
+name = split_arabic_name("محمد بن علي بن أحمد الشمري")
+assert (name.given, name.family) == ("محمد", "الشمري")
+assert format_arabic_name(name, "short") == "محمد الشمري"
+```
+
+See [Arabic personal names](https://marwanmaher0.github.io/django-rtl-admin/names/) and the [Python API](https://marwanmaher0.github.io/django-rtl-admin/api/#arabic-personal-names).
+
 ### Bilingual (Arabic/English) model fields
 
 Store Arabic and English pairs as plain, migration-stable `<name>_ar` and
@@ -1408,6 +1430,7 @@ See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin
 | `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. Use a sequence of direct `CharField` or `TextField` names. |
 | `rtl_admin.E010` | An `ArabicUniqueConstraint` or `ArabicUniqueValidator` targets a field that is not a `CharField` or `TextField`. See [Arabic-aware uniqueness](https://marwanmaher0.github.io/django-rtl-admin/uniqueness/). |
 | `rtl_admin.E013` | An `arabic_ordering_fields` or `ArabicLetterListFilter.field_name` entry names a missing field or ends at a non-text field. See [Arabic collation](https://marwanmaher0.github.io/django-rtl-admin/collation/). |
+| `rtl_admin.E014` | An `arabic_name_fields` entry names a missing or non-text field, or `arabic_name_fields` is not a sequence. See [Arabic personal names](https://marwanmaher0.github.io/django-rtl-admin/names/). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

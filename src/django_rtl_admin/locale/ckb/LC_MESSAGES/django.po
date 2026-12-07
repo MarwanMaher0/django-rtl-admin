@@ -661,3 +661,28 @@ msgstr "دەبێت %(setting)s زنجیرەیەک لە ناوی خانە دەق�
 #, python-format
 msgid "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s."
 msgstr "ڕیزکردنی عەرەبی پشتگوێ خرا: %(count)s ڕیز لە سنووری ڕیزکردنی لە بیرگە %(limit)s زیاترن."
+
+#: names.py
+msgid "Kunya"
+msgstr "کنیە"
+
+#: names.py
+msgid "Given name"
+msgstr "ناوی یەکەم"
+
+#: names.py
+msgid "Father"
+msgstr "باوک"
+
+#: names.py
+msgid "Grandfather"
+msgstr "پیاکەڵ"
+
+#: names.py
+msgid "Family name"
+msgstr "ناوی خێزان"
+
+#: names.py
+#, python-format
+msgid "%(field)s (short)"
+msgstr "%(field)s (کورت)"

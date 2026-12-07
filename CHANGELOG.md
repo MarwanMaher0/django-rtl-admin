@@ -8,6 +8,29 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Arabic personal names.** New pure-Python `django_rtl_admin.names` module
+  with no new dependency and no raw SQL. `split_arabic_name(text, *, style=)`
+  returns the frozen `ArabicName` dataclass (`given`, `father`,
+  `grandfather`, `family`, `kunya`, `prefix`, `raw`, `ambiguous`) and never
+  guesses: kunya markers (`أبو` / `أم` / `Abu` / `Umm`) are confirmed only
+  when a real name follows, `عبد الله`-style laqabs and `… الدين` suffixes
+  stay one element, connectors (`بن`, `ابن`, `إبن`, `بنت`, `bin`, `ibn`,
+  `bint`) are matched through `normalize_arabic` so hamza, tashkeel and
+  tatweel spellings all work, and everything that does not fit stays in
+  `raw` with `ambiguous` set. `format_arabic_name` renders five styles —
+  `full`, `quad`, `triple`, `short` and `formal-letter` — joining linked
+  parts with `بن` (or `bin` for Latin-only names) and returning `raw` for
+  ambiguous names so no renderer drops a part; `transliterate_name` renders
+  the same parts in Latin through `romanize_arabic`, and `is_laqab` /
+  `is_nisba` classify a compound or family name. `ArabicNameField` stores
+  the original string untouched and exposes a read-only `<field>_parts`
+  attribute, while `ArabicNameWidget` lists the parsed parts under the
+  input, server-side, with labels translated into the active language and
+  `dir="rtl"`. `ArabicNameAdminMixin` merges `arabic_name_fields` into the
+  normalized admin search and appends a `<field>_short` list column; system
+  check `rtl_admin.E014` reports a malformed `arabic_name_fields`
+  configuration. The six widget messages are translated in all six shipped
+  locales. Documented in `docs/names.md` and `docs/names.ar.md`.
 - **SMS segment counting for GSM-7 and UCS-2.** New pure-Python
   `django_rtl_admin.sms` module with no new dependency and no raw SQL.
   `sms_info(text)` never raises and returns the frozen `SmsInfo` dataclass

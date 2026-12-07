@@ -1,20 +1,20 @@
 ---
 title: فحوصات النظام | django-rtl-admin
-description: شخّص أخطاء rtl_admin.E001 إلى E013 وتحذيرات W001 إلى W008 المرتبطة بالإعدادات وحقول النماذج والرومنة والبحث العربي واستيراد CSV ولوحات المركبات والحقول ثنائية اللغة والبحث عن التكرارات والتفرّد العربي وإعداد حقول الرسائل القصيرة وترتيب التطبيقات وإعداد مبدّل اللغة.
+description: شخّص أخطاء rtl_admin.E001 إلى E014 وتحذيرات W001 إلى W008 المرتبطة بالإعدادات وحقول النماذج والرومنة والبحث العربي واستيراد CSV ولوحات المركبات والحقول ثنائية اللغة والبحث عن التكرارات والتفرّد العربي وحقول الأسماء الشخصية العربية وإعداد حقول الرسائل القصيرة وترتيب التطبيقات وإعداد مبدّل اللغة.
 ---
 
 # فحوصات النظام { #system-checks }
 
-قد تصدر الحزمة أحد عشر معرّفًا للأخطاء وثمانية للتحذيرات. شغّل الفحوصات بأمر
+قد تصدر الحزمة اثني عشر معرّفًا للأخطاء وثمانية للتحذيرات. شغّل الفحوصات بأمر
 Django المعتاد:
 
 ```sh
 python manage.py check
 ```
 
-تمثّل E001 إلى E010 وE012 وE013 كائنات `Error` في Django، وتمثّل W001 إلى W008 كائنات
+تمثّل E001 إلى E010 وE012 وE013 وE014 كائنات `Error` في Django، وتمثّل W001 إلى W008 كائنات
 `Warning`؛ وتبدأ المعرّفات جميعًا بـ`rtl_admin` لا `django_rtl_admin`. تسجّل
-`RTLAdminConfig.ready()` دوال الفحص الخمس عشرة في وحدة الفحوصات. أما E004 وE006 فيصدران
+`RTLAdminConfig.ready()` دوال الفحص الست عشرة في وحدة الفحوصات. أما E004 وE006 فيصدران
 عن فحص حقول في نموذج البيانات: يستدعي Django الطريقتين `ArabicSlugField.check()`
 و`PlateField.check()` عند فحص النموذج.
 
@@ -36,6 +36,7 @@ python manage.py check
 | `rtl_admin.E010` | يستهدف `ArabicUniqueConstraint` أو `ArabicUniqueValidator` حقلًا ليس من نوع `CharField` أو `TextField`. | وجّهه إلى حقل نصي أو احذفه. راجع [التفرّد مع مراعاة الإملاء العربي](uniqueness.md#system-check). |
 | `rtl_admin.E012` | يسمّي `sms_fields` حقلًا مفقودًا أو غير نصي، أو يكون `max_segments` أقل من 1. | استخدم أسماء حقول `CharField`/`TextField` مباشرة وحدًّا موجبًا لـ`max_segments`. راجع [عدّ مقاطع الرسائل القصيرة](sms.md#system-check). |
 | `rtl_admin.E013` | يسمّي مدخل في `arabic_ordering_fields` أو `ArabicLetterListFilter.field_name` حقلًا مفقودًا أو ينتهي إلى حقل غير نصي. | استخدم تسلسلًا من مسارات الحقول النصية، مثل `("title",)`. راجع [الترتيب الأبجدي العربي](collation.md#system-check). |
+| `rtl_admin.E014` | ليس `arabic_name_fields` في لوحة إدارة مسجَّلة تسلسلًا من أسماء الحقول، أو يسمّي حقلًا مفقودًا، أو يسمّي حقلًا ليس من نوع `CharField` أو `TextField`. | اضبط `arabic_name_fields` على تسلسل من أسماء الحقول النصية، مثل `("full_name",)`. راجع [الأسماء الشخصية العربية](names.md#system-check). |
 | `rtl_admin.W001` | تطبيق لوحة إدارة RTL مُدرج بعد تطبيق الإدارة المرفق مع Django. | ضع `django_rtl_admin` قبل `django.contrib.admin`. |
 | `rtl_admin.W002` | يحتوي `RTL_ADMIN` على مفاتيح غير مدعومة. | صحّح المفاتيح التي أُبلغ عنها أو احذفها. |
 | `rtl_admin.W003` | المبدّل مفعّل ولا يمكن توليد عنوان `set_language`. | أضف مسار نقطة نهاية اللغة في Django أو عطّل المبدّل. |
@@ -266,6 +267,38 @@ class BookAdmin(ArabicOrderingAdminMixin, admin.ModelAdmin):
 
 راجع [الترتيب الأبجدي العربي والفهرس الهجائي](collation.md) لمعرفة مفتاح الفرز
 والفهرس الهجائي واستراتيجيات الترتيب.
+
+## `rtl_admin.E014`: قيمة غير صالحة في `arabic_name_fields` { #rtl_admine014-invalid-arabic_name_fields }
+
+يجري `check_arabic_name_fields` على كل `ModelAdmin` مسجَّل ويصدر خطأ E014 عن
+كل مشكلة يجدها في `arabic_name_fields`، وتُبلَّغ جميعها معًا في تشغيل واحد:
+
+- `arabic_name_fields must be a sequence of field names.` — القيمة ليست صفًّا
+  ولا قائمة، مثل سلسلة مفردة `"full_name"`.
+- `arabic_name_fields entry {name!r} names a missing field on {label}.` — المدخل
+  ليس نصًا، أو يسمّي حقلًا غير موجود في النموذج.
+- `arabic_name_fields entry {name!r} is not a text field on {label}.` — يسمّي
+  المدخل حقلًا ليس من نوع `CharField` أو `TextField`.
+
+وجّه `arabic_name_fields` إلى الحقول النصية التي تحمل أسماء الأشخاص كاملة:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import ArabicNameAdminMixin
+
+
+class ResidentAdmin(ArabicNameAdminMixin, admin.ModelAdmin):
+    arabic_name_fields = "full_name"  # a bare string, not ("full_name",)
+
+
+class ReportAdmin(ArabicNameAdminMixin, admin.ModelAdmin):
+    arabic_name_fields = ("age",)  # an IntegerField, not a text field
+```
+
+رسائل الثلاثة سلاسل إنجليزية كرسائل فحوصات الإدارة الأخرى؛ لا تُترجم. راجع
+[الأسماء الشخصية العربية](names.md#system-check) لمعرفة قواعد التحليل وطرق
+العرض وسلوك لوحة الإدارة خلف هذا الإعداد.
 
 ## `rtl_admin.W001`: ترتيب التطبيقات { #rtl_adminw001-app-order }
 

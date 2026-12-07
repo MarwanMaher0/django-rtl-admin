@@ -711,6 +711,28 @@ assert sms_info("م" * 71).segments == 2
 
 راجع [عدّ مقاطع الرسائل القصيرة](https://marwanmaher0.github.io/django-rtl-admin/ar/sms/).
 
+## تحليل الاسم العربي الكامل إلى أجزاءه
+
+حلّل الاسم العربي الكامل إلى أجزاءه، وأعد عرضه بأي أسلوب، وحوّله إلى الحروف
+اللاتينية:
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `split_arabic_name(text, *, style=...)` | حلّل الاسم الكامل إلى أجزاء `ArabicName` المجمّدة — `kunya` و`given` و`father` و`grandfather` و`family` و`prefix` و`raw` و`ambiguous` — دون تخمين: كل جزء لا يمكن إسناده يبقى في `raw` ويضبط `ambiguous`. |
+| `format_arabic_name(name, style)` | اعرض الأجزاء المحلّلة بأحد الأساليب `full` و`quad` و`triple` و`short` و`formal-letter`، تربط الأجزاء المترابطة بـ`بن` (`bin` في الاسم اللاتيني). |
+| `transliterate_name(name)` / `is_laqab` / `is_nisba` | اعرض الأجزاء نفسها بالحروف اللاتينية عبر `romanize_arabic`، وميّز اللقب مثل `عبد الله` والنسب مثل `المصري`. |
+| `ArabicNameField` / `ArabicNameAdminMixin` | خزّن عمودًا نصيًا واحدًا مع سمة `<field>_parts` للقراءة فقط وواجهة تعرض الأجزاء أسفل حقل الإدخال، إضافة إلى بحث إداري مطابَق وعمود قائمة `<field>_short`؛ ويتحقق فحص `rtl_admin.E014` من إعداد `arabic_name_fields`. |
+
+```python
+from django_rtl_admin import format_arabic_name, split_arabic_name
+
+name = split_arabic_name("محمد بن علي بن أحمد الشمري")
+assert (name.given, name.family) == ("محمد", "الشمري")
+assert format_arabic_name(name, "short") == "محمد الشمري"
+```
+
+راجع [الأسماء الشخصية العربية](https://marwanmaher0.github.io/django-rtl-admin/ar/names/) و[مرجع Python](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#arabic-personal-names).
+
 ## الحقول ثنائية اللغة (العربية والإنجليزية)
 
 خزّن أزواج العربية والإنجليزية في عمودَين عاديَّين مستقرَّين في الترحيلات

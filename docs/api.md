@@ -1817,6 +1817,27 @@ the `|romanize` template filter, `RomanizedNameMixin`, and the
         - RomanizedNameMixin
         - check_romanized_admin
 
+## Arabic personal names { #arabic-personal-names }
+
+The helpers behind [Arabic personal names](names.md) split a full name into
+its parts, render it back in any style, and transliterate it to Latin:
+
+```python
+from django_rtl_admin import format_arabic_name, split_arabic_name, transliterate_name
+
+name = split_arabic_name("محمد بن علي بن أحمد الشمري")
+assert (name.given, name.father, name.grandfather, name.family) == ("محمد", "علي", "أحمد", "الشمري")
+assert name.prefix == "ال" and not name.ambiguous
+assert format_arabic_name(name, "short") == "محمد الشمري"
+assert format_arabic_name(name, "formal-letter") == "محمد علي أحمد الشمري"
+assert transliterate_name(name, style="short") == "Mhmd Ash-Shmri"
+```
+
+Public names: `split_arabic_name`, `format_arabic_name`, `transliterate_name`,
+`is_laqab`, `is_nisba`, `ArabicName`, `STYLES`, `NameStyle`,
+`ArabicNameField`, `ArabicNameWidget`, `ArabicNameAdminMixin`. System check
+`rtl_admin.E014` validates `arabic_name_fields`.
+
 ## Finding possible duplicate names { #duplicate-finder }
 
 Import `name_key`, `name_similarity`, `find_duplicates`, and

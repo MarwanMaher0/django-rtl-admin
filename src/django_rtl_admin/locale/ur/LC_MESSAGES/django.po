@@ -669,3 +669,28 @@ msgstr "%(setting)s فیلڈ کے ناموں کی رشتهوں کا تسلسل �
 #, python-format
 msgid "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s."
 msgstr "عربی ترتیب چھوڑ دی گئی: %(count)s قطاریں حافظے میں ترتیب کی حد %(limit)s سے تجاوز کرتی ہیں۔"
+
+#: names.py
+msgid "Kunya"
+msgstr "کنیہ"
+
+#: names.py
+msgid "Given name"
+msgstr "نام اول"
+
+#: names.py
+msgid "Father"
+msgstr "باپ"
+
+#: names.py
+msgid "Grandfather"
+msgstr "دادا"
+
+#: names.py
+msgid "Family name"
+msgstr "خاندانی نام"
+
+#: names.py
+#, python-format
+msgid "%(field)s (short)"
+msgstr "%(field)s (مختصر)"

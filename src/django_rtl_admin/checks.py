@@ -16,6 +16,7 @@ from .collation import check_arabic_collation_admin
 from .conf import CHOICES, SETTINGS_KEY, rtl_settings
 from .duplicates import check_duplicate_admin
 from .imports import _check_csv_import_admin
+from .names import check_arabic_name_admin
 from .romanize import check_romanized_admin
 from .search import check_arabic_search_admin
 from .sms import check_sms_admin
@@ -470,4 +471,23 @@ def check_arabic_collation_fields(
         for model, model_admin in site._registry.items()
         if app_configs is None or model._meta.app_config in app_configs
         for issue in check_arabic_collation_admin(model_admin)
+    ]
+
+
+@register()
+def check_arabic_name_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Check ``arabic_name_fields`` entries on registered admins (``rtl_admin.E014``)."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    return [
+        issue
+        for site in list(all_sites)
+        for model, model_admin in site._registry.items()
+        if app_configs is None or model._meta.app_config in app_configs
+        for issue in check_arabic_name_admin(model_admin)
     ]

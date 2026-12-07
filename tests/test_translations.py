@@ -175,6 +175,12 @@ EXPECTED_MSGIDS = {
     "%(setting)s entry %(entry)s ends at a non-text field.",
     "%(setting)s must be a sequence of field name strings.",
     "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s.",
+    "Kunya",
+    "Given name",
+    "Father",
+    "Grandfather",
+    "Family name",
+    "%(field)s (short)",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

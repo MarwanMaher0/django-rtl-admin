@@ -46,6 +46,7 @@ nav:
       - Bilingual fields: bilingual.md
       - Arabic-aware uniqueness: uniqueness.md
       - Arabic name romanization: romanize.md
+      - Arabic personal names: names.md
       - Finding possible duplicate names: duplicates.md
       - Arabic slugs: slugs.md
       - Arabic CSV import: imports.md
@@ -96,6 +97,7 @@ plugins:
             Bilingual fields: الحقول ثنائية اللغة
             Arabic-aware uniqueness: التفرّد مع مراعاة الإملاء العربي
             Arabic name romanization: رومنة الأسماء العربية
+            Arabic personal names: الأسماء الشخصية العربية
             Finding possible duplicate names: البحث عن السجلات المحتمل تكرارها
             Arabic slugs: معرّفات الروابط العربية
             Arabic CSV import: استيراد ملفات CSV العربية

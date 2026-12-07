@@ -654,3 +654,28 @@ msgstr "%(setting)s חייב להיות רצף של מחרוזות שמות שד
 #, python-format
 msgid "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s."
 msgstr "המיון הערבי דולג: %(count)s שורות חורגות ממגבלת המיון בזיכרון של %(limit)s."
+
+#: names.py
+msgid "Kunya"
+msgstr "קונייה"
+
+#: names.py
+msgid "Given name"
+msgstr "שם פרטי"
+
+#: names.py
+msgid "Father"
+msgstr "אב"
+
+#: names.py
+msgid "Grandfather"
+msgstr "סב"
+
+#: names.py
+msgid "Family name"
+msgstr "שם משפחה"
+
+#: names.py
+#, python-format
+msgid "%(field)s (short)"
+msgstr "%(field)s (קצר)"

@@ -1793,6 +1793,28 @@ assert romanize_arabic("عبد الرحمن", scheme="simple") == "Abd ar-Rhmn"
         - RomanizedNameMixin
         - check_romanized_admin
 
+## Arabic personal names { #arabic-personal-names }
+
+الأدوات خلف [Arabic personal names](names.md) تحلّل الاسم الكامل إلى أجزاءه
+وتعيد عرضه بأي أسلوب وتحوّله إلى الحروف اللاتينية:
+
+```python
+from django_rtl_admin import format_arabic_name, split_arabic_name, transliterate_name
+
+name = split_arabic_name("محمد بن علي بن أحمد الشمري")
+assert (name.given, name.father, name.grandfather, name.family) == ("محمد", "علي", "أحمد", "الشمري")
+assert name.prefix == "ال" and not name.ambiguous
+assert format_arabic_name(name, "short") == "محمد الشمري"
+assert format_arabic_name(name, "formal-letter") == "محمد علي أحمد الشمري"
+assert transliterate_name(name, style="short") == "Mhmd Ash-Shmri"
+```
+
+الأسماء المتاحة: `split_arabic_name` و`format_arabic_name`
+و`transliterate_name` و`is_laqab` و`is_nisba` و`ArabicName` و`STYLES`
+و`NameStyle` و`ArabicNameField` و`ArabicNameWidget`
+و`ArabicNameAdminMixin`. يتحقق فحص النظام `rtl_admin.E014` من
+`arabic_name_fields`.
+
 ## البحث عن السجلات المحتمل تكرارها { #duplicate-finder }
 
 يمكنك استيراد `name_key` و`name_similarity` و`find_duplicates` و`DuplicateFinderAdminMixin`
