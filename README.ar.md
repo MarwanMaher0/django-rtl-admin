@@ -656,6 +656,24 @@ class Vehicle(models.Model):
 [لوحات المركبات](https://marwanmaher0.github.io/django-rtl-admin/ar/plates/)
 للاطّلاع على جداول الحروف الرسمية للسعودية (`SA`) ومصر (`EG`).
 
+## عدّ مقاطع الرسائل القصيرة قبل أن تتضاعف الفاتورة
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `sms_info(text)` | عدّ مقاطع GSM-7 (160/153) أو UCS-2 (70/67)، مع احتساب الأحرف الإضافية وحدتين والأحرف خارج المستوى الأساسي وحدتَي UTF-16، وتسمية الأحرف التي تفرض UCS-2. |
+| `SmsTextField` / `SmsTextFormField` | فرض `max_segments` بالمدقّق `SmsSegmentsValidator` وعرض عدّاد مباشر معكوس بصورة صحيحة في صفحات RTL داخل لوحة الإدارة. |
+| `SmsAdminMixin` | إضافة العدّاد إلى حقول `sms_fields` ومعاينة عدد مقاطع الصفوف المحددة؛ ويتحقق فحص `rtl_admin.E012` من الإعداد. |
+
+```python
+from django_rtl_admin import sms_info
+
+assert sms_info("Hello").segments == 1
+assert sms_info("مرحبا بالعالم").encoding == "ucs2"
+assert sms_info("م" * 71).segments == 2
+```
+
+راجع [عدّ مقاطع الرسائل القصيرة](https://marwanmaher0.github.io/django-rtl-admin/ar/sms/).
+
 ## الحقول ثنائية اللغة (العربية والإنجليزية)
 
 خزّن أزواج العربية والإنجليزية في عمودَين عاديَّين مستقرَّين في الترحيلات

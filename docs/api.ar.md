@@ -1866,6 +1866,49 @@ assert [strip_isolates(line) for line in lines] == ["12 شارع النيل", "�
 الإنجليزية). راجع [العناوين البريدية](address.md) للاطّلاع على ترتيبات الأسطر
 والتراجع العام ورموز الأخطاء وتهريب المرشّح.
 
+## عدّ مقاطع الرسائل القصيرة { #sms-segments }
+
+تعدّ الوحدة `django_rtl_admin.sms` مقاطع الرسائل القصيرة: يحمل نص GSM-7
+160 وحدة في مقطع واحد (153 في كل مقطع عند التقسيم، وتُحسَب الأحرف الإضافية
+وحدتين)، بينما يستخدم النص العربي أو الفارسي أو الرموز التعبيرية أو أي حرف
+غير GSM ترميز UCS-2 بسعة 70 وحدة UTF-16 (67 في كل مقطع عند التقسيم، وتُحسَب
+الأحرف خارج المستوى الأساسي وحدتين). لا ترفع `sms_info(text)` أي خطأ وتعيد
+كائن `SmsInfo` المجمّد (`encoding` و`length` و`segments`
+و`per_segment_limit` و`remaining` و`ucs2_characters`). ويفرض
+`SmsSegmentsValidator(max_segments)` وحقل النموذج `SmsTextField` وحقل
+الاستمارة `SmsTextFormField` حدًّا للمقاطع، ويضيف `SmsAdminMixin` عدّادًا
+مباشرًا وإجراء **معاينة عدد مقاطع الرسائل القصيرة** لحقول `sms_fields`؛
+ويتحقق فحص النظام `rtl_admin.E012` من ذلك الإعداد. راجع
+[عدّ مقاطع الرسائل القصيرة](sms.md).
+
+```python
+from django_rtl_admin import sms_info
+
+assert sms_info("Hello").encoding == "gsm7"
+assert sms_info("Hello").per_segment_limit == 160
+assert sms_info("a" * 161).segments == 2
+assert sms_info("€" * 80).length == 160
+info = sms_info("مرحبا بالعالم")
+assert info.encoding == "ucs2"
+assert info.per_segment_limit == 70
+assert sms_info("م" * 71).segments == 2
+assert sms_info("Hi 😀").length == 5
+assert sms_info("it’s").ucs2_characters == ("’",)
+```
+
+::: django_rtl_admin.sms
+    options:
+      heading_level: 3
+      members:
+        - SmsInfo
+        - sms_info
+        - SmsSegmentsValidator
+        - SmsTextField
+        - SmsTextFormField
+        - SmsTextarea
+        - SmsAdminMixin
+        - check_sms_admin
+
 ## لوحات المركبات { #vehicle-plates }
 
 تتولى الوحدة `django_rtl_admin.plates` تطبيع لوحات تسجيل المركبات في المملكة

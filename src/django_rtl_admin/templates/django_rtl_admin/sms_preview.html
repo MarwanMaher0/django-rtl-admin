@@ -1,0 +1,55 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{{ changelist_url }}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <div id="changelist">
+    <div id="changelist-form">
+      <div class="results">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{% translate "Record" %}</th>
+              <th scope="col">{% translate "Field" %}</th>
+              <th scope="col">{% translate "Text" %}</th>
+              <th scope="col">{% translate "Encoding" %}</th>
+              <th scope="col">{% translate "Length" %}</th>
+              <th scope="col">{% translate "Segments" %}</th>
+              <th scope="col">{% translate "Remaining" %}</th>
+              <th scope="col">{% translate "UCS-2 characters" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <th scope="row"><a href="{{ row.url }}"><bdi>{{ row.label|force_escape }}</bdi></a></th>
+                <td><bdi>{{ row.field_label|capfirst }}</bdi></td>
+                <td><bdi>{{ row.value|force_escape }}</bdi></td>
+                <td>{{ row.encoding }}</td>
+                <td>{{ row.length }}</td>
+                <td>{{ row.segments }}</td>
+                <td>{{ row.remaining }}</td>
+                <td><bdi>{{ row.ucs2_characters|force_escape }}</bdi></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8">{% translate "No text fields are configured." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

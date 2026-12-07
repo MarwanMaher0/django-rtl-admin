@@ -581,3 +581,54 @@ msgid ""
 "Another %(model_name)s with an equivalent %(field_label)s was saved at the "
 "same time. Choose a different value."
 msgstr "باراۋەر %(field_label)s غا ئىگە يەنە بىر %(model_name)s ئوخشاش ۋاقىتتا ساقلاندى. باشقا قىممەت تاللاڭ."
+
+#: sms.py
+#, python-format
+msgid "This text needs %(segments)s SMS segments, exceeding the maximum of %(max_segments)s. Characters that force UCS-2: %(characters)s."
+msgstr "بۇ تېكىست %(segments)s SMS بۆلىكىگە ئېھتىياجلىق بولۇپ، ئەڭ يۇقىرى %(max_segments)s دىن ئېشىپ كەتتى. UCS-2 نى مەجبۇرلايدىغان ھەرپلەر: %(characters)s."
+
+#: sms.py
+#, python-format
+msgid "%(encoding)s · %(segments)s segment(s) · %(remaining)s remaining"
+msgstr "%(encoding)s · %(segments)s بۆلەك · %(remaining)s قالدى"
+
+#: sms.py
+msgid "Preview SMS segment counts"
+msgstr "SMS بۆلەك سانىنى ئالدىن كۆرۈش"
+
+#: sms.py
+#, python-format
+msgid "This text needs %(segments)s SMS segments, exceeding the maximum of %(max_segments)s."
+msgstr "بۇ تېكىست %(segments)s SMS بۆلىكىگە ئېھتىياجلىق بولۇپ، ئەڭ يۇقىرى %(max_segments)s دىن ئېشىپ كەتتى."
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Field"
+msgstr "مەيدان"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Text"
+msgstr "تېكىست"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Encoding"
+msgstr "كودلاش"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Length"
+msgstr "ئۇزۇنلۇق"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Segments"
+msgstr "بۆلەكلەر"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Remaining"
+msgstr "قالغان"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "UCS-2 characters"
+msgstr "UCS-2 ھەرپلىرى"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "No text fields are configured."
+msgstr "ھېچقانداق تېكىست مەيدانى سەپلەنمىدى."

@@ -6,6 +6,7 @@ from django_rtl_admin import (
     ArabicUniqueValidator,
     BilingualField,
     PlateField,
+    SmsTextField,
     TaxIDValidator,
 )
 
@@ -281,3 +282,15 @@ class Member(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class SmsMessage(models.Model):
+    name = models.CharField(max_length=100, blank=True)
+    body = SmsTextField(max_segments=3, blank=True)
+    note = models.TextField(blank=True)
+
+    class Meta:
+        app_label = "testapp"
+
+    def __str__(self):
+        return self.name or self.body[:20]

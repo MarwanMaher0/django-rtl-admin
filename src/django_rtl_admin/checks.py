@@ -17,6 +17,7 @@ from .duplicates import check_duplicate_admin
 from .imports import _check_csv_import_admin
 from .romanize import check_romanized_admin
 from .search import check_arabic_search_admin
+from .sms import check_sms_admin
 from .uniqueness import check_arabic_unique_models
 from .workweek import WEEKEND_SETTINGS_KEY, WEEKENDS, parse_weekend
 
@@ -433,3 +434,20 @@ def check_arabic_unique(
 ) -> list[CheckMessage]:
     """Arabic uniqueness must target a text field (``rtl_admin.E010``)."""
     return check_arabic_unique_models(app_configs)
+
+
+@register()
+def check_sms_fields(app_configs: Sequence[AppConfig] | None, **kwargs: Any) -> list[CheckMessage]:
+    """SMS counters must target text fields with valid limits (``rtl_admin.E012``)."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    return [
+        issue
+        for site in list(all_sites)
+        for model, model_admin in site._registry.items()
+        if app_configs is None or model._meta.app_config in app_configs
+        for issue in check_sms_admin(model_admin)
+    ]

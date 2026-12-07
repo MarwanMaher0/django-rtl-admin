@@ -877,6 +877,24 @@ unsupported `PlateField` `country` is reported by system check
 [Vehicle plates](https://marwanmaher0.github.io/django-rtl-admin/plates/) for
 the official Saudi (`SA`) and Egyptian (`EG`) 17-letter tables.
 
+### Count SMS segments before a message doubles the bill
+
+| Tool | Use it to |
+| --- | --- |
+| `sms_info(text)` | Count GSM-7 (160/153) or UCS-2 (70/67) segments, with extension characters as 2 units, astral characters as 2 UTF-16 units, and the characters forcing UCS-2 named. |
+| `SmsTextField` / `SmsTextFormField` | Enforce `max_segments` with `SmsSegmentsValidator` and show a live, RTL-mirrored counter in the admin. |
+| `SmsAdminMixin` | Add the counter to `sms_fields` and preview segment counts for selected rows; `rtl_admin.E012` checks the configuration. |
+
+```python
+from django_rtl_admin import sms_info
+
+assert sms_info("Hello").segments == 1
+assert sms_info("مرحبا بالعالم").encoding == "ucs2"
+assert sms_info("م" * 71).segments == 2
+```
+
+See [SMS segment counting](https://marwanmaher0.github.io/django-rtl-admin/sms/).
+
 ### Bilingual (Arabic/English) model fields
 
 Store Arabic and English pairs as plain, migration-stable `<name>_ar` and

@@ -27,6 +27,7 @@ TRANSLATED = (
     "rtl-defects",
     "workweek",
     "plates",
+    "sms",
 )
 
 

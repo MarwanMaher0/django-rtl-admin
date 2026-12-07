@@ -1,20 +1,20 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E010 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder and Arabic uniqueness fields, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E012 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder, Arabic uniqueness and SMS field configuration, app order, and language-switcher configuration.
 ---
 
 # System checks
 
-The package can report ten error IDs and eight warning IDs. Run the checks
+The package can report eleven error IDs and eight warning IDs. Run the checks
 with Django's standard command:
 
 ```sh
 python manage.py check
 ```
 
-E001 through E010 are Django `Error` objects; W001 through W008 are
+E001 through E010 and E012 are Django `Error` objects; W001 through W008 are
 `Warning` objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
-`RTLAdminConfig.ready()` registers the thirteen check functions in the checks
+`RTLAdminConfig.ready()` registers the fourteen check functions in the checks
 module. E004 and E006 are model field checks instead: Django calls
 `ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
@@ -34,6 +34,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E008` | A `CsvImportAdminMixin` admin names an unknown field, a non-editable field, or a primary key in `csv_import_fields`. | Use editable model field names other than the primary key as keys. See [CSV import](imports.md#enable-import). |
 | `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. | Use a sequence of direct `CharField` or `TextField` names, such as `("name",)` for one field. See [Finding possible duplicate names](duplicates.md#admin-action). |
 | `rtl_admin.E010` | An `ArabicUniqueConstraint` or `ArabicUniqueValidator` targets a field that is not a `CharField` or `TextField`. | Point it at a text field, or remove it. See [Arabic-aware uniqueness](uniqueness.md#system-check). |
+| `rtl_admin.E012` | `sms_fields` names a missing or non-text field, or a `max_segments` below 1. | Use direct `CharField`/`TextField` names and a positive `max_segments`. See [SMS segment counting](sms.md#system-check). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -210,6 +211,30 @@ class Author(models.Model):
 
 See [Arabic-aware uniqueness](uniqueness.md) for the key, the validator, the
 constraint and the admin mixin.
+
+## `rtl_admin.E012`: invalid `sms_fields` { #rtl_admine012-invalid-sms_fields }
+
+`check_sms_fields` inspects every registered `ModelAdmin` using
+`SmsAdminMixin` and emits an E012 error when an `sms_fields` entry is not a
+string naming a concrete `CharField` or `TextField` on the model, or when the
+effective `max_segments` (`sms_max_segments` on the admin, or the
+`SmsTextField`'s own limit) is below 1 or not an integer.
+
+Fix the field name or limit on the `ModelAdmin`:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import SmsAdminMixin
+
+
+class AnnouncementAdmin(SmsAdminMixin, admin.ModelAdmin):
+    sms_fields = ("body",)
+    sms_max_segments = 3
+```
+
+See [SMS segment counting](sms.md) for the counter, validator and preview
+action.
 
 ## `rtl_admin.W001`: app order
 

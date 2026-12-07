@@ -581,3 +581,54 @@ msgid ""
 "Another %(model_name)s with an equivalent %(field_label)s was saved at the "
 "same time. Choose a different value."
 msgstr "لە هەمان کاتدا %(model_name)sێکی تر بە %(field_label)sی هاوتا پاشەکەوت کرا. بەهایەکی جیاواز هەڵبژێرە."
+
+#: sms.py
+#, python-format
+msgid "This text needs %(segments)s SMS segments, exceeding the maximum of %(max_segments)s. Characters that force UCS-2: %(characters)s."
+msgstr "ئەم دەقە پێویستی بە %(segments)s پارچەی SMS هەیە و لە زۆرترینی %(max_segments)s تێپەڕیوە. ئەو پیتانەی UCS-2 دەسەپێنن: %(characters)s."
+
+#: sms.py
+#, python-format
+msgid "%(encoding)s · %(segments)s segment(s) · %(remaining)s remaining"
+msgstr "%(encoding)s · %(segments)s پارچە · %(remaining)s ماوە"
+
+#: sms.py
+msgid "Preview SMS segment counts"
+msgstr "پێشبینینی ژمارەی پارچەکانی SMS"
+
+#: sms.py
+#, python-format
+msgid "This text needs %(segments)s SMS segments, exceeding the maximum of %(max_segments)s."
+msgstr "ئەم دەقە پێویستی بە %(segments)s پارچەی SMS هەیە و لە زۆرترینی %(max_segments)s تێپەڕیوە."
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Field"
+msgstr "خانە"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Text"
+msgstr "دەق"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Encoding"
+msgstr "کۆدکردن"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Length"
+msgstr "درێژی"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Segments"
+msgstr "پارچەکان"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Remaining"
+msgstr "ماوە"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "UCS-2 characters"
+msgstr "پیتەکانی UCS-2"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "No text fields are configured."
+msgstr "هیچ خانەیەکی دەق ڕێکنەخراوە."

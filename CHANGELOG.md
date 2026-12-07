@@ -8,6 +8,23 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **SMS segment counting for GSM-7 and UCS-2.** New pure-Python
+  `django_rtl_admin.sms` module with no new dependency and no raw SQL.
+  `sms_info(text)` never raises and returns the frozen `SmsInfo` dataclass
+  (`encoding`, `length`, `segments`, `per_segment_limit`, `remaining`,
+  `ucs2_characters`): GSM-7 holds 160 units in one segment and 153 per split
+  segment with extension characters counting as 2, while Arabic, Persian,
+  emoji or curly-quote text switches to UCS-2 at 70 UTF-16 units and 67 per
+  split segment with astral characters counting as 2. `SmsSegmentsValidator`
+  raises a translated error naming the segment count and the characters that
+  forced UCS-2. `SmsTextField` (model) and `SmsTextFormField` take a
+  `max_segments` option, and `SmsTextarea` renders a server-side initial count
+  updated live by the dependency-free `sms-counter.js`, mirrored with logical
+  CSS in RTL. `SmsAdminMixin` adds the counter to `sms_fields` and a
+  **Preview SMS segment counts** admin action; system check `rtl_admin.E012`
+  reports a missing or non-text `sms_fields` entry or a `max_segments` below
+  1. New messages are translated in all six shipped locales. Documented in
+  `docs/sms.md` and `docs/sms.ar.md`.
 - **Arabic-aware uniqueness.** New `django_rtl_admin.uniqueness` module, with
   no new dependency and no raw SQL, exporting four names from the package root.
   `arabic_unique_key(value)` is `normalize_arabic(strip_isolates(value))`: it

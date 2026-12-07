@@ -111,6 +111,13 @@ Public API::
         ArabicUniqueConstraint,
         ArabicUniqueValidator,
         arabic_unique_key,
+        SmsAdminMixin,
+        SmsInfo,
+        SmsSegmentsValidator,
+        SmsTextField,
+        SmsTextFormField,
+        SmsTextarea,
+        sms_info,
     )
 
 The admin mixins, duplicate finder, filters and CSV utilities are imported
@@ -249,6 +256,15 @@ if TYPE_CHECKING:
     from .keyboard import WrongLayoutSearchMixin, detect_wrong_layout, swap_layout
     from .mixins import BidiSafeAdminMixin
     from .romanize import RomanizedNameMixin
+    from .sms import (
+        SmsAdminMixin,
+        SmsInfo,
+        SmsSegmentsValidator,
+        SmsTextarea,
+        SmsTextField,
+        SmsTextFormField,
+        sms_info,
+    )
 
 __version__ = "0.2.0"
 
@@ -271,6 +287,13 @@ _LAZY = {
     "name_key": ".duplicates",
     "name_similarity": ".duplicates",
     "read_arabic_csv": ".imports",
+    "SmsAdminMixin": ".sms",
+    "SmsInfo": ".sms",
+    "SmsSegmentsValidator": ".sms",
+    "SmsTextField": ".sms",
+    "SmsTextFormField": ".sms",
+    "SmsTextarea": ".sms",
+    "sms_info": ".sms",
 }
 
 
@@ -328,6 +351,12 @@ __all__ = [
     "SaudiShortAddressFormField",
     "SaudiShortAddressValidator",
     "SaudiVatNumberValidator",
+    "SmsAdminMixin",
+    "SmsInfo",
+    "SmsSegmentsValidator",
+    "SmsTextField",
+    "SmsTextFormField",
+    "SmsTextarea",
     "TaxIDField",
     "TaxIDInfo",
     "TaxIDValidator",
@@ -403,6 +432,7 @@ __all__ = [
     "read_arabic_csv",
     "romanize_arabic",
     "rtl_settings",
+    "sms_info",
     "strip_isolates",
     "swap_layout",
     "text_direction",

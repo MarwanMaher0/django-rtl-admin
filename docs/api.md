@@ -1890,6 +1890,48 @@ In templates use `{{ address|address_lines:"SA" }}` (optionally
 `"SA,en"` for English labels). See [Postal addresses](address.md) for the
 line orders, the generic fallback, error codes and the filter's escaping.
 
+## SMS segment counting { #sms-segments }
+
+`django_rtl_admin.sms` counts SMS segments: GSM-7 text holds 160 units in one
+segment (153 per split segment, extension characters counting as 2), while
+text with Arabic, Persian, emoji or any other non-GSM character uses UCS-2 at
+70 UTF-16 units (67 per split segment, astral characters counting as 2).
+`sms_info(text)` never raises and returns the frozen `SmsInfo` (`encoding`,
+`length`, `segments`, `per_segment_limit`, `remaining`, `ucs2_characters`).
+`SmsSegmentsValidator(max_segments)`, the `SmsTextField` model field and the
+`SmsTextFormField` form field enforce a segment budget, and `SmsAdminMixin`
+adds a live counter and the **Preview SMS segment counts** action for
+`sms_fields`; system check `rtl_admin.E012` validates that configuration.
+See [SMS segment counting](sms.md).
+
+```python
+from django_rtl_admin import sms_info
+
+assert sms_info("Hello").encoding == "gsm7"
+assert sms_info("Hello").per_segment_limit == 160
+assert sms_info("a" * 161).segments == 2
+assert sms_info("€" * 80).length == 160
+info = sms_info("مرحبا بالعالم")
+assert info.encoding == "ucs2"
+assert info.per_segment_limit == 70
+assert sms_info("م" * 71).segments == 2
+assert sms_info("Hi 😀").length == 5
+assert sms_info("it’s").ucs2_characters == ("’",)
+```
+
+::: django_rtl_admin.sms
+    options:
+      heading_level: 3
+      members:
+        - SmsInfo
+        - sms_info
+        - SmsSegmentsValidator
+        - SmsTextField
+        - SmsTextFormField
+        - SmsTextarea
+        - SmsAdminMixin
+        - check_sms_admin
+
 ## Vehicle plates { #vehicle-plates }
 
 `django_rtl_admin.plates` normalizes, stores, searches and displays Saudi

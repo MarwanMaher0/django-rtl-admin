@@ -589,3 +589,54 @@ msgid ""
 "Another %(model_name)s with an equivalent %(field_label)s was saved at the "
 "same time. Choose a different value."
 msgstr "مساوی %(field_label)s والا ایک اور %(model_name)s اسی وقت محفوظ ہو گیا۔ کوئی مختلف قدر منتخب کریں۔"
+
+#: sms.py
+#, python-format
+msgid "This text needs %(segments)s SMS segments, exceeding the maximum of %(max_segments)s. Characters that force UCS-2: %(characters)s."
+msgstr "اس متن کو %(segments)s SMS حصوں کی ضرورت ہے، جو زیادہ سے زیادہ %(max_segments)s سے بڑھ ہے۔ UCS-2 پر مجبور کرنے والے حروف: %(characters)s."
+
+#: sms.py
+#, python-format
+msgid "%(encoding)s · %(segments)s segment(s) · %(remaining)s remaining"
+msgstr "%(encoding)s · %(segments)s حصہ/حصے · %(remaining)s باقی"
+
+#: sms.py
+msgid "Preview SMS segment counts"
+msgstr "SMS حصوں کی تعداد کا پیش نظارہ"
+
+#: sms.py
+#, python-format
+msgid "This text needs %(segments)s SMS segments, exceeding the maximum of %(max_segments)s."
+msgstr "اس متن کو %(segments)s SMS حصوں کی ضرورت ہے، جو زیادہ سے زیادہ %(max_segments)s سے بڑھ ہے۔"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Field"
+msgstr "فیلڈ"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Text"
+msgstr "متن"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Encoding"
+msgstr "انکوڈنگ"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Length"
+msgstr "لمبائی"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Segments"
+msgstr "حصے"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "Remaining"
+msgstr "باقی"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "UCS-2 characters"
+msgstr "UCS-2 حروف"
+
+#: templates/django_rtl_admin/sms_preview.html
+msgid "No text fields are configured."
+msgstr "کوئی متنی فیلڈ ترتیب نہیں دی گئی۔"

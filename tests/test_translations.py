@@ -156,6 +156,19 @@ EXPECTED_MSGIDS = {
     "%(model_name)s with this %(field_label)s already exists: “%(conflict)s”.",
     "Another %(model_name)s with an equivalent %(field_label)s was saved at the same time. "
     "Choose a different value.",
+    "This text needs %(segments)s SMS segments, exceeding the maximum of %(max_segments)s. "
+    "Characters that force UCS-2: %(characters)s.",
+    "This text needs %(segments)s SMS segments, exceeding the maximum of %(max_segments)s.",
+    "%(encoding)s · %(segments)s segment(s) · %(remaining)s remaining",
+    "Preview SMS segment counts",
+    "Field",
+    "Text",
+    "Encoding",
+    "Length",
+    "Segments",
+    "Remaining",
+    "UCS-2 characters",
+    "No text fields are configured.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

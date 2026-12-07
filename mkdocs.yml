@@ -55,6 +55,7 @@ nav:
       - Postal addresses: address.md
       - Business days: workweek.md
       - Vehicle plates: plates.md
+      - SMS segment counting: sms.md
   - Stock admin RTL defects: rtl-defects.md
   - Translations and contributing a locale: translations.md
   - Changelog: changelog.md
@@ -103,6 +104,7 @@ plugins:
             Postal addresses: العناوين البريدية
             Business days: أيام العمل
             Vehicle plates: لوحات المركبات
+            SMS segment counting: عدّ مقاطع الرسائل القصيرة
             Stock admin RTL defects: عيوب RTL في لوحة الإدارة الافتراضية
             Translations and contributing a locale: الترجمات والمساهمة بإعدادات محلية
   - mkdocstrings:
