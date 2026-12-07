@@ -92,6 +92,43 @@ assert arabic_slugify("پژوهش ۱۴۰۳") == "pzhwhsh-1403"
 المرشّح إلى مزيج. راجع [التصفية بحسب الحرف الأول](https://marwanmaher0.github.io/django-rtl-admin/ar/admin-mixin/#filter-by-arabic-initial)
 لمعرفة خيارات الشريط الجانبي، و[مرجع `ArabicInitialListFilter`](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#arabic-initial-list-filter)
 لتعريف فئة فرعية وضبط خياراتها.
+
+## تصفّح الأسماء العربية بحسب الحرف، بترتيب معجمي
+
+تضيف وحدة `django_rtl_admin.collation` فهرسًا هجائيًا كاملًا وفرزًا معجميًا
+لقائمة التغيير. يسرد `ArabicLetterListFilter` الأبجدية العربية كلها (مع الحروف
+الفارسية) ومجموعة لاتينية ومجموعة «أخرى»، ومع كلٍّ عددها؛ واختيار حرف يصفّي في
+قاعدة البيانات عبر `istartswith` على الصور المطوية، دون SQL خام. ويرتّب
+`ArabicOrderingAdminMixin` قائمة التغيير بحسب `arabic_sort_key` من
+`django_rtl_admin.collation`: تُطوى صور الهمزة على الألف مع كسر تعادل حتمي،
+والتاء المربوطة على الهاء، والألف المقصورة على الياء، ويُهمَل التشكيل والتطويل،
+وتأتي الحروف الفارسية والأردية بعد حروفها الأساسية، وتُفرز اللاتينية بعد
+العربية.
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import ArabicLetterListFilter, ArabicOrderingAdminMixin
+
+
+class TitleLetterFilter(ArabicLetterListFilter):
+    field_name = "title_ar"
+
+
+class BookAdmin(ArabicOrderingAdminMixin, admin.ModelAdmin):
+    arabic_ordering_fields = ("title_ar",)
+    list_display = ("title_ar", "isbn")
+    list_filter = (TitleLetterFilter,)
+```
+
+يرتّب PostgreSQL ذو الترتيب `ar-x-icu` (المكتشف وقت التشغيل) في SQL؛ وتفرز
+الخوادم الأخرى في Python حتى `ARABIC_ORDERING_ROW_LIMIT` (2000) صف، وفوق الحد
+يبقى الترتيب الافتراضي مع تحذير واحد في لوحة الإدارة. وتفهرس
+`first_letter(text, skip_article=True)` كلمة `الكتاب` تحت `ك`. ويرفض فحص
+النظام `rtl_admin.E013` الحقول المفقودة أو غير النصية. راجع
+[الترتيب الأبجدي العربي والفهرس الهجائي](https://marwanmaher0.github.io/django-rtl-admin/ar/collation/)
+و[مرجع Python](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#arabic-collation).
+
 ## كتابة إجمالي الفواتير والإيصالات بالحروف العربية
 
 ```django

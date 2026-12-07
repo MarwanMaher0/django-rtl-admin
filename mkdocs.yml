@@ -56,6 +56,7 @@ nav:
       - Business days: workweek.md
       - Vehicle plates: plates.md
       - SMS segment counting: sms.md
+      - Arabic collation: collation.md
   - Stock admin RTL defects: rtl-defects.md
   - Translations and contributing a locale: translations.md
   - Changelog: changelog.md
@@ -105,6 +106,7 @@ plugins:
             Business days: أيام العمل
             Vehicle plates: لوحات المركبات
             SMS segment counting: عدّ مقاطع الرسائل القصيرة
+            Arabic collation: الترتيب الأبجدي العربي
             Stock admin RTL defects: عيوب RTL في لوحة الإدارة الافتراضية
             Translations and contributing a locale: الترجمات والمساهمة بإعدادات محلية
   - mkdocstrings:

@@ -2031,3 +2031,55 @@ assert arabic_unique_key("مدرسة ١٢") == "مدرسه 12"
         - SQL_NORMALIZED_CHARS
         - check_arabic_unique_model
         - check_arabic_unique_models
+
+## الترتيب الأبجدي العربي { #arabic-collation }
+
+ترتّب وحدة `django_rtl_admin.collation` الأسماء العربية ترتيبًا معجميًا
+وتفهرسها بحسب الحرف. مفتاحها `arabic_sort_key(text)` ثابت وقابل للتجزئة ويصلح
+لـ `sorted()`: تُطوى صور الهمزة على الألف عبر الاسم كله (وكسر التعادل الثابت
+يفصل فقط بين الأسماء المتساوية في كل الحروف المطوية)، والتاء المربوطة
+على الهاء، والألف المقصورة والياء المهموزة على الياء، ويُهمَل التشكيل والتطويل
+ومحارف التحكم بالاتجاه، وتأتي الحروف الفارسية والأردية بعد حروفها الأساسية،
+وتُفرز اللاتينية بعد الأبجدية العربية كلها. وتعيد `None` و`""` المفتاح `((), ())`
+الذي يُفرز أولًا. أما `arabic_sort_key` في جذر الحزمة، القادم من أدوات التنسيق،
+فمفتاح مختلف لم يتغيّر.
+
+```python
+from django_rtl_admin.collation import arabic_sort_key, first_letter
+
+assert sorted(["آمنة", "أحمد", "اسماء"], key=arabic_sort_key) == ["أحمد", "اسماء", "آمنة"]
+assert arabic_sort_key("مُحَمَّد") == arabic_sort_key("محمد")
+assert arabic_sort_key("پدر") > arabic_sort_key("بشر")
+assert arabic_sort_key("يوسف") < arabic_sort_key("Dune")
+assert first_letter("الكتاب") == "ا"
+assert first_letter("الكتاب", skip_article=True) == "ك"
+```
+
+تعيد `first_letter(text, *, skip_article=False)` حرف الفهرس: حرفًا من
+`ARABIC_ALPHABET`، أو حرفًا لاتينيًا كبيرًا، أو `""`. ومع `skip_article=True`
+تُتخطّى أداة التعريف `الـ` في البداية. و`ArabicLetterListFilter` شريط جانبي في
+قائمة التغيير يسرد الأبجدية كلها مع مجموعتي اللاتينية و«أخرى» وأعدادها؛ اضبط
+`field_name` في صنف فرعي (يجوز عبور العلاقات) واختياريًا `skip_article = True`.
+يصفّي الاختيار في قاعدة البيانات عبر `istartswith` على الصور المطوية، دون SQL
+خام. ويرتّب `ArabicOrderingAdminMixin` قائمة التغيير بحسب المفتاح على
+`arabic_ordering_fields` (تسلسل من مسارات حقول نصية، مع بادئة `-` للنزول):
+يرتّب PostgreSQL ذو ترتيب ICU ‏`ar-x-icu` المكتشف وقت التشغيل في SQL عبر
+`Collate`؛ وتفرز الخوادم الأخرى في Python حتى `ARABIC_ORDERING_ROW_LIMIT`
+(2000) صف، ويمكن تجاوزه لكل إدارة عبر `arabic_ordering_row_limit`؛ وفوق الحد
+يبقى الترتيب الافتراضي ويظهر تحذير واحد في لوحة الإدارة. ويرفض فحص النظام
+`rtl_admin.E013` الحقول المفقودة أو غير النصية في أي من الإعدادين. راجع
+[الترتيب الأبجدي العربي والفهرس الهجائي](collation.md) للقواعد والاستراتيجيات
+والأمثلة.
+
+::: django_rtl_admin.collation
+    options:
+      heading_level: 3
+      members:
+        - arabic_sort_key
+        - first_letter
+        - ARABIC_ALPHABET
+        - ArabicLetterListFilter
+        - ArabicOrderingAdminMixin
+        - ICU_COLLATION
+        - ARABIC_ORDERING_ROW_LIMIT
+        - check_arabic_collation_admin

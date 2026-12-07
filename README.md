@@ -332,6 +332,43 @@ is required. See [Filter by Arabic initial](https://marwanmaher0.github.io/djang
 for sidebar choices and the [`ArabicInitialListFilter` API](https://marwanmaher0.github.io/django-rtl-admin/api/#arabic-initial-list-filter)
 for subclassing and options.
 
+### Browse Arabic names by letter, in dictionary order
+
+The `django_rtl_admin.collation` module adds a full letter index and a
+dictionary-order changelist sort. `ArabicLetterListFilter` lists the whole
+Arabic alphabet (with the Persian letters), a Latin group and an Other group,
+each with its count; selecting a letter filters in the database with
+`istartswith` on the folded forms, no raw SQL. `ArabicOrderingAdminMixin`
+orders the changelist by `arabic_sort_key` from
+`django_rtl_admin.collation`: hamza forms fold onto alef with a deterministic
+tie-break, ta marbuta onto ha, alef maqsura onto ye, tashkeel and tatweel are
+ignored, Persian and Urdu letters follow their base letters, and Latin sorts
+after Arabic.
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import ArabicLetterListFilter, ArabicOrderingAdminMixin
+
+
+class TitleLetterFilter(ArabicLetterListFilter):
+    field_name = "title_ar"
+
+
+class BookAdmin(ArabicOrderingAdminMixin, admin.ModelAdmin):
+    arabic_ordering_fields = ("title_ar",)
+    list_display = ("title_ar", "isbn")
+    list_filter = (TitleLetterFilter,)
+```
+
+PostgreSQL with the `ar-x-icu` ICU collation (detected at runtime) sorts in
+SQL; other backends sort in Python up to `ARABIC_ORDERING_ROW_LIMIT` (2000)
+rows, and above the limit the default order stays with one admin warning.
+`first_letter(text, skip_article=True)` indexes `الكتاب` under `ك`. System
+check `rtl_admin.E013` rejects missing or non-text fields. See
+[Arabic collation and letter index](https://marwanmaher0.github.io/django-rtl-admin/collation/)
+and the [Python API](https://marwanmaher0.github.io/django-rtl-admin/api/#arabic-collation).
+
 ### Truncate Arabic titles without breaking them
 
 `truncatechars` and `truncatewords` can separate a letter from its harakat,
@@ -1201,6 +1238,8 @@ invalid choice at runtime also raises `ImproperlyConfigured`.
 ```python
 from django_rtl_admin import (
     ArabicInitialListFilter,
+    ArabicLetterListFilter,
+    ArabicOrderingAdminMixin,
     ArabicSlugField,
     ArabicSearchMixin,
     BidiSafeAdminMixin,
@@ -1213,6 +1252,7 @@ from django_rtl_admin import (
     arabic_slugify,
     arabic_sort_key,
     arabic_sort_expression,
+    first_letter,
     LRI,
     RLI,
     FSI,
@@ -1367,6 +1407,7 @@ See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin
 | `rtl_admin.E007` | A `BilingualField` sets `required` to something other than `"ar"`, `"en"`, or `None`, or its logical or generated `<name>_ar` / `<name>_en` column clashes with an existing model field. See [Bilingual fields](https://marwanmaher0.github.io/django-rtl-admin/bilingual/). |
 | `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. Use a sequence of direct `CharField` or `TextField` names. |
 | `rtl_admin.E010` | An `ArabicUniqueConstraint` or `ArabicUniqueValidator` targets a field that is not a `CharField` or `TextField`. See [Arabic-aware uniqueness](https://marwanmaher0.github.io/django-rtl-admin/uniqueness/). |
+| `rtl_admin.E013` | An `arabic_ordering_fields` or `ArabicLetterListFilter.field_name` entry names a missing field or ends at a non-text field. See [Arabic collation](https://marwanmaher0.github.io/django-rtl-admin/collation/). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

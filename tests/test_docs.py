@@ -28,6 +28,7 @@ TRANSLATED = (
     "workweek",
     "plates",
     "sms",
+    "collation",
 )
 
 

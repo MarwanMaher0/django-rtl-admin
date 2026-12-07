@@ -1,6 +1,6 @@
 ---
 title: فحوصات النظام | django-rtl-admin
-description: شخّص أخطاء rtl_admin.E001 إلى E012 وتحذيرات W001 إلى W008 المرتبطة بالإعدادات وحقول النماذج والرومنة والبحث العربي واستيراد CSV ولوحات المركبات والحقول ثنائية اللغة والبحث عن التكرارات والتفرّد العربي وإعداد حقول الرسائل القصيرة وترتيب التطبيقات وإعداد مبدّل اللغة.
+description: شخّص أخطاء rtl_admin.E001 إلى E013 وتحذيرات W001 إلى W008 المرتبطة بالإعدادات وحقول النماذج والرومنة والبحث العربي واستيراد CSV ولوحات المركبات والحقول ثنائية اللغة والبحث عن التكرارات والتفرّد العربي وإعداد حقول الرسائل القصيرة وترتيب التطبيقات وإعداد مبدّل اللغة.
 ---
 
 # فحوصات النظام { #system-checks }
@@ -12,9 +12,9 @@ Django المعتاد:
 python manage.py check
 ```
 
-تمثّل E001 إلى E010 وE012 كائنات `Error` في Django، وتمثّل W001 إلى W008 كائنات
+تمثّل E001 إلى E010 وE012 وE013 كائنات `Error` في Django، وتمثّل W001 إلى W008 كائنات
 `Warning`؛ وتبدأ المعرّفات جميعًا بـ`rtl_admin` لا `django_rtl_admin`. تسجّل
-`RTLAdminConfig.ready()` دوال الفحص الأربع عشرة في وحدة الفحوصات. أما E004 وE006 فيصدران
+`RTLAdminConfig.ready()` دوال الفحص الخمس عشرة في وحدة الفحوصات. أما E004 وE006 فيصدران
 عن فحص حقول في نموذج البيانات: يستدعي Django الطريقتين `ArabicSlugField.check()`
 و`PlateField.check()` عند فحص النموذج.
 
@@ -35,6 +35,7 @@ python manage.py check
 | `rtl_admin.E009` | قيمة `duplicate_fields` أو أحد عناصرها غير صالح. | اكتب تسلسلًا من أسماء حقول `CharField` أو `TextField` الموجودة في النموذج مباشرةً، مثل `("name",)` للحقل الواحد. راجع [تفعيل البحث عن التكرارات](duplicates.md#admin-action). |
 | `rtl_admin.E010` | يستهدف `ArabicUniqueConstraint` أو `ArabicUniqueValidator` حقلًا ليس من نوع `CharField` أو `TextField`. | وجّهه إلى حقل نصي أو احذفه. راجع [التفرّد مع مراعاة الإملاء العربي](uniqueness.md#system-check). |
 | `rtl_admin.E012` | يسمّي `sms_fields` حقلًا مفقودًا أو غير نصي، أو يكون `max_segments` أقل من 1. | استخدم أسماء حقول `CharField`/`TextField` مباشرة وحدًّا موجبًا لـ`max_segments`. راجع [عدّ مقاطع الرسائل القصيرة](sms.md#system-check). |
+| `rtl_admin.E013` | يسمّي مدخل في `arabic_ordering_fields` أو `ArabicLetterListFilter.field_name` حقلًا مفقودًا أو ينتهي إلى حقل غير نصي. | استخدم تسلسلًا من مسارات الحقول النصية، مثل `("title",)`. راجع [الترتيب الأبجدي العربي](collation.md#system-check). |
 | `rtl_admin.W001` | تطبيق لوحة إدارة RTL مُدرج بعد تطبيق الإدارة المرفق مع Django. | ضع `django_rtl_admin` قبل `django.contrib.admin`. |
 | `rtl_admin.W002` | يحتوي `RTL_ADMIN` على مفاتيح غير مدعومة. | صحّح المفاتيح التي أُبلغ عنها أو احذفها. |
 | `rtl_admin.W003` | المبدّل مفعّل ولا يمكن توليد عنوان `set_language`. | أضف مسار نقطة نهاية اللغة في Django أو عطّل المبدّل. |
@@ -231,6 +232,40 @@ class AnnouncementAdmin(SmsAdminMixin, admin.ModelAdmin):
 
 راجع [عدّ مقاطع الرسائل القصيرة](sms.md) لمعرفة العدّاد والمدقّق وإجراء
 المعاينة.
+
+## `rtl_admin.E013`: ترتيب أبجدي عربي على حقل غير نصي { #rtl_admine013-arabic-collation-on-a-non-text-field }
+
+يفحص `check_arabic_collation_fields` كل `ModelAdmin` مسجّل ويصدر خطأ E013 عندما:
+
+- لا يكون `arabic_ordering_fields` تسلسلًا من سلاسل أسماء الحقول (مثل سلسلة
+  مجردة بدل صف أو قائمة)؛
+- لا يكون أحد المداخل سلسلة؛
+- يسمّي مسار حقل حقلًا مفقودًا من النموذج أو من نموذج مرتبط؛
+- ينتهي مسار حقل إلى حقل ليس من نوع `CharField` أو `TextField` (ولا صنف فرعي
+  من أيٍّ منهما)، أو يعبر حقلًا ليس علاقة؛
+- يعاني `field_name` لصنف فرعي من `ArabicLetterListFilter` في `list_filter`
+  من أي من هذه المشكلات.
+
+وجّه الإعدادين إلى حقول نصية؛ تعبر `__` العلاقات وتدل البادئة `-` على الترتيب
+التنازلي:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import ArabicLetterListFilter, ArabicOrderingAdminMixin
+
+
+class TitleLetterFilter(ArabicLetterListFilter):
+    field_name = "title"
+
+
+class BookAdmin(ArabicOrderingAdminMixin, admin.ModelAdmin):
+    arabic_ordering_fields = ("title",)
+    list_filter = (TitleLetterFilter,)
+```
+
+راجع [الترتيب الأبجدي العربي والفهرس الهجائي](collation.md) لمعرفة مفتاح الفرز
+والفهرس الهجائي واستراتيجيات الترتيب.
 
 ## `rtl_admin.W001`: ترتيب التطبيقات { #rtl_adminw001-app-order }
 

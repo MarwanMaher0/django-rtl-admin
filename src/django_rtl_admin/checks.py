@@ -12,6 +12,7 @@ from django.utils.functional import Promise
 
 from .bilingual import check_bilingual_models
 from .calendar import is_valid_first_day_of_week, is_valid_weekend_days
+from .collation import check_arabic_collation_admin
 from .conf import CHOICES, SETTINGS_KEY, rtl_settings
 from .duplicates import check_duplicate_admin
 from .imports import _check_csv_import_admin
@@ -450,4 +451,23 @@ def check_sms_fields(app_configs: Sequence[AppConfig] | None, **kwargs: Any) -> 
         for model, model_admin in site._registry.items()
         if app_configs is None or model._meta.app_config in app_configs
         for issue in check_sms_admin(model_admin)
+    ]
+
+
+@register()
+def check_arabic_collation_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Check ordering and letter-filter field paths (``rtl_admin.E013``)."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    return [
+        issue
+        for site in list(all_sites)
+        for model, model_admin in site._registry.items()
+        if app_configs is None or model._meta.app_config in app_configs
+        for issue in check_arabic_collation_admin(model_admin)
     ]

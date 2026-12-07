@@ -1,6 +1,6 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E012 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder, Arabic uniqueness and SMS field configuration, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E013 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder, Arabic uniqueness and SMS field configuration, app order, and language-switcher configuration.
 ---
 
 # System checks
@@ -12,9 +12,9 @@ with Django's standard command:
 python manage.py check
 ```
 
-E001 through E010 and E012 are Django `Error` objects; W001 through W008 are
+E001 through E010, E012 and E013 are Django `Error` objects; W001 through W008 are
 `Warning` objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
-`RTLAdminConfig.ready()` registers the fourteen check functions in the checks
+`RTLAdminConfig.ready()` registers the fifteen check functions in the checks
 module. E004 and E006 are model field checks instead: Django calls
 `ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
@@ -35,6 +35,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. | Use a sequence of direct `CharField` or `TextField` names, such as `("name",)` for one field. See [Finding possible duplicate names](duplicates.md#admin-action). |
 | `rtl_admin.E010` | An `ArabicUniqueConstraint` or `ArabicUniqueValidator` targets a field that is not a `CharField` or `TextField`. | Point it at a text field, or remove it. See [Arabic-aware uniqueness](uniqueness.md#system-check). |
 | `rtl_admin.E012` | `sms_fields` names a missing or non-text field, or a `max_segments` below 1. | Use direct `CharField`/`TextField` names and a positive `max_segments`. See [SMS segment counting](sms.md#system-check). |
+| `rtl_admin.E013` | An `arabic_ordering_fields` or `ArabicLetterListFilter.field_name` entry names a missing field or ends at a non-text field. | Use a sequence of text field paths, such as `("title",)`. See [Arabic collation](collation.md#system-check). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -235,6 +236,41 @@ class AnnouncementAdmin(SmsAdminMixin, admin.ModelAdmin):
 
 See [SMS segment counting](sms.md) for the counter, validator and preview
 action.
+
+## `rtl_admin.E013`: Arabic collation on a non-text field { #rtl_admine013-arabic-collation-on-a-non-text-field }
+
+`check_arabic_collation_fields` inspects every registered `ModelAdmin` and
+emits an E013 error when:
+
+- `arabic_ordering_fields` is not a sequence of field name strings (for
+  example, a bare string instead of a tuple or list);
+- an entry is not a string;
+- a field path names a field missing from the model or a related model;
+- a field path ends at a field that is not a `CharField` or `TextField` (or a
+  subclass of either), or crosses a non-relation field;
+- the `field_name` of an `ArabicLetterListFilter` subclass in `list_filter`
+  has any of these problems.
+
+Point both settings at text fields; `__` follows relations and a `-` prefix
+marks descending ordering:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import ArabicLetterListFilter, ArabicOrderingAdminMixin
+
+
+class TitleLetterFilter(ArabicLetterListFilter):
+    field_name = "title"
+
+
+class BookAdmin(ArabicOrderingAdminMixin, admin.ModelAdmin):
+    arabic_ordering_fields = ("title",)
+    list_filter = (TitleLetterFilter,)
+```
+
+See [Arabic collation and letter index](collation.md) for the sort key, the
+letter index and the ordering strategies.
 
 ## `rtl_admin.W001`: app order
 

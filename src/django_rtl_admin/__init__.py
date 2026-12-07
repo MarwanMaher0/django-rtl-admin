@@ -4,6 +4,8 @@ Public API::
 
     from django_rtl_admin import (
         ArabicInitialListFilter,
+        ArabicLetterListFilter,
+        ArabicOrderingAdminMixin,
         ArabicSearchMixin,
         ArabicSlugField,
         BidiSafeAdminMixin,
@@ -12,6 +14,7 @@ Public API::
         bilingual,
         DuplicateFinderAdminMixin,
         find_duplicates,
+        first_letter,
         name_key,
         name_similarity,
         RomanizedNameMixin,
@@ -249,6 +252,7 @@ if TYPE_CHECKING:
     # checkers see the real objects rather than whatever ``__getattr__`` returns.
     from .actions import export_as_csv, make_csv_export_action
     from .bilingual import BilingualAdminMixin
+    from .collation import ArabicLetterListFilter, ArabicOrderingAdminMixin, first_letter
     from .duplicates import DuplicateFinderAdminMixin, find_duplicates, name_key, name_similarity
     from .filters import ArabicInitialListFilter, arabic_initial_filter
     from .hijri_filters import HijriDateListFilter, hijri_date_filter
@@ -270,6 +274,8 @@ __version__ = "0.2.0"
 
 _LAZY = {
     "ArabicInitialListFilter": ".filters",
+    "ArabicLetterListFilter": ".collation",
+    "ArabicOrderingAdminMixin": ".collation",
     "BidiSafeAdminMixin": ".mixins",
     "BilingualAdminMixin": ".bilingual",
     "CsvImportAdminMixin": ".imports",
@@ -282,6 +288,7 @@ _LAZY = {
     "arabic_initial_filter": ".filters",
     "export_as_csv": ".actions",
     "find_duplicates": ".duplicates",
+    "first_letter": ".collation",
     "hijri_date_filter": ".hijri_filters",
     "make_csv_export_action": ".actions",
     "name_key": ".duplicates",
@@ -319,6 +326,8 @@ __all__ = [
     "PDI",
     "RLI",
     "ArabicInitialListFilter",
+    "ArabicLetterListFilter",
+    "ArabicOrderingAdminMixin",
     "ArabicSearchMixin",
     "ArabicSlugField",
     "ArabicUniqueAdminMixin",
@@ -381,6 +390,7 @@ __all__ = [
     "encode_zatca_qr",
     "export_as_csv",
     "find_duplicates",
+    "first_letter",
     "format_address",
     "format_currency",
     "format_date",

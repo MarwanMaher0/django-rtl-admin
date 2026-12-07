@@ -25,6 +25,31 @@ All notable changes to this project are documented here. The format follows
   reports a missing or non-text `sms_fields` entry or a `max_segments` below
   1. New messages are translated in all six shipped locales. Documented in
   `docs/sms.md` and `docs/sms.ar.md`.
+- **Arabic collation and letter index.** New `django_rtl_admin.collation`
+  module, with no new dependency and no raw SQL. `arabic_sort_key(text)`
+  returns a stable, hashable key in Arabic dictionary order: hamza forms of
+  alef fold onto alef with a deterministic tie-break (ا, then أ, إ, آ, ٱ),
+  ta marbuta onto ha, alef maqsura and yeh-with-hamza onto ye, waw-with-hamza
+  onto waw; tashkeel, tatweel and bidi controls are ignored; Persian and Urdu
+  letters sort right after their base letters (ب پ, ج چ, ز ژ, ك ک گ, ي ی);
+  Latin sorts after the whole Arabic alphabet and everything else follows by
+  code point. `first_letter(text, *, skip_article=False)` returns the index
+  letter of a name, optionally skipping a leading `al-` article.
+  `ArabicLetterListFilter` is a changelist sidebar listing the whole alphabet
+  plus Latin and Other groups with per-bucket counts from one aggregate
+  query; selecting a letter filters in the database with `istartswith` on the
+  folded forms. `ArabicOrderingAdminMixin` orders the changelist by the key
+  on `arabic_ordering_fields`: PostgreSQL with the documented `ar-x-icu` ICU
+  collation, detected at runtime with a probe query, sorts in SQL via
+  `Collate`; other backends sort in Python up to `ARABIC_ORDERING_ROW_LIMIT`
+  (2000) rows, overridable per admin with `arabic_ordering_row_limit`; above
+  the limit the default ordering stays and one translated admin warning is
+  shown. System check `rtl_admin.E013` reports `arabic_ordering_fields` or
+  letter-filter fields naming a missing or non-text field. The package-root
+  `arabic_sort_key` from the formatting helpers is unchanged; the new names
+  `first_letter`, `ArabicLetterListFilter` and `ArabicOrderingAdminMixin` are
+  exported from the package root. New messages are translated in all six
+  shipped locales. Documented in `docs/collation.md` and `docs/collation.ar.md`.
 - **Arabic-aware uniqueness.** New `django_rtl_admin.uniqueness` module, with
   no new dependency and no raw SQL, exporting four names from the package root.
   `arabic_unique_key(value)` is `normalize_arabic(strip_isolates(value))`: it

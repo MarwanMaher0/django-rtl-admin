@@ -632,3 +632,32 @@ msgstr "UCS-2 ھەرپلىرى"
 #: templates/django_rtl_admin/sms_preview.html
 msgid "No text fields are configured."
 msgstr "ھېچقانداق تېكىست مەيدانى سەپلەنمىدى."
+
+#: collation.py
+msgid "Latin"
+msgstr "لاتىن"
+
+#: collation.py
+#, python-format
+msgid "Entry %(entry)s in %(setting)s is not a string."
+msgstr "%(setting)s دىكى %(entry)s تۈرى تېكىست ئەمەس."
+
+#: collation.py
+#, python-format
+msgid "Unknown field %(field)s on %(model)s in %(setting)s."
+msgstr "%(setting)s دىكى %(model)s دا نامەلۇم سۆز بۆلىكى %(field)s."
+
+#: collation.py
+#, python-format
+msgid "%(setting)s entry %(entry)s ends at a non-text field."
+msgstr "%(setting)s دىكى %(entry)s تۈرى تېكىست بولمىغان سۆز بۆلىكىدە ئاخىرلىشىدۇ."
+
+#: collation.py
+#, python-format
+msgid "%(setting)s must be a sequence of field name strings."
+msgstr "%(setting)s چوقۇم سۆز بۆلىكى ناملىرىدىن تۈزۈلگەن تىزما بولۇشى كېرەك."
+
+#: collation.py
+#, python-format
+msgid "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s."
+msgstr "ئەرەبچە تەرتىپلەش ئاتلاپ ئۆتۈلدى: %(count)s قۇر ئەستە ساقلاشتىكى تەرتىپلەش چېكى %(limit)s دىن ئېشىپ كەتتى."

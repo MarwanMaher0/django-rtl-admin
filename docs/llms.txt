@@ -38,7 +38,7 @@
 - [SMS segment counting](https://marwanmaher0.github.io/django-rtl-admin/sms/): sms_info counts GSM-7 (160/153, extension characters as 2) and UCS-2 (70/67, astral characters as 2 UTF-16 units) segments and names the characters forcing UCS-2; SmsSegmentsValidator, SmsTextField and SmsTextFormField enforce max_segments; SmsAdminMixin adds a live, RTL-mirrored admin counter and a segment-count preview action; rtl_admin.E012 checks sms_fields.
 - [ZATCA QR payloads](https://marwanmaher0.github.io/django-rtl-admin/zatca/): phase 1 TLV Base64 QR payloads for Saudi simplified tax invoices, Saudi VAT number validation, and VAT arithmetic checks.
 - [Stock admin RTL defects](https://marwanmaher0.github.io/django-rtl-admin/rtl-defects/): source-level before/after details and limitations.
-- [System checks](https://marwanmaher0.github.io/django-rtl-admin/system-checks/): rtl_admin.E001 through E012 and W001 through W008 for configuration, admin and model field checks.
+- [System checks](https://marwanmaher0.github.io/django-rtl-admin/system-checks/): rtl_admin.E001 through E010, E012, E013 and W001 through W008 for configuration, admin and model field checks.
 - [Translations](https://marwanmaher0.github.io/django-rtl-admin/translations/): shipped locales and contribution workflow.
 - [Changelog](https://marwanmaher0.github.io/django-rtl-admin/changelog/): release history.
 - [Full documentation for language models](https://marwanmaher0.github.io/django-rtl-admin/llms-full.txt)

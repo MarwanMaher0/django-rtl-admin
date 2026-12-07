@@ -2053,3 +2053,55 @@ the admin and what each backend computes in SQL.
         - SQL_NORMALIZED_CHARS
         - check_arabic_unique_model
         - check_arabic_unique_models
+
+## Arabic collation { #arabic-collation }
+
+`django_rtl_admin.collation` orders Arabic names in dictionary order and
+indexes them by letter. Its `arabic_sort_key(text)` is a stable, hashable key
+for `sorted()`: hamza forms of alef fold onto alef across the whole name (a
+fixed tie-break only separates names equal on every folded letter), ta marbuta
+onto ha, alef maqsura and yeh-with-hamza onto ye, tashkeel, tatweel
+and bidi controls are ignored, Persian and Urdu letters follow their base
+letters, and Latin sorts after the whole Arabic alphabet. `None` and `""`
+return `((), ())`, which sorts first. The package-root `arabic_sort_key` from the
+formatting helpers is a different, unchanged key.
+
+```python
+from django_rtl_admin.collation import arabic_sort_key, first_letter
+
+assert sorted(["آمنة", "أحمد", "اسماء"], key=arabic_sort_key) == ["أحمد", "اسماء", "آمنة"]
+assert arabic_sort_key("مُحَمَّد") == arabic_sort_key("محمد")
+assert arabic_sort_key("پدر") > arabic_sort_key("بشر")
+assert arabic_sort_key("يوسف") < arabic_sort_key("Dune")
+assert first_letter("الكتاب") == "ا"
+assert first_letter("الكتاب", skip_article=True) == "ك"
+```
+
+`first_letter(text, *, skip_article=False)` returns the index letter: an
+`ARABIC_ALPHABET` letter, an uppercase Latin letter, or `""`. With
+`skip_article=True` a leading `al-` article is skipped. `ArabicLetterListFilter`
+is a changelist sidebar of the whole alphabet plus Latin and Other groups with
+counts; set `field_name` on a subclass (relations allowed) and optionally
+`skip_article = True`. Selection filters in the database with `istartswith` on
+the folded forms, no raw SQL. `ArabicOrderingAdminMixin` orders the changelist
+by the key on `arabic_ordering_fields` (a sequence of text field paths, `-`
+prefix for descending): PostgreSQL with the runtime-detected `ar-x-icu` ICU
+collation sorts in SQL via `Collate`; other backends sort in Python up to
+`ARABIC_ORDERING_ROW_LIMIT` (2000) rows, override per admin with
+`arabic_ordering_row_limit`; above the limit the default ordering stays and
+one admin warning is shown. System check `rtl_admin.E013` rejects missing or
+non-text fields in either setting. See [Arabic collation and letter index](collation.md)
+for the rules, the strategies and examples.
+
+::: django_rtl_admin.collation
+    options:
+      heading_level: 3
+      members:
+        - arabic_sort_key
+        - first_letter
+        - ARABIC_ALPHABET
+        - ArabicLetterListFilter
+        - ArabicOrderingAdminMixin
+        - ICU_COLLATION
+        - ARABIC_ORDERING_ROW_LIMIT
+        - check_arabic_collation_admin

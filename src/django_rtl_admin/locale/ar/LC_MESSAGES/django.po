@@ -874,3 +874,32 @@ msgstr "أحرف UCS-2"
 #: templates/django_rtl_admin/sms_preview.html
 msgid "No text fields are configured."
 msgstr "لم يتم إعداد أي حقول نصية."
+
+#: collation.py
+msgid "Latin"
+msgstr "لاتينية"
+
+#: collation.py
+#, python-format
+msgid "Entry %(entry)s in %(setting)s is not a string."
+msgstr "المدخل %(entry)s في %(setting)s ليس نصًا."
+
+#: collation.py
+#, python-format
+msgid "Unknown field %(field)s on %(model)s in %(setting)s."
+msgstr "حقل غير معروف %(field)s في %(model)s ضمن %(setting)s."
+
+#: collation.py
+#, python-format
+msgid "%(setting)s entry %(entry)s ends at a non-text field."
+msgstr "المدخل %(entry)s في %(setting)s ينتهي إلى حقل غير نصي."
+
+#: collation.py
+#, python-format
+msgid "%(setting)s must be a sequence of field name strings."
+msgstr "يجب أن يكون %(setting)s تسلسلًا من أسماء الحقول النصية."
+
+#: collation.py
+#, python-format
+msgid "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s."
+msgstr "تم تخطي الترتيب العربي: %(count)s سجلًا تتجاوز حد الفرز في الذاكرة البالغ %(limit)s."

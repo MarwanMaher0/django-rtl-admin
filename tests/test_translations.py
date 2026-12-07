@@ -169,6 +169,12 @@ EXPECTED_MSGIDS = {
     "Remaining",
     "UCS-2 characters",
     "No text fields are configured.",
+    "Latin",
+    "Entry %(entry)s in %(setting)s is not a string.",
+    "Unknown field %(field)s on %(model)s in %(setting)s.",
+    "%(setting)s entry %(entry)s ends at a non-text field.",
+    "%(setting)s must be a sequence of field name strings.",
+    "Arabic ordering skipped: %(count)s rows exceed the in-memory sort limit of %(limit)s.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings
