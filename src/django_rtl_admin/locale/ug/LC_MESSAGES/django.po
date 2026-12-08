@@ -686,3 +686,13 @@ msgstr "فامىلىيە"
 #, python-format
 msgid "%(field)s (short)"
 msgstr "%(field)s (قىسقا)"
+
+#: counting.py
+#, python-format
+msgid "%(count)s deleted successfully."
+msgstr "%(count)s مۇۋەپپەقىيەتلىك ئۆچۈرۈلدى."
+
+#: counting.py
+#, python-format
+msgid "%(count)s updated successfully."
+msgstr "%(count)s مۇۋەپپەقىيەتلىك يېڭىلاندى."

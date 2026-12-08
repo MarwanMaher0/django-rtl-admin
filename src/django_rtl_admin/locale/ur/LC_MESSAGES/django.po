@@ -694,3 +694,13 @@ msgstr "خاندانی نام"
 #, python-format
 msgid "%(field)s (short)"
 msgstr "%(field)s (مختصر)"
+
+#: counting.py
+#, python-format
+msgid "%(count)s deleted successfully."
+msgstr "%(count)s کامیابی سے حذف کر دیے گئے۔"
+
+#: counting.py
+#, python-format
+msgid "%(count)s updated successfully."
+msgstr "%(count)s کامیابی سے اپ ڈیٹ کر دیے گئے۔"

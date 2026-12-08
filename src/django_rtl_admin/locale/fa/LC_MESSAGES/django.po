@@ -699,3 +699,13 @@ msgstr "نام خانوادگی"
 #, python-format
 msgid "%(field)s (short)"
 msgstr "%(field)s (کوتاه)"
+
+#: counting.py
+#, python-format
+msgid "%(count)s deleted successfully."
+msgstr "%(count)s با موفقیت حذف شد."
+
+#: counting.py
+#, python-format
+msgid "%(count)s updated successfully."
+msgstr "%(count)s با موفقیت به‌روزرسانی شد."

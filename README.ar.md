@@ -553,6 +553,17 @@ class FloorAdmin(admin.ModelAdmin):
 `{{ floor.number|ordinal_ar }}` و`{{ invoice.sequence|ordinal_ar:"f,indef" }}`
 و`{{ ranking.position|ordinal_short }}`. راجع
 [الأعداد الترتيبية العربية](https://marwanmaher0.github.io/django-rtl-admin/ar/api/#arabic-ordinals).
+
+## العدد والمعدود في العربية
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `ArabicNoun` و`count_phrase()` و`register_noun()` | اعرض العدد والمعدود بالأرقام أو بالكلمات: `مستخدمان`، `٣ مستخدمين`، `١١ مستخدمًا`. |
+| `ArabicCountMessagesMixin` | صحّح رسالة نجاح الحذف الجماعي بالعربية، واستعمل `message_count()` للإجراءات المخصّصة. تبقى رسالة الحذف المدمجة كما هي في اللغات الأخرى. |
+| `arabic_count` | حمّل `{% load arabic_count %}` واستخدم `{{ total\|arabic_count:"user" }}` في القالب. |
+
+راجع [دليل العدد والمعدود](https://marwanmaher0.github.io/django-rtl-admin/ar/counting/).
+
 ## بداية الأسبوع وعطلة نهاية الأسبوع في تقويم لوحة الإدارة
 
 يغفل تقويم أداة التاريخ في لوحة إدارة Django تعريف `FIRST_DAY_OF_WEEK` لعدد من

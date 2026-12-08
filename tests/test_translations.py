@@ -181,6 +181,8 @@ EXPECTED_MSGIDS = {
     "Grandfather",
     "Family name",
     "%(field)s (short)",
+    "%(count)s deleted successfully.",
+    "%(count)s updated successfully.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

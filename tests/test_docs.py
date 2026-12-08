@@ -26,6 +26,7 @@ TRANSLATED = (
     "translations",
     "rtl-defects",
     "workweek",
+    "counting",
     "plates",
     "sms",
     "collation",

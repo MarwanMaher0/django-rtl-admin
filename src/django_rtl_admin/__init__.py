@@ -54,6 +54,10 @@ Public API::
         format_hijri_date,
         number_to_arabic_words,
         amount_to_arabic_words,
+        ArabicCountMessagesMixin,
+        ArabicNoun,
+        count_phrase,
+        register_noun,
         from_hijri,
         to_hijri,
         HijriDate,
@@ -168,6 +172,7 @@ from .bidi import (
 )
 from .bilingual import BilingualField, bilingual
 from .conf import DEFAULTS, rtl_settings
+from .counting import ArabicCountMessagesMixin, ArabicNoun, count_phrase, register_noun
 from .formatting import (
     arabic_search_regex,
     arabic_slugify,
@@ -350,12 +355,14 @@ __all__ = [
     "PDI",
     "RLI",
     "STYLES",
+    "ArabicCountMessagesMixin",
     "ArabicInitialListFilter",
     "ArabicLetterListFilter",
     "ArabicName",
     "ArabicNameAdminMixin",
     "ArabicNameField",
     "ArabicNameWidget",
+    "ArabicNoun",
     "ArabicOrderingAdminMixin",
     "ArabicSearchMixin",
     "ArabicSlugField",
@@ -414,6 +421,7 @@ __all__ = [
     "bilingual",
     "business_days_between",
     "check_vat_consistency",
+    "count_phrase",
     "current_direction",
     "decode_zatca_qr",
     "detect_wrong_layout",
@@ -473,6 +481,7 @@ __all__ = [
     "parse_tax_id",
     "previous_business_day",
     "read_arabic_csv",
+    "register_noun",
     "romanize_arabic",
     "rtl_settings",
     "sms_info",

@@ -14,6 +14,7 @@ from .bilingual import check_bilingual_models
 from .calendar import is_valid_first_day_of_week, is_valid_weekend_days
 from .collation import check_arabic_collation_admin
 from .conf import CHOICES, SETTINGS_KEY, rtl_settings
+from .counting import ArabicNoun
 from .duplicates import check_duplicate_admin
 from .imports import _check_csv_import_admin
 from .names import check_arabic_name_admin
@@ -491,3 +492,29 @@ def check_arabic_name_fields(
         if app_configs is None or model._meta.app_config in app_configs
         for issue in check_arabic_name_admin(model_admin)
     ]
+
+
+@register()
+def check_arabic_nouns(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Validate model ``arabic_noun`` declarations (``rtl_admin.E015``)."""
+    unset = object()
+    models = (
+        apps.get_models()
+        if app_configs is None
+        else [model for config in app_configs for model in config.get_models()]
+    )
+    issues: list[CheckMessage] = []
+    for model in models:
+        noun = getattr(model, "arabic_noun", unset)
+        if noun is not unset and not isinstance(noun, ArabicNoun):
+            issues.append(
+                Error(
+                    "arabic_noun must be an ArabicNoun instance.",
+                    hint="Set it on the model class, or remove it to use its verbose names.",
+                    obj=model,
+                    id="rtl_admin.E015",
+                )
+            )
+    return issues

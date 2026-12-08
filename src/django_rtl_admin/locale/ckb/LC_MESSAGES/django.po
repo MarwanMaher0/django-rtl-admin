@@ -686,3 +686,13 @@ msgstr "ناوی خێزان"
 #, python-format
 msgid "%(field)s (short)"
 msgstr "%(field)s (کورت)"
+
+#: counting.py
+#, python-format
+msgid "%(count)s deleted successfully."
+msgstr "%(count)s بە سەرکەوتوویی سڕایەوە."
+
+#: counting.py
+#, python-format
+msgid "%(count)s updated successfully."
+msgstr "%(count)s بە سەرکەوتوویی نوێ کرایەوە."

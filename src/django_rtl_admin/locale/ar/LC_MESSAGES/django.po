@@ -928,3 +928,13 @@ msgstr "اسم العائلة"
 #, python-format
 msgid "%(field)s (short)"
 msgstr "%(field)s (مختصر)"
+
+#: counting.py
+#, python-format
+msgid "%(count)s deleted successfully."
+msgstr "اكتمل الحذف: %(count)s."
+
+#: counting.py
+#, python-format
+msgid "%(count)s updated successfully."
+msgstr "اكتمل التحديث: %(count)s."

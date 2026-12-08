@@ -1460,6 +1460,27 @@ class InvoiceAdmin(admin.ModelAdmin):
         - check_vat_consistency
         - zatca_payload_display
 
+## العدد والمعدود في العربية { #arabic-counted-nouns }
+
+تختار `count_phrase(n, noun, *, digits="arabic-indic")` صيغة المعدود التي
+تناسب العدد. مرّر إلى `noun` كائن `ArabicNoun` أو مفتاحًا مسجّلًا عبر
+`register_noun(key, noun)`، مثل `user` أو `item` أو `record` أو `file` أو
+`order`. مرّر `digits="western"` للأرقام الغربية أو `digits="words"` للكتابة
+بالكلمات. يعيد `ArabicCountMessagesMixin` صياغة رسالة نجاح الحذف المدمجة في
+Django إذا توفّر معدود عربي، ويشمل ذلك الإجراءات المخصّصة التي تستخدم الصيغة
+نفسها. ولصياغة رسالة مختلفة، استخدم `message_count(request, n, message=None)`.
+راجع [العدد والمعدود](counting.md) للاطّلاع على
+قواعد الصياغة ومرشّح القوالب وأمثلة النماذج.
+
+::: django_rtl_admin.counting
+    options:
+      show_root_heading: false
+      members:
+        - ArabicNoun
+        - count_phrase
+        - register_noun
+        - ArabicCountMessagesMixin
+
 ## الأعداد الترتيبية العربية { #arabic-ordinals }
 
 لا توفّر Python ولا Django ألفاظًا للأعداد الترتيبية العربية، فتظهر أرقام

@@ -1,20 +1,20 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E014 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder, Arabic uniqueness, Arabic personal name fields and SMS field configuration, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E015 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder, Arabic uniqueness, Arabic personal name fields, counted nouns and SMS field configuration, app order, and language-switcher configuration.
 ---
 
 # System checks
 
-The package can report twelve error IDs and eight warning IDs. Run the checks
+The package can report fourteen error IDs and eight warning IDs. Run the checks
 with Django's standard command:
 
 ```sh
 python manage.py check
 ```
 
-E001 through E010, E012, E013 and E014 are Django `Error` objects; W001 through
+E001 through E010 and E012 through E015 are Django `Error` objects; W001 through
 W008 are `Warning` objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
-`RTLAdminConfig.ready()` registers the sixteen check functions in the checks
+`RTLAdminConfig.ready()` registers the seventeen check functions in the checks
 module. E004 and E006 are model field checks instead: Django calls
 `ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
@@ -37,6 +37,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E012` | `sms_fields` names a missing or non-text field, or a `max_segments` below 1. | Use direct `CharField`/`TextField` names and a positive `max_segments`. See [SMS segment counting](sms.md#system-check). |
 | `rtl_admin.E013` | An `arabic_ordering_fields` or `ArabicLetterListFilter.field_name` entry names a missing field or ends at a non-text field. | Use a sequence of text field paths, such as `("title",)`. See [Arabic collation](collation.md#system-check). |
 | `rtl_admin.E014` | A registered admin's `arabic_name_fields` is not a sequence of field names, names a missing field, or names a field that is not a `CharField` or `TextField`. | Set `arabic_name_fields` to a sequence of text field names, such as `("full_name",)`. See [Arabic personal names](names.md#system-check). |
+| `rtl_admin.E015` | A model declares `arabic_noun`, but its value is not an `ArabicNoun` instance. | Set `arabic_noun` to an `ArabicNoun` on the model class or remove the attribute. See [Arabic counted nouns](counting.md#admin-action-messages). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -306,6 +307,13 @@ The three messages are English strings like the messages of the other admin
 checks; they are not translated. See
 [Arabic personal names](names.md#system-check) for the parsing, rendering and
 admin behavior behind the setting.
+
+## `rtl_admin.E015`: invalid `arabic_noun` { #rtl_admine015-invalid-arabic_noun }
+
+The check inspects installed models, even if they are not registered in an
+admin site. Assign an `ArabicNoun` instance on the model class or remove the
+attribute to fall back to the verbose names. `None`, strings, and dictionaries
+are not valid declarations.
 
 ## `rtl_admin.W001`: app order
 

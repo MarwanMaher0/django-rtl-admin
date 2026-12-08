@@ -771,6 +771,17 @@ sortable through `admin_order_field`. In templates, use
 `{{ floor.number|ordinal_ar }}`, `{{ invoice.sequence|ordinal_ar:"f,indef" }}`,
 and `{{ ranking.position|ordinal_short }}`. See
 [Arabic ordinals](https://marwanmaher0.github.io/django-rtl-admin/api/#arabic-ordinals).
+
+### Count objects in Arabic
+
+| Tool | Use |
+| --- | --- |
+| `ArabicNoun`, `count_phrase()`, `register_noun()` | Format Arabic counts in digits or words: `مستخدمان`, `٣ مستخدمين`, `١١ مستخدمًا`. |
+| `ArabicCountMessagesMixin` | Fix the Arabic success message for bulk deletion; use `message_count()` in custom actions. Other languages keep Django's stock delete message. |
+| `arabic_count` | Use `{% load arabic_count %}` and `{{ total\|arabic_count:"user" }}` in templates. |
+
+See [Arabic counted nouns](https://marwanmaher0.github.io/django-rtl-admin/counting/).
+
 ### Locale-aware admin calendar week and weekends
 
 Django's admin date widget calendar omits `FIRST_DAY_OF_WEEK` from several RTL
@@ -1431,6 +1442,7 @@ See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin
 | `rtl_admin.E010` | An `ArabicUniqueConstraint` or `ArabicUniqueValidator` targets a field that is not a `CharField` or `TextField`. See [Arabic-aware uniqueness](https://marwanmaher0.github.io/django-rtl-admin/uniqueness/). |
 | `rtl_admin.E013` | An `arabic_ordering_fields` or `ArabicLetterListFilter.field_name` entry names a missing field or ends at a non-text field. See [Arabic collation](https://marwanmaher0.github.io/django-rtl-admin/collation/). |
 | `rtl_admin.E014` | An `arabic_name_fields` entry names a missing or non-text field, or `arabic_name_fields` is not a sequence. See [Arabic personal names](https://marwanmaher0.github.io/django-rtl-admin/names/). |
+| `rtl_admin.E015` | A model's `arabic_noun` is not an `ArabicNoun` instance. See [Arabic counted nouns](https://marwanmaher0.github.io/django-rtl-admin/counting/). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

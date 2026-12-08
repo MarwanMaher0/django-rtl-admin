@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Arabic counted nouns.** `ArabicNoun`, `count_phrase()`, `register_noun()`,
+  and the `arabic_count` filter render count phrases with the correct gender
+  and noun form in Arabic-Indic digits, Western digits, or words (Python).
+  `ArabicCountMessagesMixin` updates the stock Arabic bulk-delete success
+  message and supplies `message_count()` for custom bulk actions. System check
+  `rtl_admin.E015` validates model `arabic_noun` declarations. No new dependency.
 - **Arabic personal names.** New pure-Python `django_rtl_admin.names` module
   with no new dependency and no raw SQL. `split_arabic_name(text, *, style=)`
   returns the frozen `ArabicName` dataclass (`given`, `father`,

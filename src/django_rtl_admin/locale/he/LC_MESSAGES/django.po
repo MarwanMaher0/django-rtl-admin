@@ -679,3 +679,13 @@ msgstr "שם משפחה"
 #, python-format
 msgid "%(field)s (short)"
 msgstr "%(field)s (קצר)"
+
+#: counting.py
+#, python-format
+msgid "%(count)s deleted successfully."
+msgstr "המחיקה הצליחה: %(count)s."
+
+#: counting.py
+#, python-format
+msgid "%(count)s updated successfully."
+msgstr "העדכון הצליח: %(count)s."

@@ -47,6 +47,7 @@ nav:
       - Arabic-aware uniqueness: uniqueness.md
       - Arabic name romanization: romanize.md
       - Arabic personal names: names.md
+      - Arabic counted nouns: counting.md
       - Finding possible duplicate names: duplicates.md
       - Arabic slugs: slugs.md
       - Arabic CSV import: imports.md
@@ -98,6 +99,7 @@ plugins:
             Arabic-aware uniqueness: التفرّد مع مراعاة الإملاء العربي
             Arabic name romanization: رومنة الأسماء العربية
             Arabic personal names: الأسماء الشخصية العربية
+            Arabic counted nouns: العدد والمعدود في العربية
             Finding possible duplicate names: البحث عن السجلات المحتمل تكرارها
             Arabic slugs: معرّفات الروابط العربية
             Arabic CSV import: استيراد ملفات CSV العربية

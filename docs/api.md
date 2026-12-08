@@ -1482,6 +1482,27 @@ class InvoiceAdmin(admin.ModelAdmin):
         - check_vat_consistency
         - zatca_payload_display
 
+## Arabic counted nouns { #arabic-counted-nouns }
+
+`count_phrase(n, noun, *, digits="arabic-indic")` selects the noun form for
+an Arabic count. `noun` accepts an `ArabicNoun` or a key set by
+`register_noun(key, noun)`, including `user`, `item`, `record`, `file`, and
+`order`. Pass `digits="western"` for Western numerals or `digits="words"`
+for Arabic words. `ArabicCountMessagesMixin` rewrites Django's stock delete
+success wording in Arabic when an Arabic noun is available, including in custom
+actions that use the same wording. For other wording, use
+`message_count(request, n, message=None)`. See [Arabic counted nouns](counting.md)
+for the number rules, template filter, and model examples.
+
+::: django_rtl_admin.counting
+    options:
+      show_root_heading: false
+      members:
+        - ArabicNoun
+        - count_phrase
+        - register_noun
+        - ArabicCountMessagesMixin
+
 ## Arabic ordinals { #arabic-ordinals }
 
 Python and Django have no Arabic ordinal words, so invoice, ranking, step, and
