@@ -18,6 +18,7 @@ from .counting import ArabicNoun
 from .duplicates import check_duplicate_admin
 from .imports import _check_csv_import_admin
 from .names import check_arabic_name_admin
+from .readtime import check_reading_time_admin
 from .romanize import check_romanized_admin
 from .search import check_arabic_search_admin
 from .sms import check_sms_admin
@@ -518,3 +519,22 @@ def check_arabic_nouns(
                 )
             )
     return issues
+
+
+@register()
+def check_reading_time_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Check the text fields configured for reading time (``rtl_admin.E016``)."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    return [
+        issue
+        for site in list(all_sites)
+        for model, model_admin in site._registry.items()
+        if app_configs is None or model._meta.app_config in app_configs
+        for issue in check_reading_time_admin(model_admin)
+    ]

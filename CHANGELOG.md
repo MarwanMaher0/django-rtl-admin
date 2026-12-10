@@ -8,6 +8,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Reading time.** `django_rtl_admin.readtime` counts Unicode words in plain
+  text or HTML, including mixed Arabic and Latin scripts, and estimates reading
+  time at `RTL_ADMIN_READING_WPM` (200 by default). `reading_time()` returns a
+  frozen `ReadingTime` (`words`, `minutes`, `seconds`); `format_reading_time()`
+  and the `reading_time` filter from `rtl_readtime` provide localized labels.
+  `ReadingTimeAdminMixin` adds a reading-time column and read-only change-form
+  row based on `reading_time_fields`; system check `rtl_admin.E016` validates
+  the field names. Documented in `docs/reading-time.md` and
+  `docs/reading-time.ar.md`.
 - **Arabic counted nouns.** `ArabicNoun`, `count_phrase()`, `register_noun()`,
   and the `arabic_count` filter render count phrases with the correct gender
   and noun form in Arabic-Indic digits, Western digits, or words (Python).

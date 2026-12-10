@@ -704,3 +704,25 @@ msgstr "%(count)s کامیابی سے حذف کر دیے گئے۔"
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "%(count)s کامیابی سے اپ ڈیٹ کر دیے گئے۔"
+
+#: readtime.py
+msgid "less than a minute"
+msgstr "ایک منٹ سے کم"
+
+#: readtime.py
+msgid "Reading time"
+msgstr "پڑھنے کا وقت"
+
+#: readtime.py
+#, python-format
+msgid "%(words)s word"
+msgid_plural "%(words)s words"
+msgstr[0] "%(words)s لفظ"
+msgstr[1] "%(words)s الفاظ"
+
+#: readtime.py
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d منٹ"
+msgstr[1] "%(num)d منٹ"

@@ -183,6 +183,9 @@ EXPECTED_MSGIDS = {
     "%(field)s (short)",
     "%(count)s deleted successfully.",
     "%(count)s updated successfully.",
+    "less than a minute",
+    "Reading time",
+    "%(words)s word",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings
@@ -198,13 +201,21 @@ DURATION_PLURALS = {
         (f"in %(num)s {unit}", f"in %(num)s {unit}s"),
     )
 }
-LOCALE_ONLY_MSGIDS = {"ar": set(DURATION_PLURALS) - EXPECTED_MSGIDS}
+# Django supplies minute labels in most locales. Urdu and older Django's
+# Uyghur catalog lack them, so ship translations for those two.
+LOCALE_ONLY_MSGIDS = {
+    "ar": set(DURATION_PLURALS) - EXPECTED_MSGIDS,
+    "ug": {"%(num)d minute"},
+    "ur": {"%(num)d minute"},
+}
 
-PLURAL_MSGIDS = DURATION_PLURALS
+READING_TIME_PLURALS = {"%(words)s word": "%(words)s words", "%(num)d minute": "%(num)d minutes"}
+PLURAL_MSGIDS = {**DURATION_PLURALS, **READING_TIME_PLURALS}
 EXTRACTED_MSGIDS = (
     EXPECTED_MSGIDS
-    | LOCALE_ONLY_MSGIDS["ar"]
-    | {msgid.split("\x04")[0] + "\x04" + plural for msgid, plural in PLURAL_MSGIDS.items()}
+    | set().union(*LOCALE_ONLY_MSGIDS.values())
+    | {msgid.partition("\x04")[0] + "\x04" + plural for msgid, plural in DURATION_PLURALS.items()}
+    | set(READING_TIME_PLURALS.values())
 )
 
 
@@ -436,7 +447,7 @@ def test_every_message_is_translated_without_fuzzy_flags(code):
 
 
 def _placeholders(text: str) -> tuple[list[str], int]:
-    return sorted(re.findall(r"%\((\w+)\)s", text)), text.count("{}")
+    return sorted(re.findall(r"%\((\w+)\)[sd]", text)), text.count("{}")
 
 
 @pytest.mark.parametrize("code", SHIPPED_LOCALES)

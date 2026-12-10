@@ -1974,6 +1974,33 @@ assert sms_info("it’s").ucs2_characters == ("’",)
         - SmsAdminMixin
         - check_sms_admin
 
+## Reading time { #reading-time }
+
+Import these names from `django_rtl_admin.readtime`:
+
+| API | Result |
+| --- | --- |
+| `count_words(text, *, strip_html=True)` | A Unicode word count for plain text or HTML. |
+| `reading_time(text, *, wpm=None, strip_html=True)` | A frozen `ReadingTime(words, minutes, seconds)`. |
+| `format_reading_time(minutes, *, language=None)` | A localized label for whole minutes, using Django's active language by default. |
+| `ReadingTimeAdminMixin` | An opt-in changelist column and read-only change-form row, based on `reading_time_fields`. |
+
+`reading_time()` rounds down to whole seconds, with a minimum of one second for
+at least one word, then splits the total into minutes and remaining seconds.
+Pass a positive integer `wpm` to override `RTL_ADMIN_READING_WPM` for one call;
+the default is `DEFAULT_READING_WPM` (200). See [Reading time](reading-time.md)
+for counting rules, the `rtl_readtime` template library, and admin setup.
+
+::: django_rtl_admin.readtime
+    options:
+      heading_level: 3
+      members:
+        - count_words
+        - reading_time
+        - ReadingTime
+        - format_reading_time
+        - ReadingTimeAdminMixin
+
 ## Vehicle plates { #vehicle-plates }
 
 `django_rtl_admin.plates` normalizes, stores, searches and displays Saudi

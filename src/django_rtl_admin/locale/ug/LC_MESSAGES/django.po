@@ -696,3 +696,25 @@ msgstr "%(count)s مۇۋەپپەقىيەتلىك ئۆچۈرۈلدى."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "%(count)s مۇۋەپپەقىيەتلىك يېڭىلاندى."
+
+#: readtime.py
+msgid "less than a minute"
+msgstr "بىر مىنۇتقا يەتمەيدۇ"
+
+#: readtime.py
+msgid "Reading time"
+msgstr "ئوقۇش ۋاقتى"
+
+#: readtime.py
+#, python-format
+msgid "%(words)s word"
+msgid_plural "%(words)s words"
+msgstr[0] "%(words)s سۆز"
+msgstr[1] "%(words)s سۆز"
+
+#: readtime.py
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d مىنۇت"
+msgstr[1] "%(num)d مىنۇت"

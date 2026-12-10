@@ -938,3 +938,22 @@ msgstr "اكتمل الحذف: %(count)s."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "اكتمل التحديث: %(count)s."
+
+#: readtime.py
+msgid "less than a minute"
+msgstr "أقل من دقيقة"
+
+#: readtime.py
+msgid "Reading time"
+msgstr "مدة القراءة"
+
+#: readtime.py
+#, python-format
+msgid "%(words)s word"
+msgid_plural "%(words)s words"
+msgstr[0] "%(words)s كلمة"
+msgstr[1] "كلمة واحدة (%(words)s)"
+msgstr[2] "كلمتان (%(words)s)"
+msgstr[3] "%(words)s كلمات"
+msgstr[4] "%(words)s كلمةً"
+msgstr[5] "%(words)s كلمة"

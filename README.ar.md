@@ -722,6 +722,17 @@ assert sms_info("م" * 71).segments == 2
 
 راجع [عدّ مقاطع الرسائل القصيرة](https://marwanmaher0.github.io/django-rtl-admin/ar/sms/).
 
+## تقدير مدة قراءة مقال
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `count_words()` و`reading_time()` | عدّ الكلمات في نص عادي أو HTML، بما في ذلك النص الذي يجمع العربية والإنجليزية. غيّر السرعة الافتراضية (٢٠٠ كلمة في الدقيقة) بضبط `RTL_ADMIN_READING_WPM` على عدد صحيح موجب. |
+| `format_reading_time()` ومرشّح `reading_time` | اعرض المدة بلغة الواجهة، مثل «أقل من دقيقة». استخدم `{% load rtl_readtime %}` في القالب. |
+| `ReadingTimeAdminMixin` | اضبط `reading_time_fields` لإضافة عمود **مدة القراءة** وصف للقراءة فقط في نموذج التعديل، يعرضان مجموع الكلمات ومدة قراءتها. ويفحص `rtl_admin.E016` أسماء الحقول. |
+
+استورد دوال Python والمزيج من `django_rtl_admin.readtime`. راجع
+[دليل مدة القراءة](https://marwanmaher0.github.io/django-rtl-admin/ar/reading-time/) للأمثلة.
+
 ## تحليل الاسم العربي الكامل إلى أجزاءه
 
 حلّل الاسم العربي الكامل إلى أجزاءه، وأعد عرضه بأي أسلوب، وحوّله إلى الحروف

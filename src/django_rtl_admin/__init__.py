@@ -58,6 +58,12 @@ Public API::
         ArabicNoun,
         count_phrase,
         register_noun,
+        DEFAULT_READING_WPM,
+        ReadingTime,
+        ReadingTimeAdminMixin,
+        count_words,
+        format_reading_time,
+        reading_time,
         from_hijri,
         to_hijri,
         HijriDate,
@@ -238,6 +244,14 @@ from .plates import (
     format_plate,
     normalize_plate,
 )
+from .readtime import (
+    DEFAULT_READING_WPM,
+    ReadingTime,
+    ReadingTimeAdminMixin,
+    count_words,
+    format_reading_time,
+    reading_time,
+)
 from .romanize import romanize_arabic
 from .search import ArabicSearchMixin, arabic_search_expression, normalize_arabic
 from .slugs import ArabicSlugField
@@ -350,6 +364,7 @@ def __dir__() -> list[str]:
 
 __all__ = [
     "DEFAULTS",
+    "DEFAULT_READING_WPM",
     "FSI",
     "LRI",
     "PDI",
@@ -392,6 +407,8 @@ __all__ = [
     "PlateField",
     "PlateFormField",
     "PostalCodeValidator",
+    "ReadingTime",
+    "ReadingTimeAdminMixin",
     "RomanizedNameMixin",
     "SaudiShortAddress",
     "SaudiShortAddressFormField",
@@ -422,6 +439,7 @@ __all__ = [
     "business_days_between",
     "check_vat_consistency",
     "count_phrase",
+    "count_words",
     "current_direction",
     "decode_zatca_qr",
     "detect_wrong_layout",
@@ -441,6 +459,7 @@ __all__ = [
     "format_percent",
     "format_phone_display",
     "format_plate",
+    "format_reading_time",
     "format_time",
     "format_timedelta",
     "from_hijri",
@@ -481,6 +500,7 @@ __all__ = [
     "parse_tax_id",
     "previous_business_day",
     "read_arabic_csv",
+    "reading_time",
     "register_noun",
     "romanize_arabic",
     "rtl_settings",

@@ -689,3 +689,18 @@ msgstr "המחיקה הצליחה: %(count)s."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "העדכון הצליח: %(count)s."
+
+#: readtime.py
+msgid "less than a minute"
+msgstr "פחות מדקה"
+
+#: readtime.py
+msgid "Reading time"
+msgstr "זמן קריאה"
+
+#: readtime.py
+#, python-format
+msgid "%(words)s word"
+msgid_plural "%(words)s words"
+msgstr[0] "%(words)s מילה"
+msgstr[1] "%(words)s מילים"

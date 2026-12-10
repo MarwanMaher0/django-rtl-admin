@@ -943,6 +943,17 @@ assert sms_info("م" * 71).segments == 2
 
 See [SMS segment counting](https://marwanmaher0.github.io/django-rtl-admin/sms/).
 
+### Estimate reading time for an article
+
+| Tool | Use |
+| --- | --- |
+| `count_words()` and `reading_time()` | Count words in plain text or HTML, including mixed Arabic and English. Set `RTL_ADMIN_READING_WPM` to a positive integer to change the default of 200 words per minute. |
+| `format_reading_time()` and the `reading_time` filter | Display a localized label such as `less than a minute` or `أقل من دقيقة`. In templates, use `{% load rtl_readtime %}`. |
+| `ReadingTimeAdminMixin` | Set `reading_time_fields` to add a **Reading time** column and a read-only change-form row with the combined word count and reading time. |
+
+Import the Python helpers and mixin from `django_rtl_admin.readtime`. See
+[Reading time](https://marwanmaher0.github.io/django-rtl-admin/reading-time/) for examples.
+
 ### Parse a full Arabic name into its parts
 
 Split a full Arabic name into its parts, render it back in any style, and
@@ -1443,6 +1454,7 @@ See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin
 | `rtl_admin.E013` | An `arabic_ordering_fields` or `ArabicLetterListFilter.field_name` entry names a missing field or ends at a non-text field. See [Arabic collation](https://marwanmaher0.github.io/django-rtl-admin/collation/). |
 | `rtl_admin.E014` | An `arabic_name_fields` entry names a missing or non-text field, or `arabic_name_fields` is not a sequence. See [Arabic personal names](https://marwanmaher0.github.io/django-rtl-admin/names/). |
 | `rtl_admin.E015` | A model's `arabic_noun` is not an `ArabicNoun` instance. See [Arabic counted nouns](https://marwanmaher0.github.io/django-rtl-admin/counting/). |
+| `rtl_admin.E016` | A `reading_time_fields` entry does not name a concrete `CharField` or `TextField`. See [Reading time](https://marwanmaher0.github.io/django-rtl-admin/reading-time/#system-check). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

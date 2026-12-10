@@ -709,3 +709,18 @@ msgstr "%(count)s با موفقیت حذف شد."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "%(count)s با موفقیت به‌روزرسانی شد."
+
+#: readtime.py
+msgid "less than a minute"
+msgstr "کمتر از یک دقیقه"
+
+#: readtime.py
+msgid "Reading time"
+msgstr "زمان مطالعه"
+
+#: readtime.py
+#, python-format
+msgid "%(words)s word"
+msgid_plural "%(words)s words"
+msgstr[0] "%(words)s واژه"
+msgstr[1] "%(words)s واژه"

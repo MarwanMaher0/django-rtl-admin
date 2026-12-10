@@ -1952,6 +1952,34 @@ assert sms_info("it’s").ucs2_characters == ("’",)
         - SmsAdminMixin
         - check_sms_admin
 
+## مدة القراءة { #reading-time }
+
+استورد الأسماء الآتية من `django_rtl_admin.readtime`:
+
+| الأداة | النتيجة |
+| --- | --- |
+| `count_words(text, *, strip_html=True)` | عدد كلمات Unicode في نص عادي أو HTML. |
+| `reading_time(text, *, wpm=None, strip_html=True)` | كائن غير قابل للتعديل من `ReadingTime(words, minutes, seconds)`. |
+| `format_reading_time(minutes, *, language=None)` | عبارة تعرض الدقائق الكاملة، وتستخدم لغة Django النشطة افتراضيًا. |
+| `ReadingTimeAdminMixin` | عمود اختياري في قائمة السجلات وصف للقراءة فقط في نموذج التعديل، استنادًا إلى `reading_time_fields`. |
+
+تقرّب `reading_time()` المدة إلى الأسفل لأقرب ثانية كاملة، بحد أدنى ثانية واحدة
+إذا وجدت كلمة واحدة على الأقل، ثم تقسّم المجموع إلى دقائق وثوانٍ متبقية. مرّر
+عددًا صحيحًا موجبًا إلى `wpm` لتجاوز إعداد `RTL_ADMIN_READING_WPM` في استدعاء
+واحد؛ والقيمة الافتراضية هي `DEFAULT_READING_WPM` ‏(200). راجع
+[مدة القراءة](reading-time.md) لقواعد العدّ ومكتبة القوالب `rtl_readtime` وإعداد
+لوحة الإدارة.
+
+::: django_rtl_admin.readtime
+    options:
+      heading_level: 3
+      members:
+        - count_words
+        - reading_time
+        - ReadingTime
+        - format_reading_time
+        - ReadingTimeAdminMixin
+
 ## لوحات المركبات { #vehicle-plates }
 
 تتولى الوحدة `django_rtl_admin.plates` تطبيع لوحات تسجيل المركبات في المملكة

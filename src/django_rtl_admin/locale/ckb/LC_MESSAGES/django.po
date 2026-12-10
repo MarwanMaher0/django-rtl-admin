@@ -696,3 +696,18 @@ msgstr "%(count)s بە سەرکەوتوویی سڕایەوە."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "%(count)s بە سەرکەوتوویی نوێ کرایەوە."
+
+#: readtime.py
+msgid "less than a minute"
+msgstr "کەمتر لە خولەکێک"
+
+#: readtime.py
+msgid "Reading time"
+msgstr "کاتی خوێندنەوە"
+
+#: readtime.py
+#, python-format
+msgid "%(words)s word"
+msgid_plural "%(words)s words"
+msgstr[0] "%(words)s وشە"
+msgstr[1] "%(words)s وشە"
