@@ -718,3 +718,7 @@ msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d مىنۇت"
 msgstr[1] "%(num)d مىنۇت"
+
+#: _filename_admin.py
+msgid "This filename contains hidden control characters. Rename the file and try again."
+msgstr "بۇ ھۆججەتنىڭ نامىدا يوشۇرۇن كونترول ھەرپلىرى بار. ھۆججەت نامىنى ئۆزگەرتىپ قايتا سىناڭ."

@@ -1974,6 +1974,42 @@ assert sms_info("it’s").ucs2_characters == ("’",)
         - SmsAdminMixin
         - check_sms_admin
 
+## Arabic filenames { #filenames }
+
+Import these names from `django_rtl_admin.filenames` or the package root.
+Inspection reports what was submitted; storage and display deliberately use
+different rules.
+
+| API | Result |
+| --- | --- |
+| `inspect_filename(name)` | A frozen `FileNameInfo(base, ext, has_bidi_override, has_control_chars, reserved_on_windows, byte_length, spoof_risk)` describing the original input. The logical final suffix includes its dot. |
+| `safe_filename(name, *, max_length=100, max_bytes=255, replacement="_", keep_arabic=True)` | One NFC storage component. Limits count code points and UTF-8 bytes respectively, including the extension. Raises `ValueError` if the extension leaves no room for a stem. |
+| `display_filename(name)` | The cleaned leaf stem in FSI/PDI followed by the extension outside the isolate. Returns plain text, not a storage key or HTML. |
+| `SafeFileNameValidator()` | Validates a filename or an object with a `.name`. Raises `ValidationError` with code `unsafe_filename` when `spoof_risk` is true. Does not rename the file. |
+| `SafeFileNameAdminMixin` | Validates admin uploads to fields in `safe_filename_fields` and shows their isolated leaf names in `list_display`. `rtl_admin.E017` reports invalid field declarations. |
+| `SafeUploadTo(prefix="", date_path=False)` | A migration-serializable `upload_to` callable for `FileField` or `ImageField`. Adds an optional relative prefix and local `YYYY/MM/DD/`, then fits the sanitized filename into the field's remaining length. |
+
+```python
+from django_rtl_admin.filenames import inspect_filename, safe_filename
+
+assert inspect_filename("أرشيف.tar.gz").ext == ".gz"
+assert safe_filename("receipts/فاتورة?.pdf") == "فاتورة_.pdf"
+```
+
+See [Arabic filenames](filenames.md) for the storage rules and admin setup.
+
+::: django_rtl_admin.filenames
+    options:
+      heading_level: 3
+      members:
+        - FileNameInfo
+        - inspect_filename
+        - safe_filename
+        - display_filename
+        - SafeUploadTo
+        - SafeFileNameValidator
+        - SafeFileNameAdminMixin
+
 ## Reading time { #reading-time }
 
 Import these names from `django_rtl_admin.readtime`:

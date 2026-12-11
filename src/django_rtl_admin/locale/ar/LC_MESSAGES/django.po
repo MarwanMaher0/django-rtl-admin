@@ -957,3 +957,7 @@ msgstr[2] "كلمتان (%(words)s)"
 msgstr[3] "%(words)s كلمات"
 msgstr[4] "%(words)s كلمةً"
 msgstr[5] "%(words)s كلمة"
+
+#: _filename_admin.py
+msgid "This filename contains hidden control characters. Rename the file and try again."
+msgstr "يحتوي اسم الملف على محارف تحكّم مخفية. أعد تسمية الملف وحاول مرة أخرى."

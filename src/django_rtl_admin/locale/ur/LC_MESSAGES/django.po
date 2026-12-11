@@ -726,3 +726,7 @@ msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d منٹ"
 msgstr[1] "%(num)d منٹ"
+
+#: _filename_admin.py
+msgid "This filename contains hidden control characters. Rename the file and try again."
+msgstr "اس فائل کے نام میں پوشیدہ کنٹرول حروف ہیں۔ فائل کا نام تبدیل کریں اور دوبارہ کوشش کریں۔"

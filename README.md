@@ -313,6 +313,18 @@ header="verbose", bom=True, delimiter=",")` for custom columns, filenames
 different delimiter. The view permission is required. See
 [CSV export](https://marwanmaher0.github.io/django-rtl-admin/admin-mixin/#csv-export).
 
+### Handle Arabic filenames on upload
+
+| Tool | Use it to |
+| --- | --- |
+| `inspect_filename()` / `SafeFileNameValidator` | Inspect the original name for hidden controls, or reject it on a model or form file field. Ordinary mixed Arabic and Latin text is not a warning. |
+| `safe_filename()` / `SafeUploadTo` | Produce a portable storage name without losing the final extension; use `SafeUploadTo("receipts", date_path=True)` as a Django field's `upload_to` for dated directories. |
+| `display_filename()` | Show the filename with the stem isolated and the true extension outside the isolate. In templates, `{% load rtl_admin %}` provides both `display_filename` and `safe_filename`. |
+| `SafeFileNameAdminMixin` | Set `safe_filename_fields = ("document",)` to validate uploads and isolate the filename when `document` appears in `list_display`. `rtl_admin.E017` checks the field names. |
+
+Import the Python API from `django_rtl_admin.filenames`. See
+[Arabic filenames](https://marwanmaher0.github.io/django-rtl-admin/filenames/) for examples.
+
 ### Import Arabic CSV files
 
 | Tool | Use it to |
@@ -1455,6 +1467,7 @@ See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin
 | `rtl_admin.E014` | An `arabic_name_fields` entry names a missing or non-text field, or `arabic_name_fields` is not a sequence. See [Arabic personal names](https://marwanmaher0.github.io/django-rtl-admin/names/). |
 | `rtl_admin.E015` | A model's `arabic_noun` is not an `ArabicNoun` instance. See [Arabic counted nouns](https://marwanmaher0.github.io/django-rtl-admin/counting/). |
 | `rtl_admin.E016` | A `reading_time_fields` entry does not name a concrete `CharField` or `TextField`. See [Reading time](https://marwanmaher0.github.io/django-rtl-admin/reading-time/#system-check). |
+| `rtl_admin.E017` | `safe_filename_fields` must be a sequence of concrete `FileField` or `ImageField` names. See [Arabic filenames](https://marwanmaher0.github.io/django-rtl-admin/filenames/#system-check). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

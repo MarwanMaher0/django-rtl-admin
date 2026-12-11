@@ -8,6 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Arabic filenames.** `inspect_filename()` reports hidden controls in the
+  original name; `safe_filename()` generates an NFC storage name within
+  character and UTF-8 byte limits while preserving the last extension.
+  `display_filename()` isolates the stem and keeps the true extension outside;
+  `rtl_admin` exposes both `safe_filename` and `display_filename` as filters.
+  `SafeUploadTo` is a migration-serializable `upload_to` callable, while
+  `SafeFileNameValidator` and `SafeFileNameAdminMixin` reject misleading names
+  on configured upload fields. The mixin also renders isolated leaf names for
+  those fields in the changelist. System check `rtl_admin.E017` validates
+  `safe_filename_fields`. See `docs/filenames.md` and `docs/filenames.ar.md`.
 - **Reading time.** `django_rtl_admin.readtime` counts Unicode words in plain
   text or HTML, including mixed Arabic and Latin scripts, and estimates reading
   time at `RTL_ADMIN_READING_WPM` (200 by default). `reading_time()` returns a

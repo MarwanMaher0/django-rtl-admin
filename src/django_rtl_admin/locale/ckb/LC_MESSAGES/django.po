@@ -711,3 +711,7 @@ msgid "%(words)s word"
 msgid_plural "%(words)s words"
 msgstr[0] "%(words)s وشە"
 msgstr[1] "%(words)s وشە"
+
+#: _filename_admin.py
+msgid "This filename contains hidden control characters. Rename the file and try again."
+msgstr "ناوی ئەم فایلە هێمای کۆنترۆڵی شاراوەی تێدایە. ناوی فایلەکە بگۆڕە و دووبارە هەوڵ بدەوە."

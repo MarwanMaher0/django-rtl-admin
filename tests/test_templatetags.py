@@ -26,6 +26,8 @@ EXPECTED_FILTERS = {
     "bidi_dir",
     "bidi_truncatechars",
     "bidi_truncatewords",
+    "safe_filename",
+    "display_filename",
     "l10n_number",
     "l10n_currency",
     "l10n_percent",
@@ -136,6 +138,50 @@ def test_bidi_strip_filter():
 @pytest.mark.parametrize(("value", "expected"), [("abc", "ltr"), (ARABIC, "rtl"), ("", "ltr")])
 def test_bidi_dir_filter(value, expected):
     assert render("{{ v|bidi_dir }}", v=value) == expected
+
+
+# -- filename filters ------------------------------------------------------
+
+
+@pytest.mark.parametrize("as_text", [str, mark_safe])
+def test_filename_filters_treat_filenames_as_text(as_text):
+    name = as_text(r"a\b/" + "<مسودة>&x\u202e.pdf")
+    assert render("{{ v|display_filename }}", v=name) == FSI + "&lt;مسودة&gt;&amp;x" + PDI + ".pdf"
+    assert render("{{ v|safe_filename }}", v=name) == "_مسودة_&amp;x.pdf"
+    raw = render("{% autoescape off %}{{ v|display_filename }}{% endautoescape %}", v=name)
+    assert raw == FSI + "<مسودة>&x" + PDI + ".pdf"
+
+
+@pytest.mark.parametrize("value", [None, ""])
+def test_filename_filters_render_missing_values_as_empty(value):
+    assert render("{{ v|safe_filename }}{{ v|display_filename }}", v=value) == ""
+
+
+def test_safe_filename_filter_uses_default_limits_when_omitted():
+    assert render("{{ v|safe_filename }}", v="م" * 150 + ".pdf") == "م" * 96 + ".pdf"
+    assert render("{{ v|safe_filename }}", v="📸" * 110 + ".png") == "📸" * 62 + ".png"
+
+
+def test_safe_filename_filter_accepts_a_character_limit_and_keeps_the_default_byte_limit():
+    assert render("{{ v|safe_filename:6 }}", v="فاتورة.pdf") == "فا.pdf"
+    assert render('{{ v|safe_filename:"300" }}', v="م" * 150 + ".pdf") == "م" * 125 + ".pdf"
+
+
+@pytest.mark.parametrize(("limits", "expected"), [("6,40", "فا.pdf"), ("20, 10", "فات.pdf")])
+def test_safe_filename_filter_applies_both_limits(limits, expected):
+    assert render("{{ v|safe_filename:limits }}", v="فاتورة.pdf", limits=limits) == expected
+
+
+@pytest.mark.parametrize(
+    "limits", [None, True, 1.5, "", "bad", "-1", "0", "8,0", "8,", ",8", "8,8,8"]
+)
+def test_safe_filename_filter_renders_invalid_limits_as_empty(limits):
+    assert render("{{ v|safe_filename:limits }}", v="a", limits=limits) == ""
+
+
+def test_safe_filename_filter_renders_empty_if_a_suffix_cannot_fit():
+    assert render('{{ v|safe_filename:"10,4" }}', v="x.pdf") == ""
+    assert render("{{ v|safe_filename }}", v="x." + "p" * 100) == ""
 
 
 # -- l10n filters ----------------------------------------------------------

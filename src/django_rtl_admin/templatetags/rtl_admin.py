@@ -22,7 +22,7 @@ from django.utils.safestring import SafeData, mark_safe
 from django.utils.translation import get_language, get_language_info
 from django.utils.translation import gettext as _
 
-from .. import address, formatting, ibans, ordinals, phones, plates, taxids, words, zatca
+from .. import address, filenames, formatting, ibans, ordinals, phones, plates, taxids, words, zatca
 from .. import bidi as bidi_module
 from .. import calendar as calendar_module
 from .. import romanize as romanize_module
@@ -76,6 +76,36 @@ def bidi_runs(value: Any, base: str | None = None, autoescape: bool = True) -> S
 def bidi_strip(value: Any) -> str:
     """Remove every Unicode bidirectional control character from the value."""
     return bidi_module.strip_isolates("" if value is None else str(value))
+
+
+_DEFAULT_FILENAME_LIMITS = object()
+
+
+@register.filter(name="safe_filename")
+def safe_filename(value: Any, limits: object = _DEFAULT_FILENAME_LIMITS) -> str:
+    """Clean a filename, optionally limiting code points or ``"code points,bytes"``."""
+    if value is None or value == "":
+        return ""
+    try:
+        if limits is _DEFAULT_FILENAME_LIMITS:
+            return filenames.safe_filename(str(value))
+        if not isinstance(limits, (int, str)):
+            return ""
+        parts = [part.strip() for part in str(limits).split(",", 1)]
+        if not all(part.isdecimal() for part in parts):
+            return ""
+        max_length = int(parts[0])
+        if len(parts) == 1:
+            return filenames.safe_filename(str(value), max_length=max_length)
+        return filenames.safe_filename(str(value), max_length=max_length, max_bytes=int(parts[1]))
+    except ValueError:
+        return ""
+
+
+@register.filter(name="display_filename")
+def display_filename(value: Any) -> str:
+    """Show an isolated filename stem and its real suffix as autoescaped text."""
+    return "" if value is None else filenames.display_filename(str(value))
 
 
 @register.filter(name="bidi_dir")

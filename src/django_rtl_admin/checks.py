@@ -10,6 +10,7 @@ from django.conf import settings
 from django.core.checks import Error, Warning, register
 from django.utils.functional import Promise
 
+from ._filename_admin import check_safe_filename_admin
 from .bilingual import check_bilingual_models
 from .calendar import is_valid_first_day_of_week, is_valid_weekend_days
 from .collation import check_arabic_collation_admin
@@ -537,4 +538,23 @@ def check_reading_time_fields(
         for model, model_admin in site._registry.items()
         if app_configs is None or model._meta.app_config in app_configs
         for issue in check_reading_time_admin(model_admin)
+    ]
+
+
+@register()
+def check_safe_filename_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Check the fields configured for filename validation (``rtl_admin.E017``)."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    return [
+        issue
+        for site in list(all_sites)
+        for model, model_admin in site._registry.items()
+        if app_configs is None or model._meta.app_config in app_configs
+        for issue in check_safe_filename_admin(model_admin)
     ]

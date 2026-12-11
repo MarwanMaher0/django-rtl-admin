@@ -316,6 +316,18 @@ header="verbose", bom=True, delimiter=",")` لتخصيص الأعمدة أو ا�
 أو الفاصل. صلاحية العرض مطلوبة. انظر
 [تصدير CSV](https://marwanmaher0.github.io/django-rtl-admin/ar/admin-mixin/#csv-export).
 
+## التعامل مع أسماء الملفات العربية عند الرفع
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `inspect_filename()` و`SafeFileNameValidator` | افحص الاسم الأصلي بحثًا عن محارف تحكم خفيّة، أو ارفضه عند التحقق من حقل الملف في نموذج البيانات أو في استمارة الرفع. اجتماع العربية واللاتينية لا يستدعي تحذيرًا. |
+| `safe_filename()` و`SafeUploadTo` | أنشئ اسمًا صالحًا للتخزين مع الحفاظ على الامتداد الأخير. استخدم `SafeUploadTo("receipts", date_path=True)` في `upload_to` لتوزيع الملفات على مجلدات بحسب التاريخ. |
+| `display_filename()` | اعرض الاسم مع عزل الجزء السابق للامتداد وإبقاء الامتداد الحقيقي خارجه. يتيح `{% load rtl_admin %}` مرشّحَي `display_filename` و`safe_filename` في القوالب. |
+| `SafeFileNameAdminMixin` | اضبط `safe_filename_fields = ("document",)` لفحص أسماء الملفات المرفوعة وعزل الاسم عند عرض `document` في `list_display`. يتحقق `rtl_admin.E017` من أسماء الحقول. |
+
+استورد أدوات Python من `django_rtl_admin.filenames`. راجع
+[دليل أسماء الملفات العربية](https://marwanmaher0.github.io/django-rtl-admin/ar/filenames/) للاطّلاع على الأمثلة.
+
 ## استيراد ملفات CSV العربية
 
 | الأداة | الاستخدام |

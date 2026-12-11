@@ -50,6 +50,7 @@ nav:
       - Arabic counted nouns: counting.md
       - Finding possible duplicate names: duplicates.md
       - Arabic slugs: slugs.md
+      - Arabic filenames: filenames.md
       - Arabic CSV import: imports.md
       - System checks: system-checks.md
       - ZATCA QR payloads: zatca.md
@@ -103,6 +104,7 @@ plugins:
             Arabic counted nouns: العدد والمعدود في العربية
             Finding possible duplicate names: البحث عن السجلات المحتمل تكرارها
             Arabic slugs: معرّفات الروابط العربية
+            Arabic filenames: أسماء الملفات العربية
             Arabic CSV import: استيراد ملفات CSV العربية
             System checks: فحوصات النظام
             ZATCA QR payloads: حمولات رمز QR (ZATCA)

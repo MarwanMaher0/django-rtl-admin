@@ -53,6 +53,7 @@ EXPECTED_MSGIDS = {
     "Import CSV",
     "Preview CSV import",
     "CSV file",
+    "This filename contains hidden control characters. Rename the file and try again.",
     "CSV import is not configured correctly.",
     "Enter a valid boolean value.",
     "Unknown header: %(header)s.",

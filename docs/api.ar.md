@@ -1952,6 +1952,42 @@ assert sms_info("it’s").ucs2_characters == ("’",)
         - SmsAdminMixin
         - check_sms_admin
 
+## أسماء الملفات العربية { #filenames }
+
+يمكن استيراد الأدوات التالية من `django_rtl_admin.filenames` أو مباشرةً من
+`django_rtl_admin`. يصف الفحص الاسم كما ورد، أما اختيار اسم للتخزين وعرضه
+للمستخدم فلكلٍّ منهما قواعد مختلفة.
+
+| الأداة | النتيجة |
+| --- | --- |
+| `inspect_filename(name)` | كائن غير قابل للتعديل من `FileNameInfo(base, ext, has_bidi_override, has_control_chars, reserved_on_windows, byte_length, spoof_risk)` يصف النص الأصلي. يشمل الامتداد النقطة ويُحدَّد بحسب ترتيب المحارف في النص. |
+| `safe_filename(name, *, max_length=100, max_bytes=255, replacement="_", keep_arabic=True)` | اسم واحد للتخزين بصيغة NFC. يقيس الحدّ الأول نقاط الترميز، والثاني البايتات بترميز UTF-8، ويشمل كلاهما الامتداد. تُرفع `ValueError` إذا لم يترك الامتداد مساحة للاسم. |
+| `display_filename(name)` | اسم الملف بعد حذف المجلدات ومحارف التحكم، مع عزل الجزء السابق للامتداد بين FSI وPDI وإبقاء الامتداد خارجهما. النتيجة نص عادي لا مفتاح تخزين ولا شيفرة HTML. |
+| `SafeFileNameValidator()` | يفحص اسمًا أو كائنًا له خاصية `.name`. يرفع `ValidationError` بالرمز `unsafe_filename` إذا كانت `spoof_risk` صحيحة، ولا يعيد تسمية الملف. |
+| `SafeFileNameAdminMixin` | يفحص أسماء الملفات المرفوعة إلى الحقول المحدّدة في `safe_filename_fields`، ويعرض أسماءها معزولة ومن دون المجلدات في `list_display`. يكشف `rtl_admin.E017` الأخطاء في تعريف هذه الحقول. |
+| `SafeUploadTo(prefix="", date_path=False)` | كائن يُمرَّر إلى `upload_to` في `FileField` أو `ImageField`، ويستطيع Django حفظ تعريفه في الترحيلات. يضيف المجلد النسبي والتاريخ المحلي `YYYY/MM/DD/` عند طلبهما، ثم يقصّر الاسم المنقّى بحسب المساحة المتبقية في الحقل. |
+
+```python
+from django_rtl_admin.filenames import inspect_filename, safe_filename
+
+assert inspect_filename("أرشيف.tar.gz").ext == ".gz"
+assert safe_filename("receipts/فاتورة?.pdf") == "فاتورة_.pdf"
+```
+
+راجع [أسماء الملفات العربية](filenames.md) لقواعد تسمية الملفات وإعداد لوحة الإدارة.
+
+::: django_rtl_admin.filenames
+    options:
+      heading_level: 3
+      members:
+        - FileNameInfo
+        - inspect_filename
+        - safe_filename
+        - display_filename
+        - SafeUploadTo
+        - SafeFileNameValidator
+        - SafeFileNameAdminMixin
+
 ## مدة القراءة { #reading-time }
 
 استورد الأسماء الآتية من `django_rtl_admin.readtime`:
