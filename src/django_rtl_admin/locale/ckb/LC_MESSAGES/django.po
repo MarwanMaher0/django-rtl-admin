@@ -711,3 +711,19 @@ msgid "%(words)s word"
 msgid_plural "%(words)s words"
 msgstr[0] "%(words)s وشە"
 msgstr[1] "%(words)s وشە"
+
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+#: xlsx.py
+msgid "Export selected rows as XLSX"
+msgstr "هەناردەکردنی ڕیزە هەڵبژێردراوەکان وەک XLSX"
+
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+#: xlsx.py
+#, python-format
+msgid ""
+"XLSX export is limited to %(limit)s rows, but %(count)s were selected. "
+"Select fewer rows and try again."
+msgstr ""
+"ژمارەی ڕیزە هەڵبژێردراوەکان (%(count)s) لە سنووری هەناردەکردنی XLSX (%(limit)s ڕیز) زیاترە. ڕیزی کەمتر هەڵبژێرە و دووبارە هەوڵ بدەرەوە."

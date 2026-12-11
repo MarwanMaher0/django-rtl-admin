@@ -718,3 +718,19 @@ msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d مىنۇت"
 msgstr[1] "%(num)d مىنۇت"
+
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+#: xlsx.py
+msgid "Export selected rows as XLSX"
+msgstr "تاللانغان قۇرلارنى XLSX شەكلىدە چىقىرىش"
+
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+#: xlsx.py
+#, python-format
+msgid ""
+"XLSX export is limited to %(limit)s rows, but %(count)s were selected. "
+"Select fewer rows and try again."
+msgstr ""
+"تاللانغان قۇر سانى (%(count)s) XLSX چىقىرىشنىڭ %(limit)s قۇرلۇق چېكىدىن ئېشىپ كەتتى. ئازراق قۇر تاللاپ قايتا سىناڭ."

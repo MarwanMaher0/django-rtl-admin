@@ -957,3 +957,15 @@ msgstr[2] "كلمتان (%(words)s)"
 msgstr[3] "%(words)s كلمات"
 msgstr[4] "%(words)s كلمةً"
 msgstr[5] "%(words)s كلمة"
+
+#: xlsx.py
+msgid "Export selected rows as XLSX"
+msgstr "تصدير الصفوف المحددة بصيغة XLSX"
+
+#: xlsx.py
+#, python-format
+msgid ""
+"XLSX export is limited to %(limit)s rows, but %(count)s were selected. "
+"Select fewer rows and try again."
+msgstr ""
+"يتجاوز عدد الصفوف المحددة (%(count)s) الحد الأقصى لتصدير XLSX (%(limit)s). حدّد صفوفًا أقل ثم أعد المحاولة."

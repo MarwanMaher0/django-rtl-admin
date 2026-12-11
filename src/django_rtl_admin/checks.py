@@ -24,6 +24,7 @@ from .search import check_arabic_search_admin
 from .sms import check_sms_admin
 from .uniqueness import check_arabic_unique_models
 from .workweek import WEEKEND_SETTINGS_KEY, WEEKENDS, parse_weekend
+from .xlsx import check_xlsx_export_admin
 
 if TYPE_CHECKING:
     from django.apps import AppConfig
@@ -537,4 +538,23 @@ def check_reading_time_fields(
         for model, model_admin in site._registry.items()
         if app_configs is None or model._meta.app_config in app_configs
         for issue in check_reading_time_admin(model_admin)
+    ]
+
+
+@register()
+def check_xlsx_export_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Check the columns and row limit configured for XLSX export (``rtl_admin.E019``)."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    return [
+        issue
+        for site in list(all_sites)
+        for model, model_admin in site._registry.items()
+        if app_configs is None or model._meta.app_config in app_configs
+        for issue in check_xlsx_export_admin(model_admin)
     ]

@@ -904,6 +904,46 @@ ISO 8601 بأرقام ASCII)، ويكتبان التواريخ والتواري�
         - make_csv_export_action
 
 
+## تصدير XLSX { #xlsx-export }
+
+استورد الأسماء الآتية من `django_rtl_admin`:
+
+| الأداة | النتيجة |
+| --- | --- |
+| `export_as_xlsx(modeladmin, request, queryset)` | إجراء إدارة يرسل الصفوف المحددة في مصنّف `.xlsx`، أو يعرض رسالة خطأ ويعيد `None` إذا زاد عدد الصفوف المحددة على `max_rows`. |
+| `make_xlsx_export_action(fields=None, *, filename=None, header="verbose", digits="latn", rtl=None, max_rows=50000)` | الإجراء نفسه بخيارات خاصة به و`__name__` مميز. |
+| `XlsxExportAdminMixin` | يضيف `export_as_xlsx` إلى `ModelAdmin` ويضبطه عبر `xlsx_export_fields` وبقية سمات `xlsx_export_*`. |
+| `build_xlsx(rows, *, headers, sheet_name="Sheet1", rtl=True)` | بايتات مصنّف من ورقة واحدة، للاستخدام خارج لوحة الإدارة. |
+
+يتبع الإجراءان قواعد [`make_csv_export_action()`](#csv-export) في الأعمدة
+والعناوين واسم الملف وصلاحية العرض، ويقرآن القيم الخام عبر `lookup_field` في
+Django. تكون الورقة من اليمين إلى اليسار إذا كانت اللغة النشطة كذلك
+(`rtl=None`)، والصف الأول مثبّت وقابل للتصفية، وتُكتب كل قيمة بحسب نوعها:
+الأعداد التي لا تزيد خاناتها المعنوية على 15 أرقامًا، والأعداد الأطول وNaN وما
+لا نهاية نصوصًا، والتواريخ والأوقات أرقامًا تسلسلية في Excel بالمنطقة الزمنية
+الحالية، والنصوص نصوصًا لا تتحول إلى صيغ أبدًا. وترفع القيمة غير الصالحة في
+`header` أو `digits` أو `max_rows` الاستثناء `ValueError`.
+
+```python
+from django_rtl_admin import build_xlsx, make_xlsx_export_action
+
+ledger = make_xlsx_export_action(fields=("reference", "amount"), max_rows=10_000)
+content = build_xlsx([["INV-7", 1250]], headers=["Reference", "Amount"], rtl=False)
+```
+
+لا يعتمد كاتب الملفات إلا على المكتبة القياسية. راجع [تصدير XLSX](xlsx-export.md)
+لقواعد الخلايا والحدود وإعداد لوحة الإدارة؛ ويفحص `rtl_admin.E019` سمات المزيج.
+
+::: django_rtl_admin.xlsx
+    options:
+      heading_level: 3
+      members:
+        - export_as_xlsx
+        - make_xlsx_export_action
+        - XlsxExportAdminMixin
+        - build_xlsx
+        - check_xlsx_export_admin
+
 ## استيراد CSV { #csv-import }
 
 تعيد `read_arabic_csv(file, *, encoding=None, delimiter=None)` مكرّرًا من نوع

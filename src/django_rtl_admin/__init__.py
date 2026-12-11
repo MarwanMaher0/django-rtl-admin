@@ -114,6 +114,10 @@ Public API::
         ordinal_display,
         export_as_csv,
         make_csv_export_action,
+        XlsxExportAdminMixin,
+        build_xlsx,
+        export_as_xlsx,
+        make_xlsx_export_action,
         CsvImportAdminMixin,
         read_arabic_csv,
         truncate_text,
@@ -144,8 +148,8 @@ Public API::
         sms_info,
     )
 
-The admin mixins, duplicate finder, filters and CSV utilities are imported
-lazily: this package is imported while ``INSTALLED_APPS`` is still being
+The admin mixins, duplicate finder, filters and CSV and XLSX utilities are
+imported lazily: this package is imported while ``INSTALLED_APPS`` is still being
 populated, and reaching into ``django.contrib.admin`` that early would trip
 ``AppRegistryNotReady``.
 """
@@ -312,6 +316,7 @@ if TYPE_CHECKING:
         SmsTextFormField,
         sms_info,
     )
+    from .xlsx import XlsxExportAdminMixin, build_xlsx, export_as_xlsx, make_xlsx_export_action
 
 __version__ = "0.2.0"
 
@@ -326,14 +331,18 @@ _LAZY = {
     "HijriDateListFilter": ".hijri_filters",
     "RomanizedNameMixin": ".romanize",
     "WrongLayoutSearchMixin": ".keyboard",
+    "XlsxExportAdminMixin": ".xlsx",
+    "build_xlsx": ".xlsx",
     "detect_wrong_layout": ".keyboard",
     "swap_layout": ".keyboard",
     "arabic_initial_filter": ".filters",
     "export_as_csv": ".actions",
+    "export_as_xlsx": ".xlsx",
     "find_duplicates": ".duplicates",
     "first_letter": ".collation",
     "hijri_date_filter": ".hijri_filters",
     "make_csv_export_action": ".actions",
+    "make_xlsx_export_action": ".xlsx",
     "name_key": ".duplicates",
     "name_similarity": ".duplicates",
     "read_arabic_csv": ".imports",
@@ -424,6 +433,7 @@ __all__ = [
     "TaxIDInfo",
     "TaxIDValidator",
     "WrongLayoutSearchMixin",
+    "XlsxExportAdminMixin",
     "ZatcaQR",
     "__version__",
     "add_business_days",
@@ -436,6 +446,7 @@ __all__ = [
     "arabic_sort_key",
     "arabic_unique_key",
     "bilingual",
+    "build_xlsx",
     "business_days_between",
     "check_vat_consistency",
     "count_phrase",
@@ -445,6 +456,7 @@ __all__ = [
     "detect_wrong_layout",
     "encode_zatca_qr",
     "export_as_csv",
+    "export_as_xlsx",
     "find_duplicates",
     "first_letter",
     "format_address",
@@ -475,6 +487,7 @@ __all__ = [
     "isolate",
     "isolate_runs",
     "make_csv_export_action",
+    "make_xlsx_export_action",
     "mark_isolated",
     "mark_isolated_runs",
     "name_key",

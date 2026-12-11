@@ -1,20 +1,20 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E016 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder, Arabic uniqueness, Arabic personal name fields, counted nouns and SMS field configuration, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E019 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, XLSX export, vehicle plate, bilingual, duplicate finder, Arabic uniqueness, Arabic personal name fields, counted nouns and SMS field configuration, app order, and language-switcher configuration.
 ---
 
 # System checks
 
-The package can report fifteen error IDs and eight warning IDs. Run the checks
+The package can report sixteen error IDs and eight warning IDs. Run the checks
 with Django's standard command:
 
 ```sh
 python manage.py check
 ```
 
-E001 through E010 and E012 through E016 are Django `Error` objects; W001 through
+E001 through E010, E012 through E016 and E019 are Django `Error` objects; W001 through
 W008 are `Warning` objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
-`RTLAdminConfig.ready()` registers the eighteen check functions in the checks
+`RTLAdminConfig.ready()` registers the nineteen check functions in the checks
 module. E004 and E006 are model field checks instead: Django calls
 `ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
@@ -39,6 +39,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E014` | A registered admin's `arabic_name_fields` is not a sequence of field names, names a missing field, or names a field that is not a `CharField` or `TextField`. | Set `arabic_name_fields` to a sequence of text field names, such as `("full_name",)`. See [Arabic personal names](names.md#system-check). |
 | `rtl_admin.E015` | A model declares `arabic_noun`, but its value is not an `ArabicNoun` instance. | Set `arabic_noun` to an `ArabicNoun` on the model class or remove the attribute. See [Arabic counted nouns](counting.md#admin-action-messages). |
 | `rtl_admin.E016` | `reading_time_fields` is not a sequence of names, or an entry does not name a concrete `CharField` or `TextField` on the model. | Use direct names of concrete text fields, such as `("body",)`. See [Reading time](reading-time.md#admin). |
+| `rtl_admin.E019` | An `xlsx_export_fields` entry names no field or attribute of the model or the admin, or `xlsx_export_max_rows` is outside 1 to 1,048,575. | List columns as in `list_display` and set a row limit a sheet can hold. See [XLSX export](xlsx-export.md#system-check). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -322,6 +323,32 @@ Use a tuple or list of concrete `CharField` or `TextField` names on the model.
 Replace or remove a name that does not exist, refers to a reverse relation or
 property, or names another field type. See [Reading time](reading-time.md)
 for the admin setup.
+
+## `rtl_admin.E019`: invalid XLSX export options { #xlsx-export-check }
+
+The check inspects every `ModelAdmin` registered on an admin site. It reads
+the `xlsx_export_*` attributes whether the admin uses `XlsxExportAdminMixin`
+or lists `export_as_xlsx` itself, and reports one error for each problem:
+
+- `xlsx_export_fields` is not `None` or a sequence, or an entry is not a
+  display callable or the name of a model field, a related `field__subfield`
+  path, a model attribute or an admin attribute.
+- `xlsx_export_max_rows` is not an integer from 1 to 1,048,575. A sheet holds
+  1,048,576 rows and the header takes the first.
+- `xlsx_export_header` is not `"verbose"` or `"name"`, or
+  `xlsx_export_digits` is not `"latn"` or `"native"`.
+
+```python
+class BookAdmin(XlsxExportAdminMixin, admin.ModelAdmin):
+    xlsx_export_fields = ("title", "isbm")  # no field or attribute named "isbm"
+    xlsx_export_max_rows = 2_000_000  # more rows than a sheet holds
+```
+
+A related path is followed through forward foreign keys and one-to-one
+fields, so `category__nam` is reported when `Category` has no `nam`. A reverse
+relation's query name, such as `chapter`, is not an attribute of the model and
+is reported too. The messages are English strings and are not translated. See
+[XLSX export](xlsx-export.md#options) for the options.
 
 ## `rtl_admin.W001`: app order
 

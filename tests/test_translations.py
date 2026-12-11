@@ -186,6 +186,9 @@ EXPECTED_MSGIDS = {
     "less than a minute",
     "Reading time",
     "%(words)s word",
+    "Export selected rows as XLSX",
+    "XLSX export is limited to %(limit)s rows, but %(count)s were selected. "
+    "Select fewer rows and try again.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

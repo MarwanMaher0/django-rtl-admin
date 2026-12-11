@@ -51,6 +51,7 @@ nav:
       - Finding possible duplicate names: duplicates.md
       - Arabic slugs: slugs.md
       - Arabic CSV import: imports.md
+      - XLSX export: xlsx-export.md
       - System checks: system-checks.md
       - ZATCA QR payloads: zatca.md
       - Python API: api.md
@@ -104,6 +105,7 @@ plugins:
             Finding possible duplicate names: البحث عن السجلات المحتمل تكرارها
             Arabic slugs: معرّفات الروابط العربية
             Arabic CSV import: استيراد ملفات CSV العربية
+            XLSX export: تصدير XLSX
             System checks: فحوصات النظام
             ZATCA QR payloads: حمولات رمز QR (ZATCA)
             Python API: واجهة Python البرمجية

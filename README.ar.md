@@ -316,6 +316,34 @@ header="verbose", bom=True, delimiter=",")` لتخصيص الأعمدة أو ا�
 أو الفاصل. صلاحية العرض مطلوبة. انظر
 [تصدير CSV](https://marwanmaher0.github.io/django-rtl-admin/ar/admin-mixin/#csv-export).
 
+## تصدير قائمة السجلات إلى مصنّف Excel من اليمين إلى اليسار
+
+يفتح Excel ملف CSV من اليسار إلى اليمين ويخمّن نوع كل خلية. أما `export_as_xlsx`
+فيكتب مصنّف `.xlsx` حقيقيًا بالاعتماد على المكتبة القياسية وحدها:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import XlsxExportAdminMixin
+
+
+@admin.register(Book)
+class BookAdmin(XlsxExportAdminMixin, admin.ModelAdmin):
+    list_display = ("title_ar", "isbn")
+    xlsx_export_fields = ("title_ar", "isbn", "published_on", "price")
+```
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `export_as_xlsx` | تصدير الصفوف المحددة من أي `ModelAdmin` بإضافة `actions = (export_as_xlsx,)`. تكون الورقة من اليمين إلى اليسار في اللغات التي تُكتب كذلك، وصف العناوين مثبّت وقابل للتصفية. صلاحية العرض مطلوبة. |
+| `XlsxExportAdminMixin` | إضافة الإجراء تلقائيًا واختيار الأعمدة عبر `xlsx_export_fields`. ويبلّغ فحص النظام `rtl_admin.E019` عن عمود غير موجود وعن حد للصفوف لا تتسع له الورقة. |
+| `make_xlsx_export_action(fields=None, *, filename=None, header="verbose", digits="latn", rtl=None, max_rows=50000)` | بناء إجراء له أعمدته أو اسم ملفه أو اتجاه ورقته أو حد صفوفه. وإذا حُدّد أكثر من `max_rows` صفًا ظهرت رسالة خطأ في لوحة الإدارة ولم يُرسل أي ملف. |
+| `build_xlsx(rows, *, headers, sheet_name="Sheet1", rtl=True)` | الحصول على بايتات المصنّف في Python خارج لوحة الإدارة. |
+
+الأرقام والتواريخ والأوقات خلايا رقمية حقيقية، والأعداد التي تزيد خاناتها
+المعنوية على 15 تبقى نصًا فلا تضيع أي خانة، ولا يُنفَّذ النص صيغةً أبدًا. راجع
+[تصدير XLSX](https://marwanmaher0.github.io/django-rtl-admin/ar/xlsx-export/).
+
 ## استيراد ملفات CSV العربية
 
 | الأداة | الاستخدام |

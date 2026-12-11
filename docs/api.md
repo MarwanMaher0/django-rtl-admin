@@ -926,6 +926,47 @@ filename with a UTF-8 BOM by default. Each factory action gets a distinct
         - make_csv_export_action
 
 
+## XLSX export { #xlsx-export }
+
+Import these names from `django_rtl_admin`:
+
+| API | Result |
+| --- | --- |
+| `export_as_xlsx(modeladmin, request, queryset)` | An admin action that sends the selected rows as an `.xlsx` workbook, or shows an error message and returns `None` when more than `max_rows` rows are selected. |
+| `make_xlsx_export_action(fields=None, *, filename=None, header="verbose", digits="latn", rtl=None, max_rows=50000)` | The same action with its own options and a distinct `__name__`. |
+| `XlsxExportAdminMixin` | Adds `export_as_xlsx` to a `ModelAdmin` and configures it through `xlsx_export_fields` and the other `xlsx_export_*` attributes. |
+| `build_xlsx(rows, *, headers, sheet_name="Sheet1", rtl=True)` | The bytes of a one-sheet workbook, for use outside the admin. |
+
+The actions follow the column, header, filename and view-permission rules of
+[`make_csv_export_action()`](#csv-export) and read raw values through Django's
+`lookup_field`. The sheet is right-to-left when the active language is
+(`rtl=None`), row 1 is frozen and filterable, and each value is written by
+type: numbers with at most 15 significant digits as numbers, longer numbers,
+NaN and infinity as text, dates and times as Excel serial numbers in the
+current time zone, and text as text that can never become a formula. An
+invalid `header`, `digits` or `max_rows` raises `ValueError`.
+
+```python
+from django_rtl_admin import build_xlsx, make_xlsx_export_action
+
+ledger = make_xlsx_export_action(fields=("reference", "amount"), max_rows=10_000)
+content = build_xlsx([["INV-7", 1250]], headers=["Reference", "Amount"], rtl=False)
+```
+
+The writer uses only the standard library. See [XLSX export](xlsx-export.md)
+for the cell rules, limits and admin setup; `rtl_admin.E019` checks the mixin
+attributes.
+
+::: django_rtl_admin.xlsx
+    options:
+      heading_level: 3
+      members:
+        - export_as_xlsx
+        - make_xlsx_export_action
+        - XlsxExportAdminMixin
+        - build_xlsx
+        - check_xlsx_export_admin
+
 ## CSV import { #csv-import }
 
 `read_arabic_csv(file, *, encoding=None, delimiter=None)` returns an iterator of

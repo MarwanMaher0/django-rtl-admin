@@ -726,3 +726,19 @@ msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d منٹ"
 msgstr[1] "%(num)d منٹ"
+
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+#: xlsx.py
+msgid "Export selected rows as XLSX"
+msgstr "منتخب قطاروں کو XLSX کے طور پر برآمد کریں"
+
+# TRANSLATORS: translated without a native reviewer; please verify and
+# improve this wording in a follow-up contribution.
+#: xlsx.py
+#, python-format
+msgid ""
+"XLSX export is limited to %(limit)s rows, but %(count)s were selected. "
+"Select fewer rows and try again."
+msgstr ""
+"منتخب قطاروں کی تعداد (%(count)s) XLSX برآمد کی حد (%(limit)s) سے زیادہ ہے۔ کم قطاریں منتخب کر کے دوبارہ کوشش کریں۔"

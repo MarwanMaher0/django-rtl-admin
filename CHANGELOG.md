@@ -8,6 +8,23 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **XLSX export.** New `django_rtl_admin.xlsx` module, written with `zipfile`
+  and plain XML and adding no dependency. The `export_as_xlsx` admin action
+  and `make_xlsx_export_action(fields=None, *, filename=None,
+  header="verbose", digits="latn", rtl=None, max_rows=50000)` export the
+  selected changelist rows as a workbook, with the column, header, filename
+  and view-permission rules of the CSV export. The sheet is right-to-left when
+  the active language is, row 1 is frozen and filterable, and values are
+  written by type: numbers with at most 15 significant digits as numbers
+  (longer ones, NaN and infinity as text), dates, datetimes and times as Excel
+  serial numbers in the current time zone (dates before 1900-03-01 as ISO
+  text), and text as text that can never become a formula. Identical input
+  gives a byte-identical file. Selecting more than `max_rows` rows shows an
+  admin error and sends no file. `XlsxExportAdminMixin` adds the action and
+  reads `xlsx_export_fields`; `build_xlsx()` returns workbook bytes outside
+  the admin. System check `rtl_admin.E019` validates `xlsx_export_fields` and
+  `xlsx_export_max_rows`. Documented in `docs/xlsx-export.md` and
+  `docs/xlsx-export.ar.md`.
 - **Reading time.** `django_rtl_admin.readtime` counts Unicode words in plain
   text or HTML, including mixed Arabic and Latin scripts, and estimates reading
   time at `RTL_ADMIN_READING_WPM` (200 by default). `reading_time()` returns a

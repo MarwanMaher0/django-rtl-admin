@@ -30,6 +30,7 @@ TRANSLATED = (
     "plates",
     "sms",
     "collation",
+    "xlsx-export",
 )
 
 

@@ -313,6 +313,34 @@ header="verbose", bom=True, delimiter=",")` for custom columns, filenames
 different delimiter. The view permission is required. See
 [CSV export](https://marwanmaher0.github.io/django-rtl-admin/admin-mixin/#csv-export).
 
+### Export changelists to a right-to-left Excel workbook
+
+Excel opens CSV left-to-right and guesses every cell's type. `export_as_xlsx`
+writes a real `.xlsx` workbook instead, using only the standard library:
+
+```python
+from django.contrib import admin
+
+from django_rtl_admin import XlsxExportAdminMixin
+
+
+@admin.register(Book)
+class BookAdmin(XlsxExportAdminMixin, admin.ModelAdmin):
+    list_display = ("title_ar", "isbn")
+    xlsx_export_fields = ("title_ar", "isbn", "published_on", "price")
+```
+
+| Tool | Use it to |
+| --- | --- |
+| `export_as_xlsx` | Export the selected rows from any `ModelAdmin` with `actions = (export_as_xlsx,)`. The sheet is right-to-left in a right-to-left language, with a frozen, filterable header row. The view permission is required. |
+| `XlsxExportAdminMixin` | Add the action for you and choose columns with `xlsx_export_fields`. System check `rtl_admin.E019` reports a column that does not exist and a row limit a sheet cannot hold. |
+| `make_xlsx_export_action(fields=None, *, filename=None, header="verbose", digits="latn", rtl=None, max_rows=50000)` | Build an action with its own columns, filename, sheet direction or row limit. Selecting more than `max_rows` rows shows an admin error and sends no file. |
+| `build_xlsx(rows, *, headers, sheet_name="Sheet1", rtl=True)` | Get the workbook bytes in Python, outside the admin. |
+
+Numbers, dates and times are real numeric cells; numbers longer than 15
+significant digits stay text so no digit is lost; text can never run as a
+formula. See [XLSX export](https://marwanmaher0.github.io/django-rtl-admin/xlsx-export/).
+
 ### Import Arabic CSV files
 
 | Tool | Use it to |
@@ -1382,6 +1410,10 @@ from django_rtl_admin import (
     name_similarity,
     export_as_csv,
     make_csv_export_action,
+    export_as_xlsx,
+    make_xlsx_export_action,
+    XlsxExportAdminMixin,
+    build_xlsx,
     truncate_text,
     truncated_display,
     get_weekend,
@@ -1455,6 +1487,7 @@ See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin
 | `rtl_admin.E014` | An `arabic_name_fields` entry names a missing or non-text field, or `arabic_name_fields` is not a sequence. See [Arabic personal names](https://marwanmaher0.github.io/django-rtl-admin/names/). |
 | `rtl_admin.E015` | A model's `arabic_noun` is not an `ArabicNoun` instance. See [Arabic counted nouns](https://marwanmaher0.github.io/django-rtl-admin/counting/). |
 | `rtl_admin.E016` | A `reading_time_fields` entry does not name a concrete `CharField` or `TextField`. See [Reading time](https://marwanmaher0.github.io/django-rtl-admin/reading-time/#system-check). |
+| `rtl_admin.E019` | An `xlsx_export_fields` entry names no field or attribute, or `xlsx_export_max_rows` is outside 1 to 1,048,575. See [XLSX export](https://marwanmaher0.github.io/django-rtl-admin/xlsx-export/#system-check). |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |
