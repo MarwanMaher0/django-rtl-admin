@@ -1,0 +1,35 @@
+.textfix-results {
+    overflow-x: auto;
+    margin-block-end: 1rem;
+    border: 1px solid var(--hairline-color);
+}
+
+.textfix-table {
+    width: 100%;
+    min-inline-size: 38rem;
+}
+
+.textfix-table th,
+.textfix-table td {
+    padding: .65rem .8rem;
+    text-align: start;
+}
+
+.textfix-table tbody tr:nth-child(even) {
+    background: var(--darkened-bg);
+}
+
+.textfix-table .textfix-value {
+    width: 30%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.textfix-table .textfix-after,
+.textfix-notice {
+    border-inline-start: 3px solid var(--link-fg);
+}
+
+.textfix-notice {
+    padding-inline-start: .75rem;
+}

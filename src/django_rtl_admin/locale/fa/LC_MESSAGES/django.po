@@ -582,3 +582,68 @@ msgstr "مقدار عربی الزامی است."
 #: bilingual.py
 msgid "The English value is required."
 msgstr "مقدار انگلیسی الزامی است."
+
+msgid "Persian or Urdu letter variant"
+msgstr "گونهٔ فارسی یا اردوی حرف"
+
+msgid "Latin or Cyrillic lookalike"
+msgstr "نویسهٔ مشابه لاتین یا سیریلیک"
+
+msgid "tatweel (elongation mark)"
+msgstr "کشیده (علامت تطویل)"
+
+msgid "extra or nonstandard horizontal space"
+msgstr "فاصلهٔ افقی اضافی یا غیراستاندارد"
+
+msgid "Arabic presentation form"
+msgstr "شکل نمایشی عربی"
+
+msgid "bidirectional control character"
+msgstr "نویسهٔ کنترلی جهت متن"
+
+msgid "zero-width character"
+msgstr "نویسهٔ بدون پهنا"
+
+#, python-format
+msgid "Text contains %(issue)s."
+msgstr "متن حاوی %(issue)s است."
+
+msgid "Review text issues"
+msgstr "بررسی ایرادهای متن"
+
+msgid "This text preview is no longer valid. Review the selection again."
+msgstr "این پیش‌نمایش متن دیگر معتبر نیست. موارد انتخاب‌شده را دوباره بررسی کنید."
+
+msgid "The text fixes could not be saved. No records were changed."
+msgstr "ذخیرهٔ اصلاحات متن ممکن نبود. هیچ رکوردی تغییر نکرد."
+
+#, python-format
+msgid "Text fixes saved. Records changed: %(count)s."
+msgstr "اصلاحات متن ذخیره شد. تعداد رکوردهای تغییریافته: %(count)s."
+
+msgid "The preview limit was reached. Narrow your selection to review the remaining records."
+msgstr "پیش‌نمایش به سقف مجاز رسید. برای بررسی رکوردهای باقی‌مانده، انتخاب را محدودتر کنید."
+
+msgid "Nothing has been saved. Invisible characters are shown as [U+XXXX]."
+msgstr "هنوز چیزی ذخیره نشده است. نویسه‌های نامرئی به صورت [U+XXXX] نمایش داده می‌شوند."
+
+msgid "Field"
+msgstr "فیلد"
+
+msgid "Before"
+msgstr "پیش از اصلاح"
+
+msgid "After"
+msgstr "پس از اصلاح"
+
+msgid "Issue codes"
+msgstr "کدهای ایراد"
+
+msgid "Confirm text fixes"
+msgstr "تأیید اصلاحات متن"
+
+msgid "Back to list"
+msgstr "بازگشت به فهرست"
+
+msgid "No text issues were found in the reviewed records."
+msgstr "در رکوردهای بررسی‌شده هیچ ایراد متنی پیدا نشد."

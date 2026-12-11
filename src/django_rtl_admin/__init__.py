@@ -3,6 +3,8 @@
 Public API::
 
     from django_rtl_admin import (
+        ArabicCleanFormFieldMixin,
+        ArabicCleanTextField,
         ArabicInitialListFilter,
         ArabicSearchMixin,
         ArabicSlugField,
@@ -107,6 +109,11 @@ Public API::
         PlateFormField,
         normalize_plate,
         format_plate,
+        TextFixAdminMixin,
+        TextFixRules,
+        TextIssue,
+        find_text_issues,
+        fix_arabic_text,
     )
 
 The admin mixins, duplicate finder, filters and CSV utilities are imported
@@ -239,10 +246,21 @@ if TYPE_CHECKING:
     from .keyboard import WrongLayoutSearchMixin, detect_wrong_layout, swap_layout
     from .mixins import BidiSafeAdminMixin
     from .romanize import RomanizedNameMixin
+    from .textfix import (
+        ArabicCleanFormFieldMixin,
+        ArabicCleanTextField,
+        TextFixAdminMixin,
+        TextFixRules,
+        TextIssue,
+        find_text_issues,
+        fix_arabic_text,
+    )
 
 __version__ = "0.2.0"
 
 _LAZY = {
+    "ArabicCleanFormFieldMixin": ".textfix",
+    "ArabicCleanTextField": ".textfix",
     "ArabicInitialListFilter": ".filters",
     "BidiSafeAdminMixin": ".mixins",
     "BilingualAdminMixin": ".bilingual",
@@ -250,12 +268,17 @@ _LAZY = {
     "DuplicateFinderAdminMixin": ".duplicates",
     "HijriDateListFilter": ".hijri_filters",
     "RomanizedNameMixin": ".romanize",
+    "TextFixAdminMixin": ".textfix",
+    "TextFixRules": ".textfix",
+    "TextIssue": ".textfix",
     "WrongLayoutSearchMixin": ".keyboard",
     "detect_wrong_layout": ".keyboard",
     "swap_layout": ".keyboard",
     "arabic_initial_filter": ".filters",
     "export_as_csv": ".actions",
     "find_duplicates": ".duplicates",
+    "find_text_issues": ".textfix",
+    "fix_arabic_text": ".textfix",
     "hijri_date_filter": ".hijri_filters",
     "make_csv_export_action": ".actions",
     "name_key": ".duplicates",
@@ -285,6 +308,8 @@ __all__ = [
     "LRI",
     "PDI",
     "RLI",
+    "ArabicCleanFormFieldMixin",
+    "ArabicCleanTextField",
     "ArabicInitialListFilter",
     "ArabicSearchMixin",
     "ArabicSlugField",
@@ -318,6 +343,9 @@ __all__ = [
     "TaxIDField",
     "TaxIDInfo",
     "TaxIDValidator",
+    "TextFixAdminMixin",
+    "TextFixRules",
+    "TextIssue",
     "WrongLayoutSearchMixin",
     "ZatcaQR",
     "__version__",
@@ -338,6 +366,8 @@ __all__ = [
     "encode_zatca_qr",
     "export_as_csv",
     "find_duplicates",
+    "find_text_issues",
+    "fix_arabic_text",
     "format_address",
     "format_currency",
     "format_date",

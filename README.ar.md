@@ -702,3 +702,13 @@ class ProductAdmin(BilingualAdminMixin, admin.ModelAdmin):
 | `name_key` و`name_similarity` | قارن صيغ كتابة الأسماء في Python؛ تطابق المفتاحين لا يثبت أن الاسمين يعودان للشخص نفسه. |
 
 راجع [دليل البحث عن التكرارات المحتملة](https://marwanmaher0.github.io/django-rtl-admin/ar/duplicates/) لطريقة التفعيل وحدود المقارنة.
+
+## تنظيف النص المكتوب بالحرف العربي
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `find_text_issues` و`fix_arabic_text` | افحص النص المخصّص للعرض أو نظّفه دون حذف التشكيل أو فواصل الأسطر أو تحويل الأرقام. استخدم `rules={"locale": "fa"}` عند تنظيف النص الفارسي. |
+| `ArabicCleanFormFieldMixin` و`ArabicCleanTextField` | فعّل التنظيف على حقول محدّدة في نماذج الإدخال أو نماذج البيانات في Django. اضبط `strict=True` لرفض القيم التي ترصد القواعد فيها مشكلات بدلًا من تصحيحها. |
+| `TextFixAdminMixin` | اضبط `textfix_fields` واختر **مراجعة مشكلات النصوص** لمعاينة تصحيحات القيم المخزّنة. يتطلّب الحفظ صلاحية التعديل وتأكيد معاينة موقّعة. يُبلّغ فحص النظام `rtl_admin.E011` عن أسماء الحقول غير الصالحة أو الإعداد غير الصالح. |
+
+راجع [دليل تنظيف النص](https://marwanmaher0.github.io/django-rtl-admin/ar/textfix/) لمعرفة القواعد وحدود المعاينة ومتى تُحفظ التعديلات.

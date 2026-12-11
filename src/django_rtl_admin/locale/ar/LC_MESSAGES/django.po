@@ -811,3 +811,68 @@ msgstr "القيمة العربية مطلوبة."
 #: bilingual.py
 msgid "The English value is required."
 msgstr "القيمة الإنجليزية مطلوبة."
+
+msgid "Persian or Urdu letter variant"
+msgstr "حرف بصيغة فارسية أو أردية"
+
+msgid "Latin or Cyrillic lookalike"
+msgstr "حرف لاتيني أو سيريلي مشابه"
+
+msgid "tatweel (elongation mark)"
+msgstr "تطويل (علامة المدّ)"
+
+msgid "extra or nonstandard horizontal space"
+msgstr "مسافة أفقية زائدة أو غير قياسية"
+
+msgid "Arabic presentation form"
+msgstr "صيغة عرض عربية"
+
+msgid "bidirectional control character"
+msgstr "محرف للتحكم في اتجاه النص"
+
+msgid "zero-width character"
+msgstr "محرف عديم العرض"
+
+#, python-format
+msgid "Text contains %(issue)s."
+msgstr "يحتوي النص على %(issue)s."
+
+msgid "Review text issues"
+msgstr "مراجعة مشكلات النصوص"
+
+msgid "This text preview is no longer valid. Review the selection again."
+msgstr "لم تعد معاينة النص صالحة. راجع السجلات المحددة مرة أخرى."
+
+msgid "The text fixes could not be saved. No records were changed."
+msgstr "تعذّر حفظ تصحيحات النص. لم يتغيّر أي سجل."
+
+#, python-format
+msgid "Text fixes saved. Records changed: %(count)s."
+msgstr "حُفظت تصحيحات النص. عدد السجلات المعدّلة: %(count)s."
+
+msgid "The preview limit was reached. Narrow your selection to review the remaining records."
+msgstr "بلغت المعاينة حدّها الأقصى. قلّل عدد السجلات المحددة لمراجعة السجلات المتبقية."
+
+msgid "Nothing has been saved. Invisible characters are shown as [U+XXXX]."
+msgstr "لم يُحفظ شيء بعد. تظهر المحارف غير المرئية بالصيغة [U+XXXX]."
+
+msgid "Field"
+msgstr "الحقل"
+
+msgid "Before"
+msgstr "قبل التصحيح"
+
+msgid "After"
+msgstr "بعد التصحيح"
+
+msgid "Issue codes"
+msgstr "رموز المشكلات"
+
+msgid "Confirm text fixes"
+msgstr "تأكيد تصحيح النصوص"
+
+msgid "Back to list"
+msgstr "العودة إلى القائمة"
+
+msgid "No text issues were found in the reviewed records."
+msgstr "لم تظهر أي مشكلات نصية في السجلات التي روجعت."

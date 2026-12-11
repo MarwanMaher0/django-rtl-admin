@@ -1,21 +1,21 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E009 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual and duplicate finder fields, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E009, E011, and W001 through W008 for invalid settings, model and admin fields, text cleanup, app order, and language-switcher configuration.
 ---
 
 # System checks
 
-The package can report nine error IDs and eight warning IDs. Run the checks
+The package can report ten error IDs and eight warning IDs. Run the checks
 with Django's standard command:
 
 ```sh
 python manage.py check
 ```
 
-E001 through E009 are Django `Error` objects; W001 through W008 are
-`Warning` objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
-`RTLAdminConfig.ready()` registers the twelve check functions in the checks
-module. E004 and E006 are model field checks instead: Django calls
+E001 through E009 and E011 are Django `Error` objects; W001 through W008
+are `Warning` objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
+`RTLAdminConfig.ready()` loads the registered functions in the checks module.
+E004 and E006 are model field checks instead: Django calls
 `ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
 The checks that inspect configuration read raw settings rather than the runtime
@@ -33,6 +33,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.E007` | A `BilingualField` sets `required` to something other than `"ar"`, `"en"`, or `None`, or its logical or generated `<name>_ar` / `<name>_en` column clashes with an existing model field. | Set `required` to `"ar"`, `"en"`, or `None`, and rename or remove the clashing field. See [Bilingual fields](bilingual.md#system-check). |
 | `rtl_admin.E008` | A `CsvImportAdminMixin` admin names an unknown field, a non-editable field, or a primary key in `csv_import_fields`. | Use editable model field names other than the primary key as keys. See [CSV import](imports.md#enable-import). |
 | `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. | Use a sequence of direct `CharField` or `TextField` names, such as `("name",)` for one field. See [Finding possible duplicate names](duplicates.md#admin-action). |
+| `rtl_admin.E011` | Invalid `textfix_fields` setting or entry. | Use a sequence of direct `CharField` or `TextField` names, excluding primary keys and generated fields. See [Text cleanup in the admin](textfix.md#admin-action). |
 | `rtl_admin.W001` | The RTL admin app is listed after contrib admin. | Put `django_rtl_admin` before `django.contrib.admin`. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains unsupported keys. | Correct or remove the reported keys. |
 | `rtl_admin.W003` | The switcher is enabled and `set_language` cannot be reversed. | Route Django's language endpoint or disable the switcher. |
@@ -181,6 +182,15 @@ See [Bilingual fields](bilingual.md) for `BilingualField` and
 it if the field cannot be edited or is the primary key. The check does not
 validate header aliases or the import form's widgets; see the
 [CSV import guide](imports.md#enable-import) for those requirements.
+
+## `rtl_admin.E011`: invalid `textfix_fields` { #textfix-field-check }
+
+`check_textfix_fields` checks the configuration on registered model admins.
+Use a sequence such as `("description",)`, not a bare string. Each name must
+refer directly to a `CharField` or `TextField` on the model. Primary keys,
+generated fields, properties, and paths through relations are not supported.
+This check validates the configured field names, not the stored values. See
+[Text cleanup in the admin](textfix.md#admin-action) to review stored text.
 
 ## `rtl_admin.W001`: app order
 

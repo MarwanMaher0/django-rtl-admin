@@ -562,3 +562,68 @@ msgstr "הערך בערבית הוא שדה חובה."
 #: bilingual.py
 msgid "The English value is required."
 msgstr "הערך באנגלית הוא שדה חובה."
+
+msgid "Persian or Urdu letter variant"
+msgstr "גרסה פרסית או אורדית של אות"
+
+msgid "Latin or Cyrillic lookalike"
+msgstr "תו לטיני או קירילי דומה"
+
+msgid "tatweel (elongation mark)"
+msgstr "תַטְוִיל (סימן הארכה)"
+
+msgid "extra or nonstandard horizontal space"
+msgstr "רווח אופקי מיותר או לא תקני"
+
+msgid "Arabic presentation form"
+msgstr "צורת תצוגה ערבית"
+
+msgid "bidirectional control character"
+msgstr "תו בקרה של כיווניות"
+
+msgid "zero-width character"
+msgstr "תו ברוחב אפס"
+
+#, python-format
+msgid "Text contains %(issue)s."
+msgstr "הטקסט מכיל %(issue)s."
+
+msgid "Review text issues"
+msgstr "סקירת בעיות בטקסט"
+
+msgid "This text preview is no longer valid. Review the selection again."
+msgstr "התצוגה המקדימה כבר אינה בתוקף. יש לסקור שוב את הרשומות שנבחרו."
+
+msgid "The text fixes could not be saved. No records were changed."
+msgstr "לא ניתן לשמור את תיקוני הטקסט. לא השתנתה אף רשומה."
+
+#, python-format
+msgid "Text fixes saved. Records changed: %(count)s."
+msgstr "תיקוני הטקסט נשמרו. מספר הרשומות שהשתנו: %(count)s."
+
+msgid "The preview limit was reached. Narrow your selection to review the remaining records."
+msgstr "הגעת למגבלת התצוגה המקדימה. יש לצמצם את הבחירה כדי לסקור את שאר הרשומות."
+
+msgid "Nothing has been saved. Invisible characters are shown as [U+XXXX]."
+msgstr "עדיין לא נשמר דבר. תווים בלתי נראים מסומנים בתבנית [U+XXXX]."
+
+msgid "Field"
+msgstr "שדה"
+
+msgid "Before"
+msgstr "לפני התיקון"
+
+msgid "After"
+msgstr "אחרי התיקון"
+
+msgid "Issue codes"
+msgstr "קודי בעיות"
+
+msgid "Confirm text fixes"
+msgstr "אישור תיקוני הטקסט"
+
+msgid "Back to list"
+msgstr "חזרה לרשימה"
+
+msgid "No text issues were found in the reviewed records."
+msgstr "לא נמצאו בעיות טקסט ברשומות שנסקרו."

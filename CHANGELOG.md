@@ -61,6 +61,16 @@ All notable changes to this project are documented here. The format follows
   Arabic and Latin spellings that differ only by a medial ya (`كريم`/`Karim`)
   or a `kh`/`sh`/`th`/`dh`/`gh` digraph (`Khaled`/`Kaled`) score at least `0.85`;
   `عمرو` (Amr) does not match `عمر` (Omar).
+- **Opt-in Arabic-script text cleanup.** `find_text_issues()` reports seven
+  stable issue codes with source offsets, and `fix_arabic_text()` cleans
+  display text without converting digits or dropping harakat and line breaks.
+  `TextFixRules` selects the text locale and individual rules;
+  `ArabicCleanFormFieldMixin` and `ArabicCleanTextField` clean or reject input.
+  `TextFixAdminMixin` adds **Review text issues** with a permission-checked
+  preview capped at 500 records scanned and 500 changed-field rows displayed.
+  Signed confirmation rejects stale previews and writes fixes and one admin
+  `LogEntry` per changed record in the same transaction. `rtl_admin.E011`
+  reports invalid `textfix_fields`. See `docs/textfix.md` and `docs/textfix.ar.md`.
 - **Arabic CSV import.** `django_rtl_admin.imports.read_arabic_csv()` detects
   UTF-8 (with or without a BOM) or Windows-1256 and comma, semicolon, tab, or
   Arabic comma delimiters. It returns cleaned text rows without changing digit

@@ -569,3 +569,68 @@ msgstr "نرخی عەرەبی پێویستە."
 #: bilingual.py
 msgid "The English value is required."
 msgstr "نرخی ئینگلیزی پێویستە."
+
+msgid "Persian or Urdu letter variant"
+msgstr "شێوەی فارسی یان ئوردووی پیت"
+
+msgid "Latin or Cyrillic lookalike"
+msgstr "پیتی لاتینی یان سیریلی هاوشێوە"
+
+msgid "tatweel (elongation mark)"
+msgstr "تەتویل (نیشانەی درێژکردنەوە)"
+
+msgid "extra or nonstandard horizontal space"
+msgstr "بۆشایی ئاسۆیی زیادە یان نائاسایی"
+
+msgid "Arabic presentation form"
+msgstr "شێوەی پیشاندانی عەرەبی"
+
+msgid "bidirectional control character"
+msgstr "نووسەی کۆنترۆڵی ئاراستەی دەق"
+
+msgid "zero-width character"
+msgstr "نووسەی بێ‌پانی"
+
+#, python-format
+msgid "Text contains %(issue)s."
+msgstr "دەقەکە %(issue)s تێدایە."
+
+msgid "Review text issues"
+msgstr "پێداچوونەوە بە کێشەکانی دەق"
+
+msgid "This text preview is no longer valid. Review the selection again."
+msgstr "ئەم پێشبینینەی دەق چیتر دروست نییە. دووبارە پێداچوونەوە بە هەڵبژاردەکاندا بکە."
+
+msgid "The text fixes could not be saved. No records were changed."
+msgstr "چاککردنەوەکانی دەق پاشەکەوت نەکران. هیچ تۆمارێک نەگۆڕدرا."
+
+#, python-format
+msgid "Text fixes saved. Records changed: %(count)s."
+msgstr "چاککردنەوەکانی دەق پاشەکەوت کران. ژمارەی تۆمارە گۆڕدراوەکان: %(count)s."
+
+msgid "The preview limit was reached. Narrow your selection to review the remaining records."
+msgstr "پێشبینین گەیشتە سنوور. هەڵبژاردەکان کەم بکەرەوە بۆ پێداچوونەوە بە تۆمارە ماوەکاندا."
+
+msgid "Nothing has been saved. Invisible characters are shown as [U+XXXX]."
+msgstr "هیچ شتێک پاشەکەوت نەکراوە. نووسە نادیارەکان بە شێوەی [U+XXXX] پیشان دەدرێن."
+
+msgid "Field"
+msgstr "خانە"
+
+msgid "Before"
+msgstr "پێش چاککردنەوە"
+
+msgid "After"
+msgstr "دوای چاککردنەوە"
+
+msgid "Issue codes"
+msgstr "کۆدەکانی کێشە"
+
+msgid "Confirm text fixes"
+msgstr "پشتڕاستکردنەوەی چاککردنەوەکانی دەق"
+
+msgid "Back to list"
+msgstr "گەڕانەوە بۆ لیستەکە"
+
+msgid "No text issues were found in the reviewed records."
+msgstr "لە تۆمارە پێداچوونەوەکراوەکاندا هیچ کێشەی دەق نەدۆزرایەوە."

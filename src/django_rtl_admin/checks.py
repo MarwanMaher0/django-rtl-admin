@@ -17,6 +17,7 @@ from .duplicates import check_duplicate_admin
 from .imports import _check_csv_import_admin
 from .romanize import check_romanized_admin
 from .search import check_arabic_search_admin
+from .textfix import check_textfix_admin
 from .workweek import WEEKEND_SETTINGS_KEY, WEEKENDS, parse_weekend
 
 if TYPE_CHECKING:
@@ -404,6 +405,25 @@ def check_duplicate_fields(
         for model, model_admin in site._registry.items()
         if app_configs is None or model._meta.app_config in app_configs
         for issue in check_duplicate_admin(model_admin)
+    ]
+
+
+@register()
+def check_textfix_fields(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Check the text fields configured for text review (``rtl_admin.E011``)."""
+    if not apps.is_installed(ADMIN_APP):
+        return []
+
+    from django.contrib.admin.sites import all_sites
+
+    return [
+        issue
+        for site in list(all_sites)
+        for model, model_admin in site._registry.items()
+        if app_configs is None or model._meta.app_config in app_configs
+        for issue in check_textfix_admin(model_admin)
     ]
 
 

@@ -1833,6 +1833,41 @@ assert name_similarity("مُحَمَّد", None) == 0.0
 راجع [دليل البحث عن التكرارات المحتملة](duplicates.md) لمعرفة طريقة التفعيل
 وقواعد المطابقة وحدودها. لا يُستخدم مفتاح المقارنة معرّفًا ولا صيغةً رسميةً لنقل الاسم.
 
+## تنظيف النص المكتوب بالحرف العربي { #textfix }
+
+استورد الدوال والأنواع التالية من `django_rtl_admin` أو `django_rtl_admin.textfix`.
+
+| الواجهة | السلوك |
+| --- | --- |
+| `find_text_issues(value: object, *, locale: str = "ar") -> list[TextIssue]` | تعرض المشكلات التي تكشفها القواعد الافتراضية بترتيب مواضعها في النص الأصلي. وتعيد `[]` للقيم غير النصّية. |
+| `fix_arabic_text(value: object, *, rules: TextFixRules \| None = None) -> str` | تعيد نصًّا عاديًا منظّفًا دون حفظه، وتعيد `""` للقيم غير النصّية. مرّر `rules={"locale": "fa"}` للنص الفارسي. |
+| `TextIssue` | فئة بيانات غير قابلة للتعديل تضم `code: str` و`start: int` و`end: int` و`found: str` و`suggested: str`. يُقاس النطاق بنقاط ترميز Unicode في النص الأصلي، ويشمل بدايته دون نهايته. وقد تتداخل النطاقات. |
+| `TextFixRules` | نوع `TypedDict` بمفاتيح اختيارية: `locale` سلسلة نصّية، ومفاتيح التفعيل قيم منطقية تحمل أسماء رموز المشكلات. اللغة الافتراضية `ar`، وكل قاعدة مفعّلة افتراضيًا (`True`). |
+| `ArabicCleanFormFieldMixin` | يُستخدم مع الفئات التي ترث `forms.CharField`. يقبل `rules` و`strict=False` وينظّف القيمة قبل التحقّق من حقل الإدخال. |
+| `ArabicCleanTextField` | حقل في نموذج البيانات يرث `TextField` ويقبل `rules` و`strict=False`. ينظّف القيمة عند التحقّق من الحقل وفي `pre_save()`. |
+| `TextFixAdminMixin` | يضيف إجراء **مراجعة مشكلات النصوص** إلى `ModelAdmin` عند تحديد `textfix_fields`. اضبط `textfix_rules` للحقول التي لا تعرّف قواعد تنظيف خاصة بها. |
+
+```python
+from django_rtl_admin import find_text_issues, fix_arabic_text
+
+(issue,) = find_text_issues("كـتاب")
+assert (issue.code, issue.start, issue.end, issue.found, issue.suggested) == (
+    "tatweel",
+    1,
+    2,
+    "ـ",
+    "",
+)
+assert fix_arabic_text("كـتاب") == "كتاب"
+```
+
+رموز المشكلات الثابتة هي `letter_variant` و`confusable` و`tatweel` و`whitespace`
+و`presentation_form` و`bidi_control` و`zero_width`. عند ضبط `strict=True` ترفع
+حقول Django الاستثناء `ValidationError` بدلًا من إصلاح المشكلات التي ترصدها
+القواعد المفعّلة، بخطأ واحد لكل رمز مختلف. راجع [دليل تنظيف النص](textfix.md)
+لمعرفة الاستبدالات الدقيقة، والاستثناءات المرتبطة بلغة النص، ومسارات الكتابة
+التي تجري التنظيف، وكيفية المعاينة والتأكيد في لوحة الإدارة.
+
 ## العناوين البريدية { #postal-addresses }
 
 توفّر `django_rtl_admin.address` دعم تخزين وطباعة العناوين البريدية في تسع دول

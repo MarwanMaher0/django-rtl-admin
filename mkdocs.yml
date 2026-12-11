@@ -46,6 +46,7 @@ nav:
       - Bilingual fields: bilingual.md
       - Arabic name romanization: romanize.md
       - Finding possible duplicate names: duplicates.md
+      - Cleaning Arabic-script text: textfix.md
       - Arabic slugs: slugs.md
       - Arabic CSV import: imports.md
       - System checks: system-checks.md
@@ -93,6 +94,7 @@ plugins:
             Bilingual fields: الحقول ثنائية اللغة
             Arabic name romanization: رومنة الأسماء العربية
             Finding possible duplicate names: البحث عن السجلات المحتمل تكرارها
+            Cleaning Arabic-script text: تنظيف النص المكتوب بالحرف العربي
             Arabic slugs: معرّفات الروابط العربية
             Arabic CSV import: استيراد ملفات CSV العربية
             System checks: فحوصات النظام

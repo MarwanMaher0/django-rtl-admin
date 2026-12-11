@@ -1857,6 +1857,41 @@ if the subset matters. No records are written.
 See the [duplicate finder guide](duplicates.md) for setup, matching rules, and
 limitations. The comparison key is not a legal transcription or an identifier.
 
+## Cleaning Arabic-script text { #textfix }
+
+Import these helpers and types from `django_rtl_admin` or `django_rtl_admin.textfix`.
+
+| API | Behavior |
+| --- | --- |
+| `find_text_issues(value: object, *, locale: str = "ar") -> list[TextIssue]` | Reports default-rule issues in source order. Returns `[]` for non-strings. |
+| `fix_arabic_text(value: object, *, rules: TextFixRules \| None = None) -> str` | Returns cleaned plain text without saving it. Returns `""` for non-strings. Pass `rules={"locale": "fa"}` for Persian text. |
+| `TextIssue` | Frozen dataclass with `code: str`, `start: int`, `end: int`, `found: str`, and `suggested: str`. Offsets are half-open Unicode code point indices into the original string. Spans may overlap. |
+| `TextFixRules` | Partial `TypedDict` with a string `locale` and optional boolean switches named after the issue codes. The default locale is `ar`; each switch defaults to `True`. |
+| `ArabicCleanFormFieldMixin` | Composes with `forms.CharField` subclasses. Accepts `rules` and `strict=False`, and cleans before form validation. |
+| `ArabicCleanTextField` | Model `TextField` subclass with `rules` and `strict=False`; cleans in field validation and `pre_save()`. |
+| `TextFixAdminMixin` | Adds **Review text issues** to a `ModelAdmin` with configured `textfix_fields`. Set `textfix_rules` for fields that do not define their own cleanup rules. |
+
+```python
+from django_rtl_admin import find_text_issues, fix_arabic_text
+
+(issue,) = find_text_issues("كـتاب")
+assert (issue.code, issue.start, issue.end, issue.found, issue.suggested) == (
+    "tatweel",
+    1,
+    2,
+    "ـ",
+    "",
+)
+assert fix_arabic_text("كـتاب") == "كتاب"
+```
+
+The stable issue codes are `letter_variant`, `confusable`, `tatweel`,
+`whitespace`, `presentation_form`, `bidi_control`, and `zero_width`. With
+`strict=True`, the Django fields raise `ValidationError` for enabled issues
+instead of fixing them, with one error per distinct code. See
+[the text cleanup guide](textfix.md) for the exact mappings, locale exceptions,
+which write paths perform cleanup, and the preview and confirmation workflow.
+
 ## Postal addresses { #postal-addresses }
 
 `django_rtl_admin.address` formats and validates postal addresses for nine

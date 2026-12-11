@@ -1274,6 +1274,16 @@ from django_rtl_admin import (
 
 See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin/duplicates/) for setup and matching limits.
 
+### Cleaning Arabic-script text
+
+| API | Use |
+| --- | --- |
+| `find_text_issues`, `fix_arabic_text` | Inspect or clean display text without dropping harakat, converting digits, or removing line breaks. Use `rules={"locale": "fa"}` when cleaning Persian text. |
+| `ArabicCleanFormFieldMixin`, `ArabicCleanTextField` | Opt in to cleanup on specific Django form or model fields. Use `strict=True` to reject issues instead. |
+| `TextFixAdminMixin` | Set `textfix_fields` and run **Review text issues** to preview fixes to stored values. Change permission and signed confirmation are required to save. |
+
+See the [text cleanup guide](https://marwanmaher0.github.io/django-rtl-admin/textfix/) for rules, preview limits, and write behavior.
+
 ### `BidiSafeAdminMixin`
 
 | Attribute | Default | What it does |
@@ -1301,6 +1311,7 @@ See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin
 | `rtl_admin.E006` | A `PlateField` declares a `country` other than `"SA"` or `"EG"`. See [Vehicle plates](https://marwanmaher0.github.io/django-rtl-admin/plates/). |
 | `rtl_admin.E007` | A `BilingualField` sets `required` to something other than `"ar"`, `"en"`, or `None`, or its logical or generated `<name>_ar` / `<name>_en` column clashes with an existing model field. See [Bilingual fields](https://marwanmaher0.github.io/django-rtl-admin/bilingual/). |
 | `rtl_admin.E009` | Invalid `duplicate_fields` setting or entry. Use a sequence of direct `CharField` or `TextField` names. |
+| `rtl_admin.E011` | Invalid `textfix_fields` setting or entry. Use a sequence of direct `CharField` or `TextField` names, excluding primary keys and generated fields. |
 | `rtl_admin.W001` | `django_rtl_admin` is listed after `django.contrib.admin`, so the template overrides will not apply. |
 | `rtl_admin.W002` | `RTL_ADMIN` contains keys this app does not understand. |
 | `rtl_admin.W003` | The switcher is on but `set_language` cannot be reversed. |

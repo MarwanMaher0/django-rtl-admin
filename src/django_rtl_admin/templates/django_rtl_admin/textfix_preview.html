@@ -1,0 +1,62 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'django_rtl_admin/css/textfix.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{{ changelist_url }}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  {% if truncated %}
+    <p class="textfix-notice">{% translate "The preview limit was reached. Narrow your selection to review the remaining records." %}</p>
+  {% endif %}
+  {% if rows %}
+    <p id="textfix-help">{% translate "Nothing has been saved. Invisible characters are shown as [U+XXXX]." %}</p>
+    <div class="textfix-results" role="region" aria-label="{{ title }}" tabindex="0">
+      <table class="textfix-table" aria-describedby="textfix-help">
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Record" %}</th>
+            <th scope="col">{% translate "Field" %}</th>
+            <th scope="col">{% translate "Before" %}</th>
+            <th scope="col">{% translate "After" %}</th>
+            <th scope="col">{% translate "Issue codes" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <th scope="row"><a href="{{ row.url }}"><bdi>{{ row.record|force_escape }}</bdi></a></th>
+              <td><bdi>{{ row.field|force_escape }}</bdi></td>
+              <td class="textfix-value"><bdi>{{ row.before|force_escape }}</bdi></td>
+              <td class="textfix-value textfix-after"><bdi>{{ row.after|force_escape }}</bdi></td>
+              <td><code dir="ltr">{{ row.codes }}</code></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="post" action="{{ changelist_url }}">
+      {% csrf_token %}
+      {% for pk in ids %}<input type="hidden" name="{{ checkbox_name }}" value="{{ pk }}">{% endfor %}
+      <input type="hidden" name="action" value="review_text_issues">
+      <input type="hidden" name="textfix_preview" value="{{ preview_token }}">
+      <div class="submit-row">
+        <input type="submit" class="default" value="{% translate 'Confirm text fixes' %}">
+        <a href="{{ changelist_url }}">{% translate "Back to list" %}</a>
+      </div>
+    </form>
+  {% else %}
+    <p>{% translate "No text issues were found in the reviewed records." %}</p>
+    <p><a href="{{ changelist_url }}">{% translate "Back to list" %}</a></p>
+  {% endif %}
+</div>
+{% endblock %}
