@@ -136,6 +136,11 @@ Public API::
         SmsTextFormField,
         SmsTextarea,
         sms_info,
+        ArabicDigitsSequenceValidator,
+        ArabicLayoutCommonPasswordValidator,
+        ArabicLayoutSimilarityValidator,
+        normalize_password_variants,
+        check_password_validators,
     )
 
 The admin mixins, duplicate finder, filters and CSV utilities are imported
@@ -288,6 +293,13 @@ if TYPE_CHECKING:
     from .imports import CsvImportAdminMixin, read_arabic_csv
     from .keyboard import WrongLayoutSearchMixin, detect_wrong_layout, swap_layout
     from .mixins import BidiSafeAdminMixin
+    from .passwords import (
+        ArabicDigitsSequenceValidator,
+        ArabicLayoutCommonPasswordValidator,
+        ArabicLayoutSimilarityValidator,
+        check_password_validators,
+        normalize_password_variants,
+    )
     from .romanize import RomanizedNameMixin
     from .sms import (
         SmsAdminMixin,
@@ -330,6 +342,11 @@ _LAZY = {
     "SmsTextFormField": ".sms",
     "SmsTextarea": ".sms",
     "sms_info": ".sms",
+    "ArabicDigitsSequenceValidator": ".passwords",
+    "ArabicLayoutCommonPasswordValidator": ".passwords",
+    "ArabicLayoutSimilarityValidator": ".passwords",
+    "check_password_validators": ".passwords",
+    "normalize_password_variants": ".passwords",
 }
 
 
@@ -356,7 +373,10 @@ __all__ = [
     "RLI",
     "STYLES",
     "ArabicCountMessagesMixin",
+    "ArabicDigitsSequenceValidator",
     "ArabicInitialListFilter",
+    "ArabicLayoutCommonPasswordValidator",
+    "ArabicLayoutSimilarityValidator",
     "ArabicLetterListFilter",
     "ArabicName",
     "ArabicNameAdminMixin",
@@ -420,6 +440,7 @@ __all__ = [
     "arabic_unique_key",
     "bilingual",
     "business_days_between",
+    "check_password_validators",
     "check_vat_consistency",
     "count_phrase",
     "current_direction",
@@ -466,6 +487,7 @@ __all__ = [
     "normalize_iban",
     "normalize_national_id",
     "normalize_numeric_input",
+    "normalize_password_variants",
     "normalize_phone",
     "normalize_plate",
     "normalize_tax_id",

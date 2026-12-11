@@ -709,3 +709,24 @@ msgstr "%(count)s با موفقیت حذف شد."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "%(count)s با موفقیت به‌روزرسانی شد."
+
+#: passwords.py
+msgid "This password is too common. It still matches a common password after changing the keyboard layout, the digits, a tatweel or diacritics."
+msgstr "این گذرواژه بسیار رایج است. حتی پس از تغییر چیدمان صفحه‌کلید، ارقام، کشیده یا اعراب نیز با یک گذرواژه رایج مطابقت دارد."
+
+msgid "Your password can’t be a commonly used password, even when typed with the Arabic keyboard layout, with Arabic-Indic digits, a tatweel or diacritics."
+msgstr "گذرواژه شما نمی‌تواند گذرواژه‌ای پرکاربرد باشد، حتی اگر با چیدمان صفحه‌کلید عربی، با ارقام عربی، با کشیده یا اعراب تایپ شده باشد."
+
+#, python-format
+msgid "This password is too similar to the %(verbose_name)s, even after changing the keyboard layout or the digits."
+msgstr "این گذرواژه بیش از حد شبیه %(verbose_name)s است، حتی پس از تغییر چیدمان صفحه‌کلید یا ارقام."
+
+msgid "Your password can’t be too similar to your username or name, in either keyboard layout or with Arabic-Indic digits."
+msgstr "گذرواژه شما نمی‌تواند بیش از حد شبیه نام کاربری یا نام شما باشد، در هر یک از دو چیدمان صفحه‌کلید یا با ارقام عربی."
+
+msgid "This password is only a repeated or sequential run of digits, such as 12345678, even after converting Arabic-Indic or Persian digits."
+msgstr "این گذرواژه تنها تکرار یا دنباله‌ای از ارقام است، مانند 12345678، حتی پس از تبدیل ارقام عربی یا فارسی."
+
+msgid "Your password can’t be only a repeated or sequential run of digits, such as 12345678, in any digit script."
+msgstr "گذرواژه شما نمی‌تواند تنها تکرار یا دنباله‌ای از ارقام باشد، مانند 12345678، در هر نوع رقم."
+

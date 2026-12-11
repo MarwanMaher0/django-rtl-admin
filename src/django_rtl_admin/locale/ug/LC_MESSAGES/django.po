@@ -696,3 +696,24 @@ msgstr "%(count)s مۇۋەپپەقىيەتلىك ئۆچۈرۈلدى."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "%(count)s مۇۋەپپەقىيەتلىك يېڭىلاندى."
+
+#: passwords.py
+msgid "This password is too common. It still matches a common password after changing the keyboard layout, the digits, a tatweel or diacritics."
+msgstr "بۇ پارول بەك ئۇچرايدۇ. كۇنۇپكا تىزىلىشى، رەقەملەر، تاتۋىل ياكى چېكىنلەر ئۆزگەرتىلگەندىن كېيىنمۇ ئۇ ئۇچرايدىغان پارولغا توغرا كېلىدۇ."
+
+msgid "Your password can’t be a commonly used password, even when typed with the Arabic keyboard layout, with Arabic-Indic digits, a tatweel or diacritics."
+msgstr "پارولىڭىز كۆپ ئىشلىتىلىدىغان پارول بولماسلىقى كېرەك، ئەرەب كۇنۇپكا تىزىلىشىدە، ئەرەب-ھىندى رەقەملىرى بىلەن، تاتۋىل ياكى چېكىن بىلەن يېزىلغان تەقدىردىمۇ."
+
+#, python-format
+msgid "This password is too similar to the %(verbose_name)s, even after changing the keyboard layout or the digits."
+msgstr "بۇ پارول كۇنۇپكا تىزىلىشى ياكى رەقەملەر ئۆزگەرتىلگەندىن كېيىنمۇ %(verbose_name)s غا بەك ئوخشايدۇ."
+
+msgid "Your password can’t be too similar to your username or name, in either keyboard layout or with Arabic-Indic digits."
+msgstr "پارولىڭىز ئىشلەتكۈچى نامىڭىز ياكى ئىسمىڭىزغا بەك ئوخشاپ كەتمەسلىكى كېرەك، قايسى كۇنۇپكا تىزىلىشىدە ياكى ئەرەب-ھىندى رەقەملىرى بىلەن بولسۇن."
+
+msgid "This password is only a repeated or sequential run of digits, such as 12345678, even after converting Arabic-Indic or Persian digits."
+msgstr "بۇ پارول پەقەت تەكرارلانغان ياكى تەرتىپلىك رەقەملەر تىزىقى، مەسىلەن 12345678، ئەرەب-ھىندى ياكى فارىس رەقەملىرى ئالماشتۇرۇلغاندىن كېيىنمۇ."
+
+msgid "Your password can’t be only a repeated or sequential run of digits, such as 12345678, in any digit script."
+msgstr "پارولىڭىز پەقەت تەكرارلانغان ياكى تەرتىپلىك رەقەملەر تىزىقى بولماسلىقى كېرەك، مەسىلەن 12345678، قانداقلا رەقەم شەكلىدە بولمىسۇن."
+

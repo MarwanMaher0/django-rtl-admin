@@ -696,3 +696,24 @@ msgstr "%(count)s بە سەرکەوتوویی سڕایەوە."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "%(count)s بە سەرکەوتوویی نوێ کرایەوە."
+
+#: passwords.py
+msgid "This password is too common. It still matches a common password after changing the keyboard layout, the digits, a tatweel or diacritics."
+msgstr "ئەم وشەی نهێنییە زۆر باوە. دوای گۆڕینی ڕیزبەندی تەختەکلیل، ژمارەکان، کشە یان نیشانەکانیش دەگەڕێتەوە بۆ وشەی نهێنییەکی باو."
+
+msgid "Your password can’t be a commonly used password, even when typed with the Arabic keyboard layout, with Arabic-Indic digits, a tatweel or diacritics."
+msgstr "وشەی نهێنییەکەت نا بێت وشەیەکی نهێنی کە زۆر بەکاردێت، تەنانەت کاتێک بە ڕیزبەندی تەختەکلیلی عەرەبی، بە ژمارە عەرەبییەکان، بە کشە یان نیشانەکان نووسرابێت."
+
+#, python-format
+msgid "This password is too similar to the %(verbose_name)s, even after changing the keyboard layout or the digits."
+msgstr "ئەم وشەی نهێنییە زۆر لە %(verbose_name)s دەچێت، تەنانەت دوای گۆڕینی ڕیزبەندی تەختەکلیل یان ژمارەکان."
+
+msgid "Your password can’t be too similar to your username or name, in either keyboard layout or with Arabic-Indic digits."
+msgstr "وشەی نهێنییەکەت نا زۆر لە ناوی بەکارهێنەر یان ناوەکەت بچێت، لە هەر یەک لە ڕیزبەندییەکانی تەختەکلیل یان بە ژمارە عەرەبییەکان."
+
+msgid "This password is only a repeated or sequential run of digits, such as 12345678, even after converting Arabic-Indic or Persian digits."
+msgstr "ئەم وشەی نهێنییە تەنها دووبارەبوونەوە یان زنجیرەیەکی ژمارەکانە، وەک 12345678، تەنانەت دوای گۆڕینی ژمارە عەرەبییەکان."
+
+msgid "Your password can’t be only a repeated or sequential run of digits, such as 12345678, in any digit script."
+msgstr "وشەی نهێنییەکەت نا تەنها دووبارەبوونەوە یان زنجیرەیەکی ژمارەکان بێت، وەک 12345678، بە هەر جۆرێک لە ژمارەکان."
+

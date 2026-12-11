@@ -8,6 +8,29 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Passwords typed on the Arabic keyboard.** New pure-Python
+  `django_rtl_admin.passwords` module with no new dependency and no raw SQL.
+  `normalize_password_variants(password)` returns the password as typed and
+  every form to compare it in: the same keystrokes on the other keyboard
+  layout (`swap_layout`, US to Arabic and Arabic to US), Arabic-Indic and
+  Persian digits as ASCII digits, without tatweel or tashkeel, under NFKC
+  and lowercased, capped at 64 variants; digits and marks are folded over
+  the whole password, the 128-character limit (Django's own password column
+  length) applies to the folded text, and longer passwords skip the layout
+  swap only. `ArabicLayoutCommonPasswordValidator`
+  runs Django's common password list on every form, so `password123` typed as
+  `حشسسصخقي123` or `حشسسصخقي١٢٣` is rejected. `ArabicLayoutSimilarityValidator`
+  wraps `UserAttributeSimilarityValidator` on every form and compares Arabic
+  names and usernames in both layouts. `ArabicDigitsSequenceValidator`
+  rejects a repeated, ascending or descending run of digits (wrapping from
+  9 to 0) such as `12345678`, `11111111` or `1234567890` typed with
+  Arabic-Indic, Persian or fullwidth digits, at any length and from
+  `min_length` (default 4) digits up. Error and
+  help texts are translated in all six shipped locales, no password or
+  variant is logged, cached or placed in an error, and system check
+  `rtl_admin.W017` warns when `CommonPasswordValidator` is configured without
+  any of the three while Arabic is offered. Documented in
+  `docs/passwords.md` and `docs/passwords.ar.md`.
 - **Arabic counted nouns.** `ArabicNoun`, `count_phrase()`, `register_noun()`,
   and the `arabic_count` filter render count phrases with the correct gender
   and noun form in Arabic-Indic digits, Western digits, or words (Python).

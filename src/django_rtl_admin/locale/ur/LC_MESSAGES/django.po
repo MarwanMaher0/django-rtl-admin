@@ -704,3 +704,24 @@ msgstr "%(count)s کامیابی سے حذف کر دیے گئے۔"
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "%(count)s کامیابی سے اپ ڈیٹ کر دیے گئے۔"
+
+#: passwords.py
+msgid "This password is too common. It still matches a common password after changing the keyboard layout, the digits, a tatweel or diacritics."
+msgstr "یہ پاس ورڈ بہت عام ہے۔ کی بورڈ کی ترتیب، اعداد، تطویل یا اعراب بدلنے کے بعد بھی یہ ایک عام پاس ورڈ سے میل کھاتا ہے۔"
+
+msgid "Your password can’t be a commonly used password, even when typed with the Arabic keyboard layout, with Arabic-Indic digits, a tatweel or diacritics."
+msgstr "آپ کا پاس ورڈ کوئی عام استعمال شدہ پاس ورڈ نہیں ہو سکتا، چاہے یہ عربی کی بورڈ کی ترتیب سے، عربی ہندی اعداد کے ساتھ، تطویل یا اعراب کے ساتھ ٹائپ کیا گیا ہو۔"
+
+#, python-format
+msgid "This password is too similar to the %(verbose_name)s, even after changing the keyboard layout or the digits."
+msgstr "یہ پاس ورڈ %(verbose_name)s سے بہت ملتا جلتا ہے، چاہے کی بورڈ کی ترتیب یا اعداد بدل دیے جائیں۔"
+
+msgid "Your password can’t be too similar to your username or name, in either keyboard layout or with Arabic-Indic digits."
+msgstr "آپ کا پاس ورڈ آپ کے صارف نام یا نام سے بہت ملتا جلتا نہیں ہو سکتا، خواہ کی بورڈ کی کسی بھی ترتیب میں ہو یا عربی ہندی اعداد کے ساتھ ہو۔"
+
+msgid "This password is only a repeated or sequential run of digits, such as 12345678, even after converting Arabic-Indic or Persian digits."
+msgstr "یہ پاس ورڈ صرف اعداد کا دہرایا گیا یا ترتیب والا سلسلہ ہے، جیسے 12345678، چاہے عربی ہندی یا فارسی اعداد بدل کر بھی دیکھا جائے۔"
+
+msgid "Your password can’t be only a repeated or sequential run of digits, such as 12345678, in any digit script."
+msgstr "آپ کا پاس ورڈ صرف اعداد کا دہرایا گیا یا ترتیب والا سلسلہ نہیں ہو سکتا، جیسے 12345678، خواہ کسی بھی قسم کے اعداد میں ہو۔"
+

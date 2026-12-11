@@ -722,6 +722,34 @@ assert sms_info("م" * 71).segments == 2
 
 راجع [عدّ مقاطع الرسائل القصيرة](https://marwanmaher0.github.io/django-rtl-admin/ar/sms/).
 
+## رفض كلمات المرور المكتوبة على لوحة المفاتيح العربية
+
+يقارن المدقّق `CommonPasswordValidator` في Django كلمة المرور كما كُتبت، لذا
+تصل `password123` المكتوبة وتخطيط لوحة المفاتيح العربية مفعّل بصورة
+`حشسسصخقي123` فتُقبل. أمّا `django_rtl_admin.passwords` فيقارن كل صيغة من
+صيغ كلمة المرور:
+
+| الأداة | الاستخدام |
+| --- | --- |
+| `ArabicLayoutCommonPasswordValidator` | تشغيل قائمة كلمات المرور الشائعة في Django على كلمة المرور كما كُتبت، مع تبديل تخطيطي لوحة المفاتيح US والعربية، ومراعاة الأرقام الهندية والفارسية والتطويل والتشكيل وصيغ NFKC. |
+| `ArabicLayoutSimilarityValidator` | تغليف المدقّق `UserAttributeSimilarityValidator` من Django على كل صيغة من صيغ كلمة المرور، ومقارنة الأسماء وأسماء المستخدمين العربية بالتخطيطين. |
+| `ArabicDigitsSequenceValidator` | رفض `12345678` و`11111111` و`1234567890` المكتوبة بالأرقام الهندية أو الفارسية، بأي طول. |
+| `normalize_password_variants(password)` | إعادة الصيغ التي تُقارَن بها كلمة المرور: 64 صيغة على الأكثر؛ وتُطوى الأرقام والعلامات على كلمة المرور كلها، ويُطبَّق تبديل تخطيط لوحة المفاتيح حتى 128 حرفًا بعد الطي. |
+
+```python
+from django_rtl_admin import normalize_password_variants
+
+assert "password123" in normalize_password_variants("حشسسصخقي123")
+assert "12345678" in normalize_password_variants("١٢٣٤٥٦٧٨")
+assert "password" in normalize_password_variants("passـword")
+```
+
+أضِف المدقّقات إلى `AUTH_PASSWORD_VALIDATORS`. فهي لا تضيف أي اعتماديات، ولا
+تسجّل كلمة المرور ولا تخزّنها، ونصوص أخطائها ومساعداتها مترجمة؛ ويحذّر فحص
+النظام `rtl_admin.W017` عندما يُستخدم `CommonPasswordValidator` دونها مع
+توفير العربية. راجع
+[كلمات المرور ولوحة المفاتيح العربية](https://marwanmaher0.github.io/django-rtl-admin/ar/passwords/).
+
 ## تحليل الاسم العربي الكامل إلى أجزاءه
 
 حلّل الاسم العربي الكامل إلى أجزاءه، وأعد عرضه بأي أسلوب، وحوّله إلى الحروف

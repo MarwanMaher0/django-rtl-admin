@@ -689,3 +689,24 @@ msgstr "המחיקה הצליחה: %(count)s."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "העדכון הצליח: %(count)s."
+
+#: passwords.py
+msgid "This password is too common. It still matches a common password after changing the keyboard layout, the digits, a tatweel or diacritics."
+msgstr "סיסמה זו נפוצה מדי. היא עדיין תואמת סיסמה נפוצה גם לאחר שינוי פריסת המקלדת, הספרות, קו מאריך או ניקוד."
+
+msgid "Your password can’t be a commonly used password, even when typed with the Arabic keyboard layout, with Arabic-Indic digits, a tatweel or diacritics."
+msgstr "הסיסמה שלך אינה יכולה להיות סיסמה נפוצה, גם אם היא הוקלדה בפריסת המקלדת הערבית, עם ספרות הודיות, קו מאריך או ניקוד."
+
+#, python-format
+msgid "This password is too similar to the %(verbose_name)s, even after changing the keyboard layout or the digits."
+msgstr "סיסמה זו דומה מדי לשדה %(verbose_name)s, גם לאחר שינוי פריסת המקלדת או הספרות."
+
+msgid "Your password can’t be too similar to your username or name, in either keyboard layout or with Arabic-Indic digits."
+msgstr "הסיסמה שלך אינה יכולה להיות דומה מדי לשם המשתמש או לשם שלך, בשתי פריסות המקלדת או עם ספרות הודיות."
+
+msgid "This password is only a repeated or sequential run of digits, such as 12345678, even after converting Arabic-Indic or Persian digits."
+msgstr "סיסמה זו היא רק חזרה או רצף של ספרות, כגון 12345678, גם לאחר המרת ספרות הודיות או פרסיות."
+
+msgid "Your password can’t be only a repeated or sequential run of digits, such as 12345678, in any digit script."
+msgstr "הסיסמה שלך אינה יכולה להיות רק חזרה או רצף של ספרות, כגון 12345678, בכל סוג של ספרות."
+

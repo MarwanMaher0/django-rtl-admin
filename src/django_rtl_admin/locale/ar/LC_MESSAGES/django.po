@@ -938,3 +938,24 @@ msgstr "اكتمل الحذف: %(count)s."
 #, python-format
 msgid "%(count)s updated successfully."
 msgstr "اكتمل التحديث: %(count)s."
+
+#: passwords.py
+msgid "This password is too common. It still matches a common password after changing the keyboard layout, the digits, a tatweel or diacritics."
+msgstr "هذه كلمة المرور شائعة جدًا. فهي ما تزال تطابق كلمة مرور شائعة بعد تغيير تخطيط لوحة المفاتيح أو الأرقام أو التطويل أو التشكيل."
+
+msgid "Your password can’t be a commonly used password, even when typed with the Arabic keyboard layout, with Arabic-Indic digits, a tatweel or diacritics."
+msgstr "لا يمكن أن تكون كلمة المرور شائعة الاستخدام، حتى لو كُتبت بتخطيط لوحة المفاتيح العربية أو بالأرقام الهندية أو بالتطويل أو التشكيل."
+
+#, python-format
+msgid "This password is too similar to the %(verbose_name)s, even after changing the keyboard layout or the digits."
+msgstr "كلمة المرور هذه شبيهة جدًا بقيمة الحقل %(verbose_name)s، حتى بعد تغيير تخطيط لوحة المفاتيح أو الأرقام."
+
+msgid "Your password can’t be too similar to your username or name, in either keyboard layout or with Arabic-Indic digits."
+msgstr "لا يمكن أن تشبه كلمة المرور اسم المستخدم أو الاسم، في أي من تخطيطي لوحة المفاتيح أو بالأرقام الهندية."
+
+msgid "This password is only a repeated or sequential run of digits, such as 12345678, even after converting Arabic-Indic or Persian digits."
+msgstr "كلمة المرور هذه مجرد تكرار أو تسلسل من الأرقام، مثل 12345678، حتى بعد تحويل الأرقام الهندية أو الفارسية."
+
+msgid "Your password can’t be only a repeated or sequential run of digits, such as 12345678, in any digit script."
+msgstr "لا يمكن أن تكون كلمة المرور مجرد تكرار أو تسلسل من الأرقام، مثل 12345678، بأي شكل من أشكال الأرقام."
+

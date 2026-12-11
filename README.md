@@ -943,6 +943,33 @@ assert sms_info("م" * 71).segments == 2
 
 See [SMS segment counting](https://marwanmaher0.github.io/django-rtl-admin/sms/).
 
+### Reject passwords typed on the Arabic keyboard
+
+Django's `CommonPasswordValidator` compares the password as typed, so `password123`
+typed with the Arabic keyboard layout active arrives as `حشسسصخقي123` and is
+accepted. `django_rtl_admin.passwords` compares every form of a password:
+
+| Tool | Use it to |
+| --- | --- |
+| `ArabicLayoutCommonPasswordValidator` | Run Django's common password list on the password as typed, with the US and Arabic keyboard layouts swapped, Arabic-Indic and Persian digits, tatweel, tashkeel and NFKC forms accounted for. |
+| `ArabicLayoutSimilarityValidator` | Wrap Django's `UserAttributeSimilarityValidator` on every form of the password, and compare Arabic names and usernames in both layouts. |
+| `ArabicDigitsSequenceValidator` | Reject `12345678`, `11111111` and `1234567890` typed with Arabic-Indic or Persian digits, at any length. |
+| `normalize_password_variants(password)` | Return the forms a password is compared in: at most 64; digits and marks are folded over the whole password, and the keyboard layout swap applies up to 128 folded characters. |
+
+```python
+from django_rtl_admin import normalize_password_variants
+
+assert "password123" in normalize_password_variants("حشسسصخقي123")
+assert "12345678" in normalize_password_variants("١٢٣٤٥٦٧٨")
+assert "password" in normalize_password_variants("passـword")
+```
+
+Add the validators to `AUTH_PASSWORD_VALIDATORS`. They add no dependency, never
+log or store a password, and their error and help texts are translated; system
+check `rtl_admin.W017` warns when `CommonPasswordValidator` is used without them
+while Arabic is offered. See
+[Passwords and the Arabic keyboard](https://marwanmaher0.github.io/django-rtl-admin/passwords/).
+
 ### Parse a full Arabic name into its parts
 
 Split a full Arabic name into its parts, render it back in any style, and
@@ -1451,6 +1478,7 @@ See the [duplicate finder guide](https://marwanmaher0.github.io/django-rtl-admin
 | `rtl_admin.W006` | `RTL_ADMIN["EXTRA_RTL_LANGUAGES"]` lists language codes missing from `settings.LANGUAGES_BIDI`. |
 | `rtl_admin.W007` | The switcher is on and `LocaleMiddleware` is before `SessionMiddleware` or after `CommonMiddleware`. |
 | `rtl_admin.W008` | The switcher is on and `RTL_ADMIN["LANGUAGE_SWITCHER_LANGUAGES"]` lists codes missing from `settings.LANGUAGES`. |
+| `rtl_admin.W017` | `AUTH_PASSWORD_VALIDATORS` includes `CommonPasswordValidator` but none of the Arabic password validators, while Arabic is offered by `LANGUAGE_CODE` or `LANGUAGES`. See [Passwords and the Arabic keyboard](https://marwanmaher0.github.io/django-rtl-admin/passwords/). |
 
 ---
 

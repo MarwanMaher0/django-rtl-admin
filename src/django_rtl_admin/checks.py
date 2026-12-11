@@ -18,6 +18,7 @@ from .counting import ArabicNoun
 from .duplicates import check_duplicate_admin
 from .imports import _check_csv_import_admin
 from .names import check_arabic_name_admin
+from .passwords import check_password_validators
 from .romanize import check_romanized_admin
 from .search import check_arabic_search_admin
 from .sms import check_sms_admin
@@ -518,3 +519,11 @@ def check_arabic_nouns(
                 )
             )
     return issues
+
+
+@register()
+def check_arabic_password_validators(
+    app_configs: Sequence[AppConfig] | None, **kwargs: Any
+) -> list[CheckMessage]:
+    """Common passwords must be checked in the Arabic keyboard layout too (``rtl_admin.W017``)."""
+    return check_password_validators(app_configs, **kwargs)

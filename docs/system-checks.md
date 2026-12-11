@@ -1,11 +1,11 @@
 ---
 title: System checks | django-rtl-admin
-description: Diagnose rtl_admin.E001 through E015 and W001 through W008 for invalid settings, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder, Arabic uniqueness, Arabic personal name fields, counted nouns and SMS field configuration, app order, and language-switcher configuration.
+description: Diagnose rtl_admin.E001 through E015 and W001 through W008 and W017 for invalid settings, password validator, model field, romanization, Arabic search, CSV import, vehicle plate, bilingual, duplicate finder, Arabic uniqueness, Arabic personal name fields, counted nouns and SMS field configuration, app order, and language-switcher configuration.
 ---
 
 # System checks
 
-The package can report fourteen error IDs and eight warning IDs. Run the checks
+The package can report fourteen error IDs and nine warning IDs. Run the checks
 with Django's standard command:
 
 ```sh
@@ -13,8 +13,8 @@ python manage.py check
 ```
 
 E001 through E010 and E012 through E015 are Django `Error` objects; W001 through
-W008 are `Warning` objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
-`RTLAdminConfig.ready()` registers the seventeen check functions in the checks
+W008 and W017 are `Warning` objects. Their prefix is `rtl_admin`, not `django_rtl_admin`.
+`RTLAdminConfig.ready()` registers the eighteen check functions in the checks
 module. E004 and E006 are model field checks instead: Django calls
 `ArabicSlugField.check()` and `PlateField.check()` when checking the model.
 
@@ -46,6 +46,7 @@ checks raising `ImproperlyConfigured`. Runtime validation remains in place.
 | `rtl_admin.W006` | An `EXTRA_RTL_LANGUAGES` code is missing from `settings.LANGUAGES_BIDI`. | Add the code to `LANGUAGES_BIDI` or remove it from `EXTRA_RTL_LANGUAGES`. |
 | `rtl_admin.W007` | The switcher is enabled and `LocaleMiddleware` is out of order. | Put it after `SessionMiddleware` and before `CommonMiddleware` when present. |
 | `rtl_admin.W008` | The switcher is enabled and some switcher codes do not match `settings.LANGUAGES`. | Add the codes to `LANGUAGES` or remove them from the switcher. |
+| `rtl_admin.W017` | `AUTH_PASSWORD_VALIDATORS` includes Django's `CommonPasswordValidator`, none of the Arabic password validators is configured, and Arabic is offered by `LANGUAGE_CODE` or `LANGUAGES`. | Add `django_rtl_admin.passwords.ArabicLayoutCommonPasswordValidator` (and `ArabicLayoutSimilarityValidator` and `ArabicDigitsSequenceValidator` as needed). See [Passwords and the Arabic keyboard](passwords.md#system-check). |
 
 ## `rtl_admin.E001`: invalid setting choices
 
@@ -491,6 +492,28 @@ For example, use the same codes in both settings:
 LANGUAGES = [("en", "English"), ("ar", "Arabic")]
 RTL_ADMIN = {"LANGUAGE_SWITCHER_LANGUAGES": ["en", "ar"]}
 ```
+
+## `rtl_admin.W017`: common password check without the Arabic keyboard layout
+
+`check_arabic_password_validators` reads `AUTH_PASSWORD_VALIDATORS`. Django's
+`CommonPasswordValidator` compares the password as typed, so `password123`
+typed with the Arabic keyboard layout active arrives as `حشسسصخقي123` and is
+accepted. W017 warns when that validator is configured, none of
+`ArabicLayoutCommonPasswordValidator`, `ArabicLayoutSimilarityValidator` or
+`ArabicDigitsSequenceValidator` is, and Arabic is offered by `LANGUAGE_CODE`
+or `LANGUAGES`, by base language code (`ar`, `ar-eg`, `ar_MA`).
+
+```python
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django_rtl_admin.passwords.ArabicLayoutCommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+]
+```
+
+W017 is silent when no common password validator is configured, when a
+subclass of one of the three validators is configured, or when no Arabic
+language is offered. It ignores entries it cannot import; Django's own checks
+report those.
 
 ## Disabling the switcher checks
 

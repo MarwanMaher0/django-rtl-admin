@@ -183,6 +183,18 @@ EXPECTED_MSGIDS = {
     "%(field)s (short)",
     "%(count)s deleted successfully.",
     "%(count)s updated successfully.",
+    "This password is too common. It still matches a common password after changing "
+    "the keyboard layout, the digits, a tatweel or diacritics.",
+    "Your password can’t be a commonly used password, even when typed with the Arabic "
+    "keyboard layout, with Arabic-Indic digits, a tatweel or diacritics.",
+    "This password is too similar to the %(verbose_name)s, even after changing the "
+    "keyboard layout or the digits.",
+    "Your password can’t be too similar to your username or name, in either keyboard "
+    "layout or with Arabic-Indic digits.",
+    "This password is only a repeated or sequential run of digits, such as 12345678, "
+    "even after converting Arabic-Indic or Persian digits.",
+    "Your password can’t be only a repeated or sequential run of digits, such as "
+    "12345678, in any digit script.",
 }
 
 # Duration wording only the Arabic catalog needs: Django's own unit strings

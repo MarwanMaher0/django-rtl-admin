@@ -1,20 +1,20 @@
 ---
 title: فحوصات النظام | django-rtl-admin
-description: شخّص أخطاء rtl_admin.E001 إلى E015 وتحذيرات W001 إلى W008 المرتبطة بالإعدادات وحقول النماذج والرومنة والبحث العربي واستيراد CSV ولوحات المركبات والحقول ثنائية اللغة والبحث عن التكرارات والتفرّد العربي وحقول الأسماء الشخصية العربية والعدد والمعدود وإعداد حقول الرسائل القصيرة وترتيب التطبيقات وإعداد مبدّل اللغة.
+description: شخّص أخطاء rtl_admin.E001 إلى E015 وتحذيرات W001 إلى W008 وW017 المرتبطة بالإعدادات والتحقق من كلمات المرور وحقول النماذج والرومنة والبحث العربي واستيراد CSV ولوحات المركبات والحقول ثنائية اللغة والبحث عن التكرارات والتفرّد العربي وحقول الأسماء الشخصية العربية والعدد والمعدود وإعداد حقول الرسائل القصيرة وترتيب التطبيقات وإعداد مبدّل اللغة.
 ---
 
 # فحوصات النظام { #system-checks }
 
-قد تصدر الحزمة أربعة عشر معرّفًا للأخطاء وثمانية للتحذيرات. شغّل الفحوصات بأمر
+قد تصدر الحزمة أربعة عشر معرّفًا للأخطاء وتسعة للتحذيرات. شغّل الفحوصات بأمر
 Django المعتاد:
 
 ```sh
 python manage.py check
 ```
 
-تمثّل E001 إلى E010 وE012 إلى E015 كائنات `Error` في Django، وتمثّل W001 إلى W008 كائنات
+تمثّل E001 إلى E010 وE012 إلى E015 كائنات `Error` في Django، وتمثّل W001 إلى W008 وW017 كائنات
 `Warning`؛ وتبدأ المعرّفات جميعًا بـ`rtl_admin` لا `django_rtl_admin`. تسجّل
-`RTLAdminConfig.ready()` دوال الفحص السبع عشرة في وحدة الفحوصات. أما E004 وE006 فيصدران
+`RTLAdminConfig.ready()` دوال الفحص الثماني عشرة في وحدة الفحوصات. أما E004 وE006 فيصدران
 عن فحص حقول في نموذج البيانات: يستدعي Django الطريقتين `ArabicSlugField.check()`
 و`PlateField.check()` عند فحص النموذج.
 
@@ -46,6 +46,7 @@ python manage.py check
 | `rtl_admin.W006` | أحد الرموز في `EXTRA_RTL_LANGUAGES` غير موجود في `settings.LANGUAGES_BIDI`. | أضف الرمز إلى `LANGUAGES_BIDI` أو احذفه من `EXTRA_RTL_LANGUAGES`. |
 | `rtl_admin.W007` | المبدّل مفعّل وترتيب `LocaleMiddleware` غير صحيح. | ضعها بعد `SessionMiddleware` وقبل `CommonMiddleware` عند وجودهما. |
 | `rtl_admin.W008` | المبدّل مفعّل وبعض رموز لغاته لا تطابق `settings.LANGUAGES`. | أضف الرموز إلى `LANGUAGES` أو أزلها من المبدّل. |
+| `rtl_admin.W017` | يضمّ `AUTH_PASSWORD_VALIDATORS` المدقّق `CommonPasswordValidator` من Django دون أي من مدقّقات كلمات المرور العربية، مع توفير العربية في `LANGUAGE_CODE` أو `LANGUAGES`. | أضِف `django_rtl_admin.passwords.ArabicLayoutCommonPasswordValidator` (و`ArabicLayoutSimilarityValidator` و`ArabicDigitsSequenceValidator` عند الحاجة). راجع [كلمات المرور ولوحة المفاتيح العربية](passwords.md#system-check). |
 
 ## `rtl_admin.E001`: خيارات إعدادات غير صالحة { #rtl_admine001-invalid-setting-choices }
 
@@ -481,6 +482,28 @@ RTL_ADMIN = {"EXTRA_RTL_LANGUAGES": ("ps",)}
 LANGUAGES = [("en", "English"), ("ar", "Arabic")]
 RTL_ADMIN = {"LANGUAGE_SWITCHER_LANGUAGES": ["en", "ar"]}
 ```
+
+## `rtl_admin.W017`: فحص كلمات المرور الشائعة دون تخطيط لوحة المفاتيح العربية { #rtl_adminw017-common-password-check-without-the-arabic-keyboard-layout }
+
+يقرأ `check_arabic_password_validators` الإعداد `AUTH_PASSWORD_VALIDATORS`.
+فمدقّق `CommonPasswordValidator` في Django يقارن كلمة المرور كما كُتبت، لذا
+تصل `password123` المكتوبة وتخطيط لوحة المفاتيح العربية مفعّل بصورة
+`حشسسصخقي123` فتُقبل. ويحذّر W017 عندما يكون ذلك المدقّق مضبوطًا، ولم يُضَف
+أي من `ArabicLayoutCommonPasswordValidator` أو
+`ArabicLayoutSimilarityValidator` أو `ArabicDigitsSequenceValidator`، وكانت
+العربية متوفرة في `LANGUAGE_CODE` أو `LANGUAGES` برمز اللغة الأساسي (`ar`
+أو `ar-eg` أو `ar_MA`).
+
+```python
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django_rtl_admin.passwords.ArabicLayoutCommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+]
+```
+
+يسكت W017 عندما لا يكون أي مدقّق لكلمات المرور الشائعة مضبوطًا، أو عندما
+يُضبط صنف فرعي من المدقّقات الثلاثة، أو عندما لا تُعرض أي لغة عربية. ويتجاهل
+العناصر التي يتعذّر استيرادها؛ وتلك يبلّغ عنها فحص Django نفسه.
 
 ## تعطيل فحوصات المبدّل { #disabling-the-switcher-checks }
 

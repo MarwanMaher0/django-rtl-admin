@@ -2147,3 +2147,43 @@ for the rules, the strategies and examples.
         - ICU_COLLATION
         - ARABIC_ORDERING_ROW_LIMIT
         - check_arabic_collation_admin
+
+## Passwords and the Arabic keyboard { #passwords }
+
+`django_rtl_admin.passwords` compares passwords with the keyboard layout,
+digit script, tatweel, tashkeel and NFKC forms accounted for.
+`normalize_password_variants(password)` returns the password as typed and every
+other form to compare it in (at most `PASSWORD_MAX_VARIANTS`; a password longer
+than `PASSWORD_VARIANT_MAX_LENGTH` is compared as typed only).
+`ArabicLayoutCommonPasswordValidator` runs Django's common password list on
+every form, `ArabicLayoutSimilarityValidator` wraps
+`UserAttributeSimilarityValidator` on every form and reads Arabic names and
+usernames in both layouts, and `ArabicDigitsSequenceValidator` rejects a
+repeated or sequential run of digits typed in any digit script. All three plug
+into `AUTH_PASSWORD_VALIDATORS` and never log or store a password; system check
+`rtl_admin.W017` reports a `CommonPasswordValidator` used without any of them
+while Arabic is offered. See
+[Passwords and the Arabic keyboard](passwords.md).
+
+```python
+from django_rtl_admin import normalize_password_variants
+
+assert "password123" in normalize_password_variants("حشسسصخقي123")
+assert "password123" in normalize_password_variants("حشسسصخقي١٢٣")
+assert "12345678" in normalize_password_variants("١٢٣٤٥٦٧٨")
+assert "password" in normalize_password_variants("passـword")
+assert normalize_password_variants("") == set()
+```
+
+::: django_rtl_admin.passwords
+    options:
+      heading_level: 3
+      members:
+        - normalize_password_variants
+        - PASSWORD_VARIANT_MAX_LENGTH
+        - PASSWORD_MAX_VARIANTS
+        - ArabicLayoutCommonPasswordValidator
+        - ArabicLayoutSimilarityValidator
+        - ArabicDigitsSequenceValidator
+        - is_digit_run
+        - check_password_validators

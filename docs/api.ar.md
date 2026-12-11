@@ -2126,3 +2126,43 @@ assert first_letter("الكتاب", skip_article=True) == "ك"
         - ICU_COLLATION
         - ARABIC_ORDERING_ROW_LIMIT
         - check_arabic_collation_admin
+
+## كلمات المرور ولوحة المفاتيح العربية { #passwords }
+
+تقارن الوحدة `django_rtl_admin.passwords` كلمات المرور مع مراعاة تخطيط لوحة
+المفاتيح وصيغة الأرقام والتطويل والتشكيل وصيغ NFKC. تعيد
+`normalize_password_variants(password)` كلمة المرور كما كُتبت وكل صيغة أخرى
+تُقارَن بها (على الأكثر `PASSWORD_MAX_VARIANTS`؛ وما تجاوز
+`PASSWORD_VARIANT_MAX_LENGTH` يُقارَن كما كُتب فقط). يشغّل
+`ArabicLayoutCommonPasswordValidator` قائمة كلمات المرور الشائعة من Django
+على كل صيغة، ويغلّف `ArabicLayoutSimilarityValidator` المدقّق
+`UserAttributeSimilarityValidator` على كل صيغة ويقرأ الأسماء وأسماء
+المستخدمين العربية بالتخطيطين، ويرفض `ArabicDigitsSequenceValidator` تكرارًا
+أو تتابعًا من الأرقام مكتوبًا بأي صيغة من صيغ الأرقام. تُضاف المدقّقات
+الثلاثة إلى `AUTH_PASSWORD_VALIDATORS` ولا تسجّل كلمة مرور ولا تخزّنها؛
+ويبلّغ فحص النظام `rtl_admin.W017` عن استخدام `CommonPasswordValidator`
+دون أي منها مع توفير العربية. راجع
+[كلمات المرور ولوحة المفاتيح العربية](passwords.md).
+
+```python
+from django_rtl_admin import normalize_password_variants
+
+assert "password123" in normalize_password_variants("حشسسصخقي123")
+assert "password123" in normalize_password_variants("حشسسصخقي١٢٣")
+assert "12345678" in normalize_password_variants("١٢٣٤٥٦٧٨")
+assert "password" in normalize_password_variants("passـword")
+assert normalize_password_variants("") == set()
+```
+
+::: django_rtl_admin.passwords
+    options:
+      heading_level: 3
+      members:
+        - normalize_password_variants
+        - PASSWORD_VARIANT_MAX_LENGTH
+        - PASSWORD_MAX_VARIANTS
+        - ArabicLayoutCommonPasswordValidator
+        - ArabicLayoutSimilarityValidator
+        - ArabicDigitsSequenceValidator
+        - is_digit_run
+        - check_password_validators
